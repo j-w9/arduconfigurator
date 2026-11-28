@@ -6,7 +6,7 @@
 // It is ONLY the rail now. The identity caption and the Active Baseline panel
 // that used to sit above it were removed: see the comment in the body.
 
-import type { ReactNode } from 'react'
+import { useEffect, useRef, type ReactNode } from 'react'
 import type { AppViewId } from '@arduconfig/param-metadata'
 import { NavIcon } from './nav-icons'
 import { StatusBadge } from '@arduconfig/ui-kit'
@@ -22,8 +22,21 @@ export interface WorkspaceSidebarProps {
 }
 
 export function WorkspaceSidebar({ visibleAppViews, activeViewId, onSelectView, searchSlot }: WorkspaceSidebarProps) {
+  const asideRef = useRef<HTMLElement>(null)
+  useEffect(() => {
+    const node = asideRef.current
+    if (!node || typeof ResizeObserver === 'undefined') return
+    const apply = () => {
+      document.documentElement.style.setProperty('--mobile-nav-height', `${Math.round(node.getBoundingClientRect().height)}px`)
+    }
+    apply()
+    const observer = new ResizeObserver(apply)
+    observer.observe(node)
+    return () => observer.disconnect()
+  }, [])
+
   return (
-    <aside className="workspace-sidebar">
+    <aside ref={asideRef} className="workspace-sidebar">
       <div className="workspace-sidebar__shell">
         {searchSlot}
         {/* The sidebar used to open with a "Connected Tabs" caption naming the
