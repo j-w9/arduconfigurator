@@ -13364,6 +13364,10 @@ details.metadata-settings-section:not([open]) > summary::after {
     background: var(--surface-100);
   }
 
+  .parameter-toolbar {
+    top: var(--mobile-nav-height, 0px);
+  }
+
   .workspace-sidebar__shell {
     max-height: none;
     overflow: visible;
