@@ -439,6 +439,7 @@ import { FilesView } from './views/Files'
 import { SetupView } from './views/Setup'
 import { FilterReviewView } from './views/FilterReview'
 import { TuningPlanView } from './views/TuningPlan'
+import { PasteParametersButton, PasteParametersPanel } from './views/PasteParameters'
 import { LogTuningView } from './views/LogTuning'
 import type { TuningTaskCard } from './views/Tuning'
 import { useRuntimeSnapshot } from './hooks/use-runtime-snapshot'
@@ -1195,6 +1196,7 @@ export function App() {
   // default, so its value doubles as one.
   const [parameterDefaults, setParameterDefaults] = useState<ReadonlyMap<string, number> | null>(null)
   const [showOnlyNonDefault, setShowOnlyNonDefault] = useState(false)
+  const [pasteParamsExpanded, setPasteParamsExpanded] = useState(false)
   // Params written successfully in the last few seconds. Purely a visual
   // confirmation: a staged row reads yellow, and on a verified write it turns
   // green briefly before settling back. Without this there was no visible
@@ -12128,6 +12130,16 @@ export function App() {
           onFetchParamDefaults={handleFetchParamDefaults}
           fetchDefaultsBusy={fetchDefaultsBusy}
           onCreateUserPreset={handleCreateUserPreset}
+          pasteParamsTrigger={
+            import.meta.env.DEV || window.location.hostname.startsWith('beta.')
+              ? <PasteParametersButton onClick={() => setPasteParamsExpanded(true)} disabled={snapshot.parameters.length === 0 || pasteParamsExpanded} />
+              : undefined
+          }
+          pasteParamsPanel={
+            pasteParamsExpanded
+              ? <PasteParametersPanel parameters={snapshot.parameters} setDraft={setDraft} onClose={() => setPasteParamsExpanded(false)} />
+              : undefined
+          }
         />
       ) : null}
         </div>

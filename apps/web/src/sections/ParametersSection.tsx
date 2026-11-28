@@ -147,6 +147,10 @@ export interface ParametersSectionProps {
   /** Save a group of selected parameters as a reusable preset. Read-only —
    *  nothing is written to the aircraft. Omitting it hides the whole control. */
   onCreateUserPreset?: (draft: UserPresetDraft) => void
+  /** Paste-parameters trigger button, rendered in the toolbar beside Import Backup. */
+  pasteParamsTrigger?: ReactNode
+  /** Paste-parameters expanded panel, rendered below the toolbar. */
+  pasteParamsPanel?: ReactNode
 }
 
 export function ParametersSection(props: ParametersSectionProps): ReactElement {
@@ -212,7 +216,9 @@ export function ParametersSection(props: ParametersSectionProps): ReactElement {
     recentlyWrittenParamIds,
     onToggleShowOnlyNonDefault: handleToggleShowOnlyNonDefault,
     fetchDefaultsBusy,
-    onCreateUserPreset
+    onCreateUserPreset,
+    pasteParamsTrigger,
+    pasteParamsPanel
   } = props
 
   // Bulk-drop selection over the staged review rows — dropping unwanted
@@ -834,6 +840,7 @@ export function ParametersSection(props: ParametersSectionProps): ReactElement {
               >
                 Import Backup
               </button>
+              {pasteParamsTrigger}
               <fieldset className="parameter-import-exclusions" data-testid="parameter-import-exclusions">
                 <legend>Skip on import</legend>
                 {([
@@ -868,6 +875,8 @@ export function ParametersSection(props: ParametersSectionProps): ReactElement {
               </button>
             </div>
           </div>
+
+          {pasteParamsPanel}
 
           {/* Proactively explain a disabled "Apply All": the most common cause on
               real hardware is an accelerometer/compass calibration left running,
