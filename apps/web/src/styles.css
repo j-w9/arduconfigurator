@@ -12227,6 +12227,10 @@ details.metadata-settings-section:not([open]) > summary::after {
   padding-top: 12px;
   padding-bottom: 12px;
   margin-bottom: 8px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
 }
 
 .parameter-review {
@@ -12885,6 +12889,10 @@ details.metadata-settings-section:not([open]) > summary::after {
 .parameter-diff-grid--invalid .parameter-diff-delta {
   color: var(--danger);
   font-weight: 600;
+}
+
+.parameter-toolbar > input {
+  flex-basis: 100%;
 }
 
 .parameter-toolbar input,
