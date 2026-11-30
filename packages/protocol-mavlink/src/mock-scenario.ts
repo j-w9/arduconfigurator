@@ -1936,7 +1936,27 @@ export const arduroverMockParameters: ParameterState = {
   FS_CRASH_CHECK: 1,
   FS_EKF_ACTION: 1,
   FS_EKF_THRESH: 0.8,
-  FS_GCS_TIMEOUT: 5
+  FS_GCS_TIMEOUT: 5,
+  SERVO1_FUNCTION: 73, // Throttle Left
+  SERVO1_MIN: 1000,
+  SERVO1_MAX: 2000,
+  SERVO1_TRIM: 1500,
+  SERVO1_REVERSED: 0,
+  SERVO2_FUNCTION: 74, // Throttle Right
+  SERVO2_MIN: 1000,
+  SERVO2_MAX: 2000,
+  SERVO2_TRIM: 1500,
+  SERVO2_REVERSED: 0,
+  SERVO3_FUNCTION: 26, // Ground Steering
+  SERVO3_MIN: 1000,
+  SERVO3_MAX: 2000,
+  SERVO3_TRIM: 1500,
+  SERVO3_REVERSED: 0,
+  SERVO4_FUNCTION: 0,
+  SERVO5_FUNCTION: 0,
+  SERVO6_FUNCTION: 0,
+  SERVO7_FUNCTION: 0,
+  SERVO8_FUNCTION: 0
 }
 
 // Minimal ArduSub demo overlay — Sub is joystick-driven (no mode switch).
@@ -2011,7 +2031,47 @@ export const ardusubMockParameters: ParameterState = {
   FS_CRASH_CHECK: 1,
   // ArduSub/Parameters.cpp default. A tethered, joystick-driven ROV leaves it
   // there; inheriting the Copter base's 1 hid a failsafe-step deadlock.
-  FS_THR_ENABLE: 0
+  FS_THR_ENABLE: 0,
+  SERVO1_FUNCTION: 33, // Motor 1
+  SERVO1_MIN: 1100,
+  SERVO1_MAX: 1900,
+  SERVO1_TRIM: 1500,
+  SERVO1_REVERSED: 0,
+  SERVO2_FUNCTION: 34, // Motor 2
+  SERVO2_MIN: 1100,
+  SERVO2_MAX: 1900,
+  SERVO2_TRIM: 1500,
+  SERVO2_REVERSED: 0,
+  SERVO3_FUNCTION: 35, // Motor 3
+  SERVO3_MIN: 1100,
+  SERVO3_MAX: 1900,
+  SERVO3_TRIM: 1500,
+  SERVO3_REVERSED: 0,
+  SERVO4_FUNCTION: 36, // Motor 4
+  SERVO4_MIN: 1100,
+  SERVO4_MAX: 1900,
+  SERVO4_TRIM: 1500,
+  SERVO4_REVERSED: 0,
+  SERVO5_FUNCTION: 37, // Motor 5
+  SERVO5_MIN: 1100,
+  SERVO5_MAX: 1900,
+  SERVO5_TRIM: 1500,
+  SERVO5_REVERSED: 0,
+  SERVO6_FUNCTION: 38, // Motor 6
+  SERVO6_MIN: 1100,
+  SERVO6_MAX: 1900,
+  SERVO6_TRIM: 1500,
+  SERVO6_REVERSED: 0,
+  SERVO7_FUNCTION: 181, // Lights 1
+  SERVO7_MIN: 1100,
+  SERVO7_MAX: 1900,
+  SERVO7_TRIM: 1100,
+  SERVO7_REVERSED: 0,
+  SERVO8_FUNCTION: 183, // Video Switch
+  SERVO8_MIN: 1000,
+  SERVO8_MAX: 2000,
+  SERVO8_TRIM: 1500,
+  SERVO8_REVERSED: 0
 }
 
 export function createArduCopterMockScenario(options: MockScenarioOptions = {}): MockScenario {

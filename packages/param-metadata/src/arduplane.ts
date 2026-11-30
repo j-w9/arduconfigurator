@@ -3455,6 +3455,7 @@ export const arduplaneMetadata: FirmwareMetadataBundle = {
       maximum: 1,
       options: enabledDisabledOptions
     },
+    ...buildServoChannelParameterDefinitions(32),
     ...buildSerialPortParameterDefinitions(8),
     ...buildMountParameterDefinitions(1),
     ...buildMountParameterDefinitions(2),

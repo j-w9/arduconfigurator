@@ -18,6 +18,7 @@ import {
   ARDUCOPTER_SERIAL_PROTOCOL_LABELS,
   ARDUCOPTER_SERIAL_RTSCTS_LABELS,
   ARDUCOPTER_VTX_ENABLE_LABELS,
+  ARDUCOPTER_SERVO_FUNCTION_LABELS,
   ARDUCOPTER_ARMING_SKIPCHK_BIT_LABELS
 } from './arducopter-enums.js'
 import {
@@ -41,6 +42,65 @@ function enumOptions(labelMap: Record<number, string>): ParameterValueOption[] {
   return Object.entries(labelMap)
     .map(([value, label]) => ({ value: Number(value), label }))
     .sort((left, right) => left.value - right.value)
+}
+
+function buildServoChannelParameterDefinitions(maxChannelNumber: number): FirmwareMetadataBundle['parameters'] {
+  const definitions: FirmwareMetadataBundle['parameters'] = {}
+
+  for (let channelNumber = 1; channelNumber <= maxChannelNumber; channelNumber += 1) {
+    definitions[`SERVO${channelNumber}_FUNCTION`] = {
+      id: `SERVO${channelNumber}_FUNCTION`,
+      label: `Output ${channelNumber} Function`,
+      description: `Assigned function for output channel ${channelNumber}.`,
+      category: 'outputs',
+      notes: ['After remapping outputs, confirm the new assignment with a guarded motor or output review before flight.'],
+      options: enumOptions(ARDUCOPTER_SERVO_FUNCTION_LABELS)
+    }
+    definitions[`SERVO${channelNumber}_MIN`] = {
+      id: `SERVO${channelNumber}_MIN`,
+      label: `Output ${channelNumber} PWM Min`,
+      description: `Minimum PWM value (microseconds) for output channel ${channelNumber}.`,
+      category: 'outputs',
+      unit: 'µs',
+      minimum: 800,
+      maximum: 2200,
+      step: 1
+    }
+    definitions[`SERVO${channelNumber}_MAX`] = {
+      id: `SERVO${channelNumber}_MAX`,
+      label: `Output ${channelNumber} PWM Max`,
+      description: `Maximum PWM value (microseconds) for output channel ${channelNumber}.`,
+      category: 'outputs',
+      unit: 'µs',
+      minimum: 800,
+      maximum: 2200,
+      step: 1
+    }
+    definitions[`SERVO${channelNumber}_TRIM`] = {
+      id: `SERVO${channelNumber}_TRIM`,
+      label: `Output ${channelNumber} PWM Trim`,
+      description: `Centre/idle PWM value (microseconds) for output channel ${channelNumber}.`,
+      category: 'outputs',
+      unit: 'µs',
+      minimum: 800,
+      maximum: 2200,
+      step: 1
+    }
+    definitions[`SERVO${channelNumber}_REVERSED`] = {
+      id: `SERVO${channelNumber}_REVERSED`,
+      label: `Output ${channelNumber} Reversed`,
+      description: `Whether the output direction on channel ${channelNumber} is inverted.`,
+      category: 'outputs',
+      minimum: 0,
+      maximum: 1,
+      options: [
+        { value: 0, label: 'Normal' },
+        { value: 1, label: 'Reversed' }
+      ]
+    }
+  }
+
+  return definitions
 }
 
 const enabledDisabledOptions: ParameterValueOption[] = [
@@ -445,6 +505,7 @@ export const arduroverMetadata: FirmwareMetadataBundle = {
       bitmask: true,
       options: enumOptions(ARDUCOPTER_ARMING_SKIPCHK_BIT_LABELS)
     },
+    ...buildServoChannelParameterDefinitions(32),
     ...buildSerialPortParameterDefinitions(8),
     ...buildModeParameterDefinitions(),
     ...buildMountParameterDefinitions(1),
