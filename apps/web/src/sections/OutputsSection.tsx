@@ -58,10 +58,12 @@ import {
   SPIN_WIZARD_WATCHDOG_SECONDS
 } from '../view-models/spin-threshold-wizard'
 import { MotorMixerDiagram } from '../views/MotorMixerDiagram'
-import { formatParameterValue } from '../parameter-format'
+import { formatParameterValue, normalizeBitmaskValue } from '../parameter-format'
 import { readRoundedParameter, selectParameterById } from '../selectors/parameter-read'
 import { QUADPLANE_ESC_PARAM_IDS } from '../param-groups'
 import { buildPlaneControlSurfaces } from '../view-models/plane-control-surfaces'
+import { hasBitmaskFlag, toggleBitmaskFlag } from '../selectors/bitmask'
+import { resolveMotorReverseEligibility } from '../view-models/motor-reverse'
 import {
   OUTPUTS_BENCH_TARGET_ID,
   OUTPUTS_MOTOR_TEST_BUTTON_ID,
@@ -74,7 +76,7 @@ import {
 import { OutputsView } from '../views/Outputs'
 import { buildEscRpmReadoutViewModel } from '../view-models/esc-rpm-readout'
 import type { OutputsTaskId, OutputsViewProps } from '../views/Outputs'
-import { ScopedField, ScopedSelectField } from '../views/ScopedField'
+import { ParamIdHint, ScopedField, ScopedSelectField } from '../views/ScopedField'
 import { ServoFunctionMappingView } from '../views/ServoFunctionMapping'
 import type { ServoFunctionMappingViewProps } from '../views/ServoFunctionMapping'
 
@@ -490,6 +492,14 @@ export function OutputsSection(props: OutputsSectionProps): ReactElement {
         outputMapping.outputs,
         (channelNumber) => readRoundedParameter(snapshot, `SERVO${channelNumber}_REVERSED`) === 1
       )
+
+  // Non-QuadPlane Plane: throttle outputs for the BDShot reverse direction card.
+  // Function 70 = Throttle, 73 = Throttle Left, 74 = Throttle Right.
+  const planeThrottleOutputs = isPlaneVehicle && !isQuadPlane
+    ? outputMapping.outputs.filter(
+        (output) => output.functionValue === 70 || output.functionValue === 73 || output.functionValue === 74
+      )
+    : []
 
   // Both Motors and Servos are single pages now. Servos kept sub-tabs while it
   // hosted four unrelated subsystems; with the gimbal, flow/lidar, notification
@@ -1002,6 +1012,98 @@ export function OutputsSection(props: OutputsSectionProps): ReactElement {
                         })()}
                       </div>
 
+                    </div>
+                  </section>
+                </div>
+              ) : null}
+              {showTask('direction-test') && isPlaneVehicle && !isQuadPlane && planeThrottleOutputs.length > 0 ? (
+                <div className="outputs-task-panel outputs-task-panel--stack" data-outputs-task="direction-test">
+                  <section className="bf-gui-box">
+                    <div className="bf-gui-box__titlebar">
+                      <strong>Propulsion direction</strong>
+                    </div>
+                    <div className="bf-gui-box__body">
+                      {(() => {
+                        const rvmaskParam = selectParameterById(snapshot, 'SERVO_BLH_RVMASK')
+                        if (!rvmaskParam) {
+                          return (
+                            <p className="bf-note">
+                              Reverse toggles require DShot and SERVO_BLH_RVMASK. Set MOT_PWM_TYPE to a DShot value (4–7) first.
+                            </p>
+                          )
+                        }
+                        const currentMask = normalizeBitmaskValue(editedValues[rvmaskParam.id], rvmaskParam.value)
+                        const motPwmType = Math.round(
+                          Number(editedValues.MOT_PWM_TYPE ?? readRoundedParameter(snapshot, 'MOT_PWM_TYPE') ?? 0)
+                        )
+                        const dshotEscParam = selectParameterById(snapshot, 'SERVO_DSHOT_ESC')
+                        const dshotEscType =
+                          editedValues.SERVO_DSHOT_ESC !== undefined
+                            ? Math.round(Number(editedValues.SERVO_DSHOT_ESC))
+                            : dshotEscParam?.value
+                        const eligibility = resolveMotorReverseEligibility({ motPwmType, dshotEscType })
+                        const escOptions = dshotEscParam?.definition?.options ?? []
+                        return (
+                          <div className="motor-reverse-card" data-testid="plane-propulsion-direction-reverse">
+                            <div className="switch-exercise-card__header">
+                              <div>
+                                <strong>Reverse motor direction</strong>
+                                <p>
+                                  Flip a motor that spins the wrong way, over DShot.{' '}
+                                  {eligibility.canReverse ? 'Takes effect on reboot.' : eligibility.blockedReason}
+                                </p>
+                              </div>
+                            </div>
+                            {dshotEscParam && eligibility.isDShotProtocol ? (
+                              <label
+                                className={`motor-reverse-esctype${eligibility.escTypeConfigured ? '' : ' motor-reverse-esctype--warning'}`}
+                              >
+                                <span>
+                                  <span className="scoped-editor-field__title">ESC type</span>
+                                  <ParamIdHint parameter={dshotEscParam} />
+                                </span>
+                                <select
+                                  value={String(dshotEscType ?? 0)}
+                                  disabled={busyAction !== undefined}
+                                  onChange={(event) => setDraft('SERVO_DSHOT_ESC', event.target.value)}
+                                >
+                                  {escOptions.map((option) => (
+                                    <option key={`plane-dshot-esc:${option.value}`} value={String(option.value)}>
+                                      {option.label}
+                                    </option>
+                                  ))}
+                                </select>
+                              </label>
+                            ) : null}
+                            <div className="motor-reverse-grid">
+                              {planeThrottleOutputs.map((output) => {
+                                const bit = output.channelNumber - 1
+                                const reversed = hasBitmaskFlag(currentMask, bit)
+                                return (
+                                  <label
+                                    key={`plane-propulsion-reverse:${output.paramId}`}
+                                    className="motor-reverse-toggle"
+                                    data-testid={`plane-propulsion-reverse-${output.channelNumber}`}
+                                  >
+                                    <input
+                                      type="checkbox"
+                                      checked={reversed}
+                                      disabled={!eligibility.canReverse || busyAction !== undefined}
+                                      onChange={(event) =>
+                                        setDraft(rvmaskParam.id, String(toggleBitmaskFlag(currentMask, bit, event.target.checked)))
+                                      }
+                                    />
+                                    <span>
+                                      {output.functionLabel} · OUT{output.channelNumber}
+                                      {reversed ? ' — reversed' : ''}
+                                    </span>
+                                  </label>
+                                )
+                              })}
+                            </div>
+                          </div>
+                        )
+                      })()}
                     </div>
                   </section>
                 </div>
