@@ -110,6 +110,7 @@ export function useConfigSections(snapshot: ConfiguratorSnapshot) {
   // Frame class/type — present on Copter (and Heli); Plane/Rover use different
   // frame params, so gate on FRAME_CLASS actually being in the synced tree.
   const hasFrame = configParametersById.has('FRAME_CLASS')
+  const hasPlaneFrame = configParametersById.has('Q_ENABLE')
   // Pre-arm checks bitmask: ArduPilot 4.7 replaced ARMING_CHECK (checks to
   // PERFORM, with an "All" bit) with ARMING_SKIPCHK (checks to SKIP, inverted,
   // no "All"; default 0 = run everything). Can't be aliased — the meaning
@@ -134,6 +135,21 @@ export function useConfigSections(snapshot: ConfiguratorSnapshot) {
             fields: [
               { paramId: 'FRAME_CLASS', label: 'Frame class', digits: 0 },
               { paramId: 'FRAME_TYPE', label: 'Frame type', digits: 0 }
+            ]
+          }
+        ]
+      : []),
+    ...(hasPlaneFrame
+      ? [
+          {
+            id: 'frame',
+            title: 'Frame',
+            description:
+              'Fixed-wing only: leave Q_ENABLE at 0. QuadPlane or tailsitter: enable VTOL, then pick the lift-motor frame class and type. Changing these restructures the VTOL motor outputs — reboot and re-verify motor order/spin before flying.',
+            fields: [
+              { paramId: 'Q_ENABLE', label: 'VTOL enable', digits: 0 },
+              { paramId: 'Q_FRAME_CLASS', label: 'Frame class', digits: 0, showWhen: (v: EffectiveValue) => v('Q_ENABLE') === 1 },
+              { paramId: 'Q_FRAME_TYPE', label: 'Frame type', digits: 0, showWhen: (v: EffectiveValue) => v('Q_ENABLE') === 1 }
             ]
           }
         ]
@@ -346,6 +362,7 @@ export function useConfigSections(snapshot: ConfiguratorSnapshot) {
     hasFastRate,
     fastRateOptions,
     hasFrame,
+    hasPlaneFrame,
     // hasCompass and configParametersById were MISSING here, and it was a real
     // bug, not a tidy-up: the compass card is gated on hasCompass and its extra
     // rows on configParametersById (COMPASS_USE2 / USE3 / DISBLMSK). If the

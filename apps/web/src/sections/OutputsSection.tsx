@@ -268,7 +268,7 @@ export function OutputsSection(props: OutputsSectionProps): ReactElement {
   } = safetyAcks
 
   const {
-    airframe,
+    airframe: _airframe,
     outputMapping,
     escSetup,
     vehicleOutputSummary,
@@ -469,6 +469,7 @@ export function OutputsSection(props: OutputsSectionProps): ReactElement {
   // QuadPlane lift-motor ESC range (Q_M_*), the plane-side mirror of the Copter
   // MOT_* ESC surface. Only meaningful when VTOL is enabled (Q_ENABLE=1); built
   // from the existing draft machinery so edits stage/apply like the copter card.
+  const isPlaneVehicle = snapshot.vehicle?.vehicle === 'ArduPlane'
   const isQuadPlane = !isCopterVehicle && readRoundedParameter(snapshot, 'Q_ENABLE') === 1
   const quadplaneEscParameters = isQuadPlane
     ? QUADPLANE_ESC_PARAM_IDS.map((id) => selectParameterById(snapshot, id)).filter(
@@ -572,7 +573,7 @@ export function OutputsSection(props: OutputsSectionProps): ReactElement {
         overviewSlot={undefined}
         taskBodySlot={
           <>
-              {showTask('esc-protocol') && (!isCopterVehicle || escCalibrationInstructions(escSetup).length > 0) ? (
+              {showTask('esc-protocol') && (isCopterVehicle || isPlaneVehicle) ? (
                 <div className="outputs-task-panel outputs-task-panel--stack" data-outputs-task="esc-protocol">
                   {!isCopterVehicle ? (
                     <section className="bf-gui-box">
@@ -660,10 +661,8 @@ export function OutputsSection(props: OutputsSectionProps): ReactElement {
                           </div>
                         ) : (
                           <p className="bf-note" data-testid="esc-protocol-noncopter-note">
-                            ESC calibration and the motor spin/PWM range (MOT_PWM_*, MOT_SPIN_*) are a
-                            multirotor concept. {airframe.frameClassLabel} throttle/ESC output is configured
-                            per vehicle via SERVOx_FUNCTION (Servos tab); enable VTOL (Q_ENABLE) to expose the
-                            QuadPlane lift-motor ESC range here.
+                            DShot protocol and BLHeli settings are configured in Setup ▸ ESC &amp; DShot.
+                            Enable VTOL (Q_ENABLE) to expose the QuadPlane lift-motor ESC range here.
                           </p>
                         )}
                       </div>
@@ -688,7 +687,7 @@ export function OutputsSection(props: OutputsSectionProps): ReactElement {
                 </div>
               ) : null}
               {showTask('motor-setup') ? (
-                isCopterVehicle ? (
+                isCopterVehicle || isQuadPlane ? (
                   <div
                     className="outputs-task-panel outputs-task-panel--stack"
                     data-outputs-task="motor-setup"
@@ -832,34 +831,13 @@ export function OutputsSection(props: OutputsSectionProps): ReactElement {
                               </div>
                             </section>
                           ) : null}
-                          <ul className="output-note-list">
-                            <li>Edit any assignment, PWM range, trim, or reverse in the Servos tab.</li>
-                            <li>Powered output movement tests for {airframe.frameClassLabel} (control-surface sweeps, steering/throttle, thrusters) are a guarded follow-up — use the transmitter on the bench meanwhile.</li>
-                          </ul>
+                          <p className="bf-note">Edit any assignment, PWM range, trim, or reverse in the Servos tab.</p>
                         </div>
                   </div>
                 )
               ) : null}
-              {showTask('direction-test') ? (
+              {showTask('direction-test') && (isCopterVehicle || isQuadPlane) ? (
                 <div className="outputs-task-panel outputs-task-panel--stack" data-outputs-task="direction-test">
-                  {!isCopterVehicle ? (
-                    <section className="bf-gui-box" id={OUTPUTS_BENCH_TARGET_ID}>
-                      <div className="bf-gui-box__titlebar">
-                        <strong>Test</strong>
-                      </div>
-                      <div className="bf-gui-box__body">
-                        <p className="bf-note">
-                          Motor-direction and prop-spin verification is a multirotor procedure.
-                          {' '}
-                          For {airframe.frameClassLabel}, review the configured outputs in the
-                          Motor Setup task above (grouped by role) and edit assignments in the
-                          Servos tab. Powered output movement tests (control-surface sweeps,
-                          steering/throttle, thrusters) are a guarded follow-up — exercise them
-                          with the transmitter on the bench meanwhile.
-                        </p>
-                      </div>
-                    </section>
-                  ) : (
                   <section className="bf-gui-box" id={OUTPUTS_BENCH_TARGET_ID}>
                     <div className="bf-gui-box__titlebar">
                       <strong>Test</strong>
@@ -1025,7 +1003,6 @@ export function OutputsSection(props: OutputsSectionProps): ReactElement {
 
                     </div>
                   </section>
-                  )}
                 </div>
               ) : null}
 

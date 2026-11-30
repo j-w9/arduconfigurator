@@ -7,6 +7,11 @@ import { RELAY_INSTANCE_COUNT, buildRelayParameterDefinitions } from './shared-r
 import {
   ARDUCOPTER_BATTERY_MONITOR_LABELS,
   ARDUCOPTER_BATTERY_VOLTAGE_SOURCE_LABELS,
+  ARDUCOPTER_BLH_AUTO_LABELS,
+  ARDUCOPTER_DSHOT_ESC_TYPE_LABELS,
+  ARDUCOPTER_DSHOT_RATE_LABELS,
+  ARDUCOPTER_MOT_PWM_TYPE_LABELS,
+  ARDUCOPTER_OUTPUT_CHANNEL_BIT_LABELS,
   ARDUCOPTER_FLTMODE_CHANNEL_LABELS,
   // GPS enums are vehicle-agnostic — the DroneCAN GPS driver value is 9
   // on every ArduPilot variant — so the same label tables drive the
@@ -1033,7 +1038,7 @@ export const arduplaneMetadata: FirmwareMetadataBundle = {
     },
     Q_ENABLE: {
       id: 'Q_ENABLE',
-      label: 'QuadPlane Enable',
+      label: 'VTOL Enable',
       description: 'Enables QuadPlane VTOL behavior on Plane builds. Leave at 0 for pure fixed-wing airframes.',
       category: 'airframe',
       minimum: 0,
@@ -1044,7 +1049,7 @@ export const arduplaneMetadata: FirmwareMetadataBundle = {
     },
     Q_FRAME_CLASS: {
       id: 'Q_FRAME_CLASS',
-      label: 'QuadPlane Frame Class',
+      label: 'Frame Class',
       description: 'Lift-motor frame class for QuadPlane builds.',
       category: 'airframe',
       minimum: 0,
@@ -1055,7 +1060,7 @@ export const arduplaneMetadata: FirmwareMetadataBundle = {
     },
     Q_FRAME_TYPE: {
       id: 'Q_FRAME_TYPE',
-      label: 'QuadPlane Frame Type',
+      label: 'Frame Type',
       description: 'Lift-motor geometry within the selected QuadPlane frame class.',
       category: 'airframe',
       minimum: 0,
@@ -2738,6 +2743,82 @@ export const arduplaneMetadata: FirmwareMetadataBundle = {
       maximum: 70,
       step: 0.1,
       notes: quadplaneMotorNotes
+    },
+    // Shared ESC/DShot servo params — same values on every ArduPilot vehicle.
+    // Present on Plane FCs but missing from the catalog caused the Setup ▸
+    // Airframe & Powertrain ESC card to render number inputs instead of
+    // dropdowns. MOT_PWM_TYPE on Plane controls the fixed-wing motor/servo
+    // ESC protocol (distinct from Q_M_PWM_TYPE for VTOL lift motors).
+    MOT_PWM_TYPE: {
+      id: 'MOT_PWM_TYPE',
+      label: 'Motor PWM Type',
+      description: 'Motor output protocol for ESC communication.',
+      category: 'outputs',
+      minimum: 0,
+      maximum: 9,
+      rebootRequired: true,
+      options: enumOptions(ARDUCOPTER_MOT_PWM_TYPE_LABELS)
+    },
+    SERVO_DSHOT_RATE: {
+      id: 'SERVO_DSHOT_RATE',
+      label: 'DShot Rate',
+      description: 'How often DShot ESC frames are sent. 0 pins the rate to a fixed 1 kHz; the rest are multiples of the main loop rate.',
+      category: 'outputs',
+      minimum: 0,
+      maximum: 4,
+      rebootRequired: true,
+      options: enumOptions(ARDUCOPTER_DSHOT_RATE_LABELS)
+    },
+    SERVO_DSHOT_ESC: {
+      id: 'SERVO_DSHOT_ESC',
+      label: 'ESC type (DShot commands)',
+      description: 'Which DShot command set your ESC firmware understands. "None" disables ALL DShot special commands including reverse-direction and 3D mode.',
+      category: 'outputs',
+      minimum: 0,
+      maximum: 4,
+      rebootRequired: true,
+      options: enumOptions(ARDUCOPTER_DSHOT_ESC_TYPE_LABELS)
+    },
+    SERVO_BLH_AUTO: {
+      id: 'SERVO_BLH_AUTO',
+      label: 'BLHeli auto-enable',
+      description: 'Auto-enable BLHeli/DShot passthrough + telemetry on all DShot outputs.',
+      category: 'outputs',
+      minimum: 0,
+      maximum: 1,
+      rebootRequired: true,
+      options: enumOptions(ARDUCOPTER_BLH_AUTO_LABELS)
+    },
+    SERVO_BLH_BDMASK: {
+      id: 'SERVO_BLH_BDMASK',
+      label: 'Bidirectional DShot (bdshot) outputs',
+      description: 'Per-output bitmask of channels running bidirectional DShot (RPM telemetry).',
+      category: 'outputs',
+      minimum: 0,
+      maximum: 4294967295,
+      rebootRequired: true,
+      bitmask: true,
+      options: enumOptions(ARDUCOPTER_OUTPUT_CHANNEL_BIT_LABELS)
+    },
+    SERVO_BLH_RVMASK: {
+      id: 'SERVO_BLH_RVMASK',
+      label: 'Reverse motor direction (per output)',
+      description: 'Per-output bitmask: check an output to reverse that motor spin direction via DShot without swapping wires.',
+      category: 'outputs',
+      minimum: 0,
+      maximum: 4294967295,
+      rebootRequired: true,
+      bitmask: true,
+      options: enumOptions(ARDUCOPTER_OUTPUT_CHANNEL_BIT_LABELS)
+    },
+    SERVO_BLH_POLES: {
+      id: 'SERVO_BLH_POLES',
+      label: 'Motor magnet poles',
+      description: 'Number of motor magnet poles, used to convert ESC eRPM telemetry to real RPM.',
+      category: 'outputs',
+      minimum: 1,
+      maximum: 127,
+      step: 1
     },
     // QuadPlane position controller XY/Z axis labels were renamed to NE/D
     // (NED convention) in ArduPlane 4.5 alongside a controller retune that
