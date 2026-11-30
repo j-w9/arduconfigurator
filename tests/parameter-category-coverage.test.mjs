@@ -4,6 +4,9 @@ import test from 'node:test'
 
 import {
   arducopterMetadata,
+  arduplaneMetadata,
+  arduroverMetadata,
+  ardusubMetadata,
   categoryForParameterId,
   normalizeFirmwareMetadata
 } from '../packages/param-metadata/dist/index.js'
@@ -91,8 +94,17 @@ test('SITL and script parameters stay uncategorised rather than forced', () => {
 // app for exactly that reason. The demo vehicles are the parameter sets this
 // app actually ships against, so they close the gap.
 test('every parameter the demo vehicles report has a category', () => {
-  const catalog = normalizeFirmwareMetadata(arducopterMetadata)
-  const curated = (id) => Boolean(catalog.parameters[id] && catalog.parameters[id].category)
+  const copterCatalog = normalizeFirmwareMetadata(arducopterMetadata)
+  const planeCatalog = normalizeFirmwareMetadata(arduplaneMetadata)
+  const roverCatalog = normalizeFirmwareMetadata(arduroverMetadata)
+  const subCatalog = normalizeFirmwareMetadata(ardusubMetadata)
+
+  const catalogForVehicle = (vehicleKey) => {
+    if (vehicleKey.includes('plane')) return planeCatalog
+    if (vehicleKey.includes('rover')) return roverCatalog
+    if (vehicleKey.includes('sub')) return subCatalog
+    return copterCatalog
+  }
 
   const vehicles = Object.keys(mockScenario).filter(
     (key) => /Parameters$/.test(key) && mockScenario[key] && typeof mockScenario[key] === 'object'
@@ -101,6 +113,11 @@ test('every parameter the demo vehicles report has a category', () => {
 
   const gaps = []
   for (const vehicle of vehicles) {
+    const catalog = catalogForVehicle(vehicle)
+    const curated = (id) => {
+      const p = catalog.parameters[id] ?? copterCatalog.parameters[id]
+      return Boolean(p && p.category)
+    }
     for (const id of Object.keys(mockScenario[vehicle])) {
       if (!curated(id) && categoryForParameterId(id) === undefined) {
         gaps.push(`${vehicle}: ${id}`)

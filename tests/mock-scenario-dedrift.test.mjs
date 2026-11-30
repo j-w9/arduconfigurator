@@ -7,8 +7,6 @@ import {
 } from '../packages/protocol-mavlink/dist/mock-scenario.js'
 
 const COPTER_ONLY = [
-  'FRAME_CLASS',
-  'FRAME_TYPE',
   'FLTMODE_CH',
   'FLTMODE1',
   'FLTMODE2',
