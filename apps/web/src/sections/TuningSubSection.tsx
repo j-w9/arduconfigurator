@@ -108,11 +108,6 @@ export function TuningSubSection(props: TuningSubSectionProps): ReactElement {
         {reviewBadge}
       </div>
       <div className="bf-gui-box__body">
-        <p className="bf-note">
-          Curated underwater-vehicle tuning grouped by concern. Each control is the real ArduPilot parameter from the
-          loaded catalog — edits stage here and apply through the same verified review path as the other tabs, so
-          nothing is written until you apply.
-        </p>
 
         <article className="tuning-axis-card" data-testid="tuning-sub-rate-group">
           <div className="tuning-axis-card__header">

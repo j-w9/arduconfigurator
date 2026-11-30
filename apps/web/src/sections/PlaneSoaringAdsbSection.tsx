@@ -146,11 +146,6 @@ export function PlaneSoaringAdsbSection(props: PlaneSoaringAdsbSectionProps): Re
         {reviewBadge}
       </div>
       <div className="bf-gui-box__body">
-        <p className="bf-note">
-          Curated fixed-wing soaring and ADS-B surfaces. Each control is the real ArduPilot parameter from the loaded
-          catalog — edits stage here and apply through the same verified review path as the other tabs, so nothing is
-          written until you apply.
-        </p>
 
         <article className="tuning-axis-card" data-testid="plane-soaring-group">
           <div className="tuning-axis-card__header">
