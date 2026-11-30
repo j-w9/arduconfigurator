@@ -767,7 +767,7 @@ export function OutputsSection(props: OutputsSectionProps): ReactElement {
                     )}
                   </div>
                 ) : (
-                  <div className="outputs-task-panel outputs-task-panel--stack">
+                  <div className="outputs-task-panel outputs-task-panel--stack" data-outputs-task="plane-outputs">
                         <div className="vehicle-output-summary" data-testid="vehicle-output-summary">
                           <div className="vehicle-output-summary__header">
                             <div>
@@ -1017,7 +1017,7 @@ export function OutputsSection(props: OutputsSectionProps): ReactElement {
                 </div>
               ) : null}
               {showTask('direction-test') && isPlaneVehicle && !isQuadPlane && planeThrottleOutputs.length > 0 ? (
-                <div className="outputs-task-panel outputs-task-panel--stack" data-outputs-task="direction-test">
+                <div className="outputs-task-panel outputs-task-panel--stack" data-outputs-task="plane-direction">
                   <section className="bf-gui-box">
                     <div className="bf-gui-box__titlebar">
                       <strong>Propulsion direction</strong>

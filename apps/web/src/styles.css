@@ -20938,8 +20938,13 @@ button.mavlink-inspector__sent-row {
   .outputs-tab-body--single-page [data-testid='motor-reorder-spin-error'],
   .outputs-tab-body--single-page .motor-reorder-lightbox__apply-bar,
   .outputs-tab-body--single-page .spin-wizard-launcher,
-  .outputs-tab-body--single-page [data-outputs-task='esc-protocol'] {
+  .outputs-tab-body--single-page [data-outputs-task='esc-protocol'],
+  .outputs-tab-body--single-page [data-outputs-task='plane-direction'],
+  .outputs-tab-body--single-page [data-outputs-task='plane-outputs'] {
     grid-column: 1 / -1;
+  }
+  .outputs-tab-body--single-page [data-outputs-task='plane-direction'] {
+    max-width: 480px;
   }
   /* `order`, not fixed row numbers: a fixed row for a band that is not
      rendered (the apply bar with nothing staged, the launcher outside Expert
