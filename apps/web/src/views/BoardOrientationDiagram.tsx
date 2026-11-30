@@ -118,19 +118,33 @@ function QuadFrame() {
 function PlaneFrame() {
   return (
     <svg className="board-orientation-diagram__frame" viewBox="0 0 200 200" aria-hidden="true">
-      {/* Fuselage */}
-      <rect className="board-orientation-diagram__frame-body" x="88" y="30" width="24" height="140" rx="12" />
-      {/* Main wing */}
-      <line className="board-orientation-diagram__frame-arm" x1="20" y1="86" x2="180" y2="86" />
-      {/* Horizontal tail */}
-      <line className="board-orientation-diagram__frame-arm" x1="50" y1="160" x2="150" y2="160" />
-      {/* Vertical tail */}
-      <rect className="board-orientation-diagram__frame-camera" x="95" y="148" width="10" height="22" rx="2" />
+      {/* Fuselage — tapered from nose to tail */}
+      <path className="board-orientation-diagram__frame-body"
+        d="M92 28 Q88 40 88 60 L88 155 Q88 168 94 170 L106 170 Q112 168 112 155 L112 60 Q112 40 108 28 Z" />
+      {/* Main wing — swept leading edge, tapered tips */}
+      <path className="board-orientation-diagram__frame-arm"
+        d="M88 78 L18 88 Q14 88 14 92 L18 96 L88 92 Z" style={{ fill: 'var(--board-frame-arm, rgba(128,128,128,.25))' }} />
+      <path className="board-orientation-diagram__frame-arm"
+        d="M112 78 L182 88 Q186 88 186 92 L182 96 L112 92 Z" style={{ fill: 'var(--board-frame-arm, rgba(128,128,128,.25))' }} />
+      {/* Ailerons — trailing-edge control surfaces */}
+      <rect className="board-orientation-diagram__frame-prop" x="18" y="93" width="38" height="5" rx="1" opacity="0.5" />
+      <rect className="board-orientation-diagram__frame-prop" x="144" y="93" width="38" height="5" rx="1" opacity="0.5" />
+      {/* Horizontal tail — swept with elevator surfaces */}
+      <path className="board-orientation-diagram__frame-arm"
+        d="M94 152 L48 158 Q44 158 44 162 L48 166 L94 160 Z" style={{ fill: 'var(--board-frame-arm, rgba(128,128,128,.25))' }} />
+      <path className="board-orientation-diagram__frame-arm"
+        d="M106 152 L152 158 Q156 158 156 162 L152 166 L106 160 Z" style={{ fill: 'var(--board-frame-arm, rgba(128,128,128,.25))' }} />
+      {/* Vertical tail / rudder */}
+      <path className="board-orientation-diagram__frame-camera"
+        d="M97 142 L97 170 L103 170 L103 142 L107 165 L107 170 Q107 172 103 172 L97 172 Q93 172 93 170 L93 165 Z" />
+      {/* Canopy */}
+      <ellipse className="board-orientation-diagram__frame-camera" cx="100" cy="58" rx="8" ry="14" opacity="0.6" />
       {/* Propeller disc */}
       <ellipse className="board-orientation-diagram__frame-prop board-orientation-diagram__frame-prop--front"
-        cx="100" cy="26" rx="22" ry="6" />
-      <circle className="board-orientation-diagram__frame-motor" cx="100" cy="26" r="4" />
-      <path className="board-orientation-diagram__frame-nose" d="M100 10 L108 22 L92 22 Z" />
+        cx="100" cy="24" rx="24" ry="6" />
+      <circle className="board-orientation-diagram__frame-motor" cx="100" cy="24" r="5" />
+      {/* Spinner / nose cone */}
+      <path className="board-orientation-diagram__frame-nose" d="M100 10 L107 22 L93 22 Z" />
       <text className="board-orientation-diagram__frame-label" x="100" y="4" textAnchor="middle">
         FRONT
       </text>
@@ -141,24 +155,98 @@ function PlaneFrame() {
 function RoverFrame() {
   return (
     <svg className="board-orientation-diagram__frame" viewBox="0 0 200 200" aria-hidden="true">
-      {/* Chassis */}
-      <rect className="board-orientation-diagram__frame-body" x="60" y="50" width="80" height="110" rx="10" />
+      {/* Chassis — tapered front, wider rear */}
+      <path className="board-orientation-diagram__frame-body"
+        d="M64 52 Q60 52 58 56 L54 150 Q54 158 60 160 L140 160 Q146 158 146 150 L142 56 Q140 52 136 52 Z" />
+      {/* Roof rack / electronics tray */}
+      <rect className="board-orientation-diagram__frame-camera" x="68" y="62" width="64" height="50" rx="4" opacity="0.5" />
+      {/* Front bumper / skid plate */}
+      <path className="board-orientation-diagram__frame-arm"
+        d="M70 48 L130 48 Q134 48 136 52 L64 52 Q66 48 70 48 Z"
+        style={{ fill: 'var(--board-frame-arm, rgba(128,128,128,.35))' }} />
       {/* Front axle */}
-      <line className="board-orientation-diagram__frame-arm" x1="50" y1="72" x2="150" y2="72" />
+      <line className="board-orientation-diagram__frame-arm" x1="40" y1="72" x2="160" y2="72" strokeWidth="3" />
       {/* Rear axle */}
-      <line className="board-orientation-diagram__frame-arm" x1="50" y1="138" x2="150" y2="138" />
-      {/* Front wheels */}
+      <line className="board-orientation-diagram__frame-arm" x1="40" y1="142" x2="160" y2="142" strokeWidth="3" />
+      {/* Front-left wheel — rounded tire */}
       <rect className="board-orientation-diagram__frame-prop board-orientation-diagram__frame-prop--front"
-        x="38" y="58" width="16" height="28" rx="4" />
+        x="30" y="56" width="18" height="32" rx="6" />
+      <line className="board-orientation-diagram__frame-motor" x1="39" y1="60" x2="39" y2="84" strokeWidth="1.5" opacity="0.5" />
+      {/* Front-right wheel */}
       <rect className="board-orientation-diagram__frame-prop board-orientation-diagram__frame-prop--front"
-        x="146" y="58" width="16" height="28" rx="4" />
-      {/* Rear wheels */}
+        x="152" y="56" width="18" height="32" rx="6" />
+      <line className="board-orientation-diagram__frame-motor" x1="161" y1="60" x2="161" y2="84" strokeWidth="1.5" opacity="0.5" />
+      {/* Rear-left wheel — wider rear tires */}
       <rect className="board-orientation-diagram__frame-prop"
-        x="38" y="124" width="16" height="28" rx="4" />
+        x="28" y="126" width="20" height="34" rx="7" />
+      <line className="board-orientation-diagram__frame-motor" x1="38" y1="130" x2="38" y2="156" strokeWidth="1.5" opacity="0.5" />
+      {/* Rear-right wheel */}
       <rect className="board-orientation-diagram__frame-prop"
-        x="146" y="124" width="16" height="28" rx="4" />
-      <path className="board-orientation-diagram__frame-nose" d="M100 30 L110 46 L90 46 Z" />
-      <text className="board-orientation-diagram__frame-label" x="100" y="24" textAnchor="middle">
+        x="152" y="126" width="20" height="34" rx="7" />
+      <line className="board-orientation-diagram__frame-motor" x1="162" y1="130" x2="162" y2="156" strokeWidth="1.5" opacity="0.5" />
+      {/* GPS mast */}
+      <line className="board-orientation-diagram__frame-arm" x1="100" y1="62" x2="100" y2="40" strokeWidth="2" />
+      <circle className="board-orientation-diagram__frame-motor" cx="100" cy="38" r="5" />
+      {/* Headlights */}
+      <circle className="board-orientation-diagram__frame-prop board-orientation-diagram__frame-prop--front"
+        cx="74" cy="50" r="4" />
+      <circle className="board-orientation-diagram__frame-prop board-orientation-diagram__frame-prop--front"
+        cx="126" cy="50" r="4" />
+      <path className="board-orientation-diagram__frame-nose" d="M100 28 L108 42 L92 42 Z" />
+      <text className="board-orientation-diagram__frame-label" x="100" y="22" textAnchor="middle">
+        FRONT
+      </text>
+    </svg>
+  )
+}
+
+function SubFrame() {
+  return (
+    <svg className="board-orientation-diagram__frame" viewBox="0 0 200 200" aria-hidden="true">
+      {/* Pressure hull — central cylinder (top-down oval) */}
+      <ellipse className="board-orientation-diagram__frame-body" cx="100" cy="100" rx="28" ry="60" />
+      {/* Buoyancy block on top */}
+      <rect className="board-orientation-diagram__frame-camera" x="60" y="34" width="80" height="22" rx="8" opacity="0.4" />
+      {/* Frame rails — left and right */}
+      <rect className="board-orientation-diagram__frame-arm" x="56" y="52" width="6" height="96" rx="2"
+        style={{ fill: 'var(--board-frame-arm, rgba(128,128,128,.35))' }} />
+      <rect className="board-orientation-diagram__frame-arm" x="138" y="52" width="6" height="96" rx="2"
+        style={{ fill: 'var(--board-frame-arm, rgba(128,128,128,.35))' }} />
+      {/* Frame cross-members */}
+      <rect className="board-orientation-diagram__frame-arm" x="56" y="58" width="88" height="4" rx="1"
+        style={{ fill: 'var(--board-frame-arm, rgba(128,128,128,.25))' }} />
+      <rect className="board-orientation-diagram__frame-arm" x="56" y="138" width="88" height="4" rx="1"
+        style={{ fill: 'var(--board-frame-arm, rgba(128,128,128,.25))' }} />
+      {/* Forward-left vectored thruster */}
+      <ellipse className="board-orientation-diagram__frame-prop board-orientation-diagram__frame-prop--front"
+        cx="40" cy="68" rx="14" ry="10" transform="rotate(-30 40 68)" />
+      <circle className="board-orientation-diagram__frame-motor" cx="40" cy="68" r="4" />
+      {/* Forward-right vectored thruster */}
+      <ellipse className="board-orientation-diagram__frame-prop board-orientation-diagram__frame-prop--front"
+        cx="160" cy="68" rx="14" ry="10" transform="rotate(30 160 68)" />
+      <circle className="board-orientation-diagram__frame-motor" cx="160" cy="68" r="4" />
+      {/* Rear-left thruster */}
+      <ellipse className="board-orientation-diagram__frame-prop"
+        cx="38" cy="142" rx="14" ry="10" transform="rotate(15 38 142)" />
+      <circle className="board-orientation-diagram__frame-motor" cx="38" cy="142" r="4" />
+      {/* Rear-right thruster */}
+      <ellipse className="board-orientation-diagram__frame-prop"
+        cx="162" cy="142" rx="14" ry="10" transform="rotate(-15 162 142)" />
+      <circle className="board-orientation-diagram__frame-motor" cx="162" cy="142" r="4" />
+      {/* Vertical thrusters (top-down: circles) */}
+      <circle className="board-orientation-diagram__frame-prop" cx="80" cy="90" r="10" opacity="0.4" />
+      <circle className="board-orientation-diagram__frame-motor" cx="80" cy="90" r="3" />
+      <circle className="board-orientation-diagram__frame-prop" cx="120" cy="90" r="10" opacity="0.4" />
+      <circle className="board-orientation-diagram__frame-motor" cx="120" cy="90" r="3" />
+      {/* Front camera dome */}
+      <circle className="board-orientation-diagram__frame-camera" cx="100" cy="42" r="8" />
+      {/* Front lights */}
+      <circle className="board-orientation-diagram__frame-prop board-orientation-diagram__frame-prop--front"
+        cx="82" cy="44" r="3" />
+      <circle className="board-orientation-diagram__frame-prop board-orientation-diagram__frame-prop--front"
+        cx="118" cy="44" r="3" />
+      <path className="board-orientation-diagram__frame-nose" d="M100 20 L108 34 L92 34 Z" />
+      <text className="board-orientation-diagram__frame-label" x="100" y="14" textAnchor="middle">
         FRONT
       </text>
     </svg>
@@ -169,6 +257,7 @@ function VehicleFrame({ vehicleType }: { vehicleType: OrientationVehicleType }) 
   switch (vehicleType) {
     case 'plane': return <PlaneFrame />
     case 'rover': return <RoverFrame />
+    case 'sub': return <SubFrame />
     default: return <QuadFrame />
   }
 }

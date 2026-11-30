@@ -364,63 +364,220 @@ function createTiltrotorModel(liftLayout: LiftLayout): THREE.Group {
   return craft
 }
 
-function createBoxGroup(
-  parts: ReadonlyArray<readonly [number, number, number, number, number, number]>,
-  bodyColor: number,
-  accentColor: number,
-  accentFrom: number
-): THREE.Group {
+// Procedural fallback mirrors scripts/generate-rover-gltf.mjs: multi-material
+// rover with cylindrical wheels, rollbar cage, GPS dome, and bumper accents.
+function createRoverModel(): THREE.Group {
   const group = new THREE.Group()
-  const body = new THREE.MeshStandardMaterial({ color: bodyColor, metalness: 0.28, roughness: 0.5 })
-  const accent = new THREE.MeshStandardMaterial({ color: accentColor, metalness: 0.18, roughness: 0.42 })
-  parts.forEach(([w, h, d, x, y, z], index) => {
-    const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), index >= accentFrom ? accent : body)
-    mesh.position.set(x, y, z)
-    group.add(mesh)
-  })
+
+  const chassisMat = new THREE.MeshStandardMaterial({ color: 0x858e9e, metalness: 0.35, roughness: 0.45 })
+  const tireMat = new THREE.MeshStandardMaterial({ color: 0x1f1f21, metalness: 0.05, roughness: 0.85 })
+  const elecMat = new THREE.MeshStandardMaterial({ color: 0x1a2130, metalness: 0.3, roughness: 0.4 })
+  const accentMat = new THREE.MeshStandardMaterial({ color: 0x61d9fb, metalness: 0.12, roughness: 0.35 })
+  const hubMat = new THREE.MeshStandardMaterial({ color: 0xb8bcc6, metalness: 0.6, roughness: 0.3 })
+
+  // Chassis plate + front taper
+  const plate = new THREE.Mesh(new THREE.BoxGeometry(1.20, 0.32, 3.40), chassisMat)
+  plate.position.set(0, 0.06, 0.1)
+  group.add(plate)
+  const nose = new THREE.Mesh(new THREE.BoxGeometry(1.0, 0.24, 0.60), chassisMat)
+  nose.position.set(0, 0.06, -1.50)
+  group.add(nose)
+
+  // Belly skid
+  const skid = new THREE.Mesh(new THREE.BoxGeometry(1.04, 0.08, 3.20), chassisMat)
+  skid.position.set(0, -0.14, 0)
+  group.add(skid)
+
+  // Front bumper (accent)
+  const bumper = new THREE.Mesh(new THREE.BoxGeometry(0.92, 0.20, 0.12), accentMat)
+  bumper.position.set(0, 0.0, -1.78)
+  group.add(bumper)
+
+  // Rear diff housing
+  const diff = new THREE.Mesh(new THREE.BoxGeometry(0.60, 0.20, 0.40), chassisMat)
+  diff.position.set(0, -0.06, 1.45)
+  group.add(diff)
+
+  // Electronics deck with tray walls
+  const deck = new THREE.Mesh(new THREE.BoxGeometry(0.88, 0.12, 1.50), elecMat)
+  deck.position.set(0, 0.28, -0.15)
+  group.add(deck)
+  for (const xSign of [-1, 1]) {
+    const wall = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.08, 1.50), elecMat)
+    wall.position.set(xSign * 0.44, 0.36, -0.15)
+    group.add(wall)
+  }
+
+  // Autopilot box
+  const fc = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.08, 0.44), elecMat)
+  fc.position.set(0, 0.38, -0.10)
+  group.add(fc)
+
+  // Battery compartment
+  const batt = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.20, 0.80), elecMat)
+  batt.position.set(0, 0.28, 0.80)
+  group.add(batt)
+
+  // Rollbar cage
+  const bar = (x: number, y: number, z: number, w: number, h: number, d: number) => {
+    const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), chassisMat)
+    m.position.set(x, y, z)
+    group.add(m)
+  }
+  bar(-0.50, 0.30, 0.65, 0.06, 0.44, 0.06)
+  bar(0.50, 0.30, 0.65, 0.06, 0.44, 0.06)
+  bar(0, 0.50, 0.65, 1.00, 0.06, 0.06)
+  bar(-0.50, 0.30, -0.70, 0.06, 0.44, 0.06)
+  bar(0.50, 0.30, -0.70, 0.06, 0.44, 0.06)
+  bar(0, 0.50, -0.70, 1.00, 0.06, 0.06)
+  bar(-0.50, 0.50, -0.025, 0.06, 0.06, 1.40)
+  bar(0.50, 0.50, -0.025, 0.06, 0.06, 1.40)
+
+  // GPS mast + dome
+  const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.44, 10), accentMat)
+  mast.position.set(0, 0.72, 0.05)
+  group.add(mast)
+  const dome = new THREE.Mesh(new THREE.SphereGeometry(0.10, 10, 6, 0, Math.PI * 2, 0, Math.PI / 2), accentMat)
+  dome.position.set(0, 0.94, 0.05)
+  group.add(dome)
+
+  // Headlights
+  for (const xSign of [-1, 1]) {
+    const hl = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.03, 8), accentMat)
+    hl.position.set(xSign * 0.28, 0.08, -1.80)
+    group.add(hl)
+  }
+
+  // Suspension arms
+  for (const xSign of [-1, 1]) {
+    for (const zPos of [-1.40, 1.40]) {
+      const arm = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.06, 0.16), chassisMat)
+      arm.position.set(xSign * 0.68, -0.04, zPos)
+      group.add(arm)
+    }
+  }
+
+  // Wheels — cylindrical tires + hub discs
+  const wheelPositions: [number, number, number][] = [
+    [-0.86, -0.02, -1.40], [0.86, -0.02, -1.40],
+    [-0.86, -0.02, 1.40], [0.86, -0.02, 1.40]
+  ]
+  for (const [wx, wy, wz] of wheelPositions) {
+    const tireGeo = new THREE.CylinderGeometry(0.38, 0.38, 0.28, 20)
+    tireGeo.rotateZ(Math.PI / 2)
+    const tireMesh = new THREE.Mesh(tireGeo, tireMat)
+    tireMesh.position.set(wx, wy, wz)
+    group.add(tireMesh)
+
+    const hubGeo = new THREE.CylinderGeometry(0.22, 0.22, 0.30, 20)
+    hubGeo.rotateZ(Math.PI / 2)
+    const hubMesh = new THREE.Mesh(hubGeo, hubMat)
+    hubMesh.position.set(wx, wy, wz)
+    group.add(hubMesh)
+  }
+
   return group
 }
 
-// Box geometry mirrors scripts/generate-rover-gltf.mjs (full extents =
-// 2x the script's half-extents) so the procedural fallback matches the
-// loaded asset. [w, h, d, x, y, z]
-function createRoverModel(): THREE.Group {
-  return createBoxGroup(
-    [
-      [1.24, 0.44, 3.7, 0, 0.06, 0], // chassis
-      [1.0, 0.28, 1.7, 0, 0.34, -0.2], // electronics deck
-      [0.68, 0.24, 0.52, 0, 0.2, -1.55], // front bumper
-      [0.08, 0.52, 0.08, 0, 0.62, 0.05], // GPS / comms mast
-      [0.32, 0.84, 1.0, -0.86, -0.02, 1.45], // rear-left wheel
-      [0.32, 0.84, 1.0, 0.86, -0.02, 1.45], // rear-right wheel
-      [0.32, 0.84, 1.0, -0.86, -0.02, -1.45], // front-left wheel
-      [0.32, 0.84, 1.0, 0.86, -0.02, -1.45] // front-right wheel
-    ],
-    0x969faf,
-    0x2b3340,
-    4
-  )
-}
-
-// Box geometry mirrors scripts/generate-sub-gltf.mjs.
+// Procedural fallback mirrors scripts/generate-sub-gltf.mjs (BlueROV2-style).
 function createSubModel(): THREE.Group {
-  return createBoxGroup(
-    [
-      [1.1, 0.92, 3.1, 0, 0, 0], // pressure hull
-      [1.6, 0.36, 3.56, 0, 0.58, 0], // buoyancy block
-      [0.1, 0.68, 2.9, -0.78, 0, 0], // left frame rail
-      [0.1, 0.68, 2.9, 0.78, 0, 0], // right frame rail
-      [0.4, 0.4, 0.64, -0.66, -0.04, 1.55], // rear-left thruster
-      [0.4, 0.4, 0.64, 0.66, -0.04, 1.55], // rear-right thruster
-      [0.4, 0.4, 0.6, -0.92, 0.06, -0.55], // forward-left vectored thruster
-      [0.4, 0.4, 0.6, 0.92, 0.06, -0.55], // forward-right vectored thruster
-      [0.32, 0.24, 0.32, -0.42, 0.42, 0.1], // left vertical thruster
-      [0.32, 0.24, 0.32, 0.42, 0.42, 0.1] // right vertical thruster
-    ],
-    0x73b8cc,
-    0x1a2330,
-    4
-  )
+  const sub = new THREE.Group()
+
+  const hull = new THREE.MeshStandardMaterial({ color: 0x8594ae, metalness: 0.45, roughness: 0.38 })
+  const foam = new THREE.MeshStandardMaterial({ color: 0x4d99d9, metalness: 0.0, roughness: 0.85 })
+  const frame = new THREE.MeshStandardMaterial({ color: 0x262b38, metalness: 0.5, roughness: 0.35 })
+  const thruster = new THREE.MeshStandardMaterial({ color: 0xd97326, metalness: 0.3, roughness: 0.42 })
+  const viewport = new THREE.MeshStandardMaterial({ color: 0x141a24, metalness: 0.6, roughness: 0.12 })
+  const led = new THREE.MeshStandardMaterial({ color: 0xfff2b3, metalness: 0.0, roughness: 0.1, emissive: new THREE.Color(0xccbf80) })
+
+  // Pressure hull — cylinder along Z
+  const hullBody = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.4, 2.8, 20), hull)
+  hullBody.rotation.x = Math.PI / 2
+  sub.add(hullBody)
+  // End caps
+  const frontCap = new THREE.Mesh(new THREE.SphereGeometry(0.4, 20, 10, 0, Math.PI * 2, 0, Math.PI / 2), hull)
+  frontCap.rotation.x = Math.PI / 2
+  frontCap.position.z = -1.4
+  sub.add(frontCap)
+  const rearCap = new THREE.Mesh(new THREE.SphereGeometry(0.4, 20, 10, 0, Math.PI * 2, 0, Math.PI / 2), hull)
+  rearCap.rotation.x = -Math.PI / 2
+  rearCap.position.z = 1.4
+  sub.add(rearCap)
+
+  // Buoyancy foam — flat discs on top
+  const foamMain = new THREE.Mesh(new THREE.CylinderGeometry(0.72, 0.72, 0.28, 20), foam)
+  foamMain.position.set(0, 0.58, -0.05)
+  sub.add(foamMain)
+  const foamFront = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.55, 0.24, 20), foam)
+  foamFront.position.set(0, 0.56, -0.9)
+  sub.add(foamFront)
+  const foamRear = new THREE.Mesh(new THREE.CylinderGeometry(0.6, 0.6, 0.24, 20), foam)
+  foamRear.position.set(0, 0.56, 0.75)
+  sub.add(foamRear)
+
+  // Frame rails (longitudinal tubes)
+  for (const sx of [-1, 1]) {
+    const rail = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 2.9, 10), frame)
+    rail.rotation.x = Math.PI / 2
+    rail.position.set(sx * 0.72, -0.08, 0)
+    sub.add(rail)
+  }
+  // Vertical struts
+  for (const sx of [-1, 1]) {
+    for (const sz of [-1, 1]) {
+      const strut = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.52, 8), frame)
+      strut.position.set(sx * 0.72, -0.08, sz * 1.0)
+      sub.add(strut)
+    }
+  }
+  // Cross-members + bottom plate
+  for (const z of [-1.2, 0, 1.2]) {
+    const cross = new THREE.Mesh(new THREE.BoxGeometry(1.44, 0.07, 0.07), frame)
+    cross.position.set(0, -0.33, z)
+    sub.add(cross)
+  }
+  const plate = new THREE.Mesh(new THREE.BoxGeometry(1.36, 0.04, 2.7), frame)
+  plate.position.set(0, -0.35, 0)
+  sub.add(plate)
+
+  // Rear horizontal thrusters
+  for (const sx of [-1, 1]) {
+    const t = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.55, 12), thruster)
+    t.rotation.x = Math.PI / 2
+    t.rotation.y = sx * 0.25
+    t.position.set(sx * 0.66, -0.08, 1.4)
+    sub.add(t)
+  }
+  // Forward vectored thrusters
+  for (const sx of [-1, 1]) {
+    const t = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.55, 12), thruster)
+    t.rotation.x = Math.PI / 2
+    t.rotation.y = sx * -0.6
+    t.position.set(sx * 0.85, -0.04, -0.7)
+    sub.add(t)
+  }
+  // Vertical thrusters
+  for (const sx of [-1, 1]) {
+    const t = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.13, 0.4, 12), thruster)
+    t.position.set(sx * 0.38, 0.4, 0.15)
+    sub.add(t)
+  }
+
+  // Front viewport dome
+  const dome = new THREE.Mesh(new THREE.SphereGeometry(0.32, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2.5), viewport)
+  dome.rotation.x = Math.PI / 2
+  dome.position.set(0, 0.05, -1.65)
+  sub.add(dome)
+
+  // LED lights
+  for (const sx of [-1, 1]) {
+    const light = new THREE.Mesh(new THREE.SphereGeometry(0.06, 8, 4, 0, Math.PI * 2, 0, Math.PI / 2), led)
+    light.rotation.x = Math.PI / 2
+    light.position.set(sx * 0.28, 0.12, -1.6)
+    sub.add(light)
+  }
+
+  return sub
 }
 
 function createProceduralModel(modelFile: string, liftLayout: LiftLayout = []): THREE.Group {
