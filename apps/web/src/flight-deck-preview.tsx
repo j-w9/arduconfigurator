@@ -1080,9 +1080,13 @@ export function FlightDeckPreview({
       modelFile === 'plane' ||
       modelFile === 'quadplane' ||
       modelFile === 'tiltrotor'
+    const groundFamily = modelFile === 'rover' || modelFile === 'sub'
     // 1.15x the quad footprint — planes read a touch small at parity given the
     // thin fuselage, so nudge them slightly larger than the copter.
     const planeFitTarget = 8.22 * (compact ? 15 : 16.5) * 1.15
+    const groundFitTarget = 8.22 * (compact ? 15 : 16.5) * 0.85
+    const needsFit = planeFamily || groundFamily
+    const fitTarget = planeFamily ? planeFitTarget : groundFitTarget
 
     loader.load(
       modelUrl,
@@ -1091,8 +1095,8 @@ export function FlightDeckPreview({
           return
         }
 
-        if (planeFamily) {
-          mountModel(state, gltf.scene, compact, 'fit', planeFitTarget)
+        if (needsFit) {
+          mountModel(state, gltf.scene, compact, 'fit', fitTarget)
         } else {
           mountModel(state, gltf.scene, compact, 'betaflight')
         }
@@ -1102,8 +1106,8 @@ export function FlightDeckPreview({
         if (!sceneStateRef.current) {
           return
         }
-        if (planeFamily) {
-          mountModel(state, createProceduralModel(modelFile, liftLayout), compact, 'fit', planeFitTarget)
+        if (needsFit) {
+          mountModel(state, createProceduralModel(modelFile, liftLayout), compact, 'fit', fitTarget)
         } else {
           mountModel(state, createProceduralModel(modelFile), compact, 'fit')
         }

@@ -91,11 +91,6 @@ export function AutotunePlaneSection(props: AutotunePlaneSectionProps): ReactEle
         {reviewBadge}
       </div>
       <div className="bf-gui-box__body">
-        <p className="bf-note">
-          Curated AUTOTUNE configuration. Each control is the real ArduPilot parameter from the loaded catalog —
-          edits stage here and apply through the same verified review path as the other tabs, so nothing is written
-          until you apply. These set up AutoTune; the tuning itself happens in the air.
-        </p>
 
         {fixedWingParameters.length > 0 ? (
           <article className="tuning-axis-card" data-testid="autotune-plane-fixedwing-group">

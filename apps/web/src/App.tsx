@@ -7936,7 +7936,7 @@ export function App() {
       <BoardOrientationDiagram
         visual={visual}
         testId="board-orientation-diagram"
-        vehicleType={isPlaneVehicle ? 'plane' : isRoverVehicle ? 'rover' : 'copter'}
+        vehicleType={isPlaneVehicle ? 'plane' : isRoverVehicle ? 'rover' : isSubVehicle ? 'sub' : 'copter'}
         rotate={{
           value,
           options: AHRS_ORIENTATION_OPTIONS,
