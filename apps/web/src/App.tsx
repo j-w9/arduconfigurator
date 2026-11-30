@@ -1314,6 +1314,7 @@ export function App() {
   const isPlaneVehicle = snapshot.vehicle?.vehicle === 'ArduPlane'
   const isRoverVehicle = snapshot.vehicle?.vehicle === 'ArduRover'
   const isSubVehicle = snapshot.vehicle?.vehicle === 'ArduSub'
+  const isQuadPlane = isPlaneVehicle && readRoundedParameter(snapshot, 'Q_ENABLE') === 1
   // How many of the curated Plane tuning params the connected FC actually
   // streams — used for the Tuning nav badge so it advertises a real count
   // instead of the misleading Copter "via Params" fallback.
@@ -7829,6 +7830,7 @@ export function App() {
             await handleGuidedAction('reboot-autopilot')
           })()
         }
+        vehicleShape={isQuadPlane ? 'plane' : 'copter'}
       />
     )
   }
