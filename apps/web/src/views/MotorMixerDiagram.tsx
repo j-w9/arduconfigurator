@@ -12,14 +12,32 @@ export interface MotorMixerDiagramProps {
   geometryMode: string
   /** motorNumber -> output label (e.g. "OUT1"); positions without a label read "UNMAPPED". */
   outputLabelByMotor?: Record<number, string>
+  /** 'plane' draws a top-down fixed-wing silhouette instead of the default copter body circle. */
+  vehicleShape?: 'copter' | 'plane'
   className?: string
   testId?: string
 }
 
-export function MotorMixerDiagram({ nodes, geometryMode, outputLabelByMotor, className, testId }: MotorMixerDiagramProps) {
+export function PlaneBodySilhouette() {
+  return (
+    <g className="motor-mixer-preview__plane-body">
+      {/* Fuselage */}
+      <ellipse cx="130" cy="130" rx="10" ry="42" className="motor-mixer-preview__body" />
+      {/* Main wing */}
+      <rect x="72" y="120" width="116" height="10" rx="3" className="motor-mixer-preview__body" />
+      {/* Horizontal stabilizer */}
+      <rect x="98" y="166" width="64" height="7" rx="2" className="motor-mixer-preview__body" />
+      {/* Vertical fin */}
+      <line x1="130" y1="168" x2="130" y2="178" className="motor-mixer-preview__arm" strokeWidth="3" />
+    </g>
+  )
+}
+
+export function MotorMixerDiagram({ nodes, geometryMode, outputLabelByMotor, vehicleShape, className, testId }: MotorMixerDiagramProps) {
   if (nodes.length === 0) {
     return null
   }
+  const isPlane = vehicleShape === 'plane'
   return (
     <div className={`motor-mixer-preview${className ? ` ${className}` : ''}`} data-testid={testId}>
       <svg viewBox="0 0 260 260" role="img" aria-label="Schematic motor map">
@@ -31,6 +49,7 @@ export function MotorMixerDiagram({ nodes, geometryMode, outputLabelByMotor, cla
         <rect x="0" y="0" width="260" height="260" rx="18" className="motor-mixer-preview__backdrop" />
         <line x1="130" y1="34" x2="130" y2="58" className="motor-mixer-preview__nose-arrow" />
         <polygon points="130,18 122,36 138,36" className="motor-mixer-preview__nose-arrow" />
+        {isPlane ? <PlaneBodySilhouette /> : null}
         {nodes.map((node) => {
           const x = 130 + node.x * 82
           const y = 130 + node.y * 82
@@ -56,10 +75,14 @@ export function MotorMixerDiagram({ nodes, geometryMode, outputLabelByMotor, cla
             </g>
           )
         })}
-        <circle cx="130" cy="130" r="26" className="motor-mixer-preview__body" />
-        <text x="130" y="136" textAnchor="middle" className="motor-mixer-preview__center-label">
-          {geometryMode.toUpperCase()}
-        </text>
+        {!isPlane ? (
+          <>
+            <circle cx="130" cy="130" r="26" className="motor-mixer-preview__body" />
+            <text x="130" y="136" textAnchor="middle" className="motor-mixer-preview__center-label">
+              {geometryMode.toUpperCase()}
+            </text>
+          </>
+        ) : null}
       </svg>
     </div>
   )

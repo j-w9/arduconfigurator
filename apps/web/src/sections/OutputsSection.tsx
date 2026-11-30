@@ -955,6 +955,7 @@ export function OutputsSection(props: OutputsSectionProps): ReactElement {
                                   .filter((output) => output.motorNumber !== undefined)
                                   .map((output) => [output.motorNumber as number, `OUT${output.channelNumber}`])
                               )}
+                              vehicleShape={isQuadPlane ? 'plane' : 'copter'}
                               className="motor-mixer-preview--test"
                               testId="motor-test-diagram"
                             />

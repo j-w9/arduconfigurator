@@ -21,6 +21,7 @@ import { hasBitmaskFlag, toggleBitmaskFlag } from '../selectors/bitmask'
 import { readRoundedParameter, selectParameterById } from '../selectors/parameter-read'
 import type { MotorPreviewNode } from '../view-models/motor-preview'
 import { resolveMotorReverseEligibility } from '../view-models/motor-reverse'
+import { PlaneBodySilhouette } from '../views/MotorMixerDiagram'
 import { motorOutwardAngleDeg, motorSpinArcPath } from '../views/motor-spin-arc'
 import type { MotorReorderRow } from '../hooks/use-motor-reorder'
 
@@ -96,6 +97,8 @@ export interface MotorReorderDialogProps {
   /** Under the left box on both tabs (the Motors tab's spin thresholds), so
    *  the left column is one block the right column cannot push down. */
   leftFooter?: ReactNode
+  /** 'plane' draws a fixed-wing silhouette in the center of the motor diagram. */
+  vehicleShape?: 'copter' | 'plane'
 }
 
 export function MotorReorderDialog({
@@ -140,7 +143,8 @@ export function MotorReorderDialog({
   onApplyAndRebootMotorDrafts,
   inline = false,
   diagramFooter,
-  leftFooter
+  leftFooter,
+  vehicleShape
 }: MotorReorderDialogProps): ReactElement {
   const motorTestBusy =
     snapshot.motorTest.status === 'requested' || snapshot.motorTest.status === 'running'
@@ -335,6 +339,7 @@ export function MotorReorderDialog({
                     <rect x="0" y="0" width="260" height="260" rx="18" className="motor-mixer-preview__backdrop" />
                     <line x1="130" y1="34" x2="130" y2="58" className="motor-mixer-preview__nose-arrow" />
                     <polygon points="130,18 122,36 138,36" className="motor-mixer-preview__nose-arrow" />
+                    {vehicleShape === 'plane' ? <PlaneBodySilhouette /> : null}
                     {motorPreviewNodes.map((node) => {
                       const selectedChannelNumber = Number(motorReorderSelections[String(node.motorNumber)] ?? '')
                       const selectedOutput = effectiveMotorOutputs.find((output) => output.channelNumber === selectedChannelNumber)
@@ -377,10 +382,14 @@ export function MotorReorderDialog({
                         </g>
                       )
                     })}
-                    <circle cx="130" cy="130" r="26" className="motor-mixer-preview__body" />
-                    <text x="130" y="136" textAnchor="middle" className="motor-mixer-preview__center-label">
-                      {motorPreviewGeometryMode.toUpperCase()}
-                    </text>
+                    {vehicleShape !== 'plane' ? (
+                      <>
+                        <circle cx="130" cy="130" r="26" className="motor-mixer-preview__body" />
+                        <text x="130" y="136" textAnchor="middle" className="motor-mixer-preview__center-label">
+                          {motorPreviewGeometryMode.toUpperCase()}
+                        </text>
+                      </>
+                    ) : null}
                   </svg>
                 </div>
               ) : (
@@ -614,6 +623,7 @@ export function MotorReorderDialog({
                     <rect x="0" y="0" width="260" height="260" rx="18" className="motor-mixer-preview__backdrop" />
                     <line x1="130" y1="34" x2="130" y2="58" className="motor-mixer-preview__nose-arrow" />
                     <polygon points="130,18 122,36 138,36" className="motor-mixer-preview__nose-arrow" />
+                    {vehicleShape === 'plane' ? <PlaneBodySilhouette /> : null}
                     {motorPreviewNodes.map((node) => {
                       const output = effectiveMotorOutputs.find(
                         (candidate) => candidate.motorNumber === node.motorNumber
@@ -654,10 +664,14 @@ export function MotorReorderDialog({
                         </g>
                       )
                     })}
-                    <circle cx="130" cy="130" r="26" className="motor-mixer-preview__body" />
-                    <text x="130" y="136" textAnchor="middle" className="motor-mixer-preview__center-label">
-                      {motorPreviewGeometryMode.toUpperCase()}
-                    </text>
+                    {vehicleShape !== 'plane' ? (
+                      <>
+                        <circle cx="130" cy="130" r="26" className="motor-mixer-preview__body" />
+                        <text x="130" y="136" textAnchor="middle" className="motor-mixer-preview__center-label">
+                          {motorPreviewGeometryMode.toUpperCase()}
+                        </text>
+                      </>
+                    ) : null}
                   </svg>
                 </div>
               ) : (
