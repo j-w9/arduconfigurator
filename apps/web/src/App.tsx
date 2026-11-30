@@ -7880,7 +7880,7 @@ export function App() {
           className="flight-deck__heading-button"
           data-testid="status-calibrate-level"
           disabled={running || busyAction !== undefined || !canRunGuidedAction(snapshot, 'calibrate-level')}
-          title={blocked ?? 'Sit the copter on a level surface, then click. Sets AHRS_TRIM so it reads level.'}
+          title={blocked ?? 'Sit the vehicle on a level surface, then click. Sets AHRS_TRIM so it reads level.'}
           onClick={() => void handleGuidedAction('calibrate-level')}
         >
           {running ? 'Levelling…' : 'Calibrate Level'}
@@ -7936,6 +7936,7 @@ export function App() {
       <BoardOrientationDiagram
         visual={visual}
         testId="board-orientation-diagram"
+        vehicleType={isPlaneVehicle ? 'plane' : isRoverVehicle ? 'rover' : 'copter'}
         rotate={{
           value,
           options: AHRS_ORIENTATION_OPTIONS,
@@ -8909,6 +8910,10 @@ export function App() {
       ? 'Demo transport (Copter)'
       : transportMode === 'demo-plane'
         ? 'Demo transport (Plane)'
+      : transportMode === 'demo-rover'
+        ? 'Demo transport (Rover)'
+      : transportMode === 'demo-sub'
+        ? 'Demo transport (Sub)'
       : transportMode === 'web-serial'
         ? rememberedSerialPortLabel
           ? `Serial · ${rememberedSerialPortLabel}`

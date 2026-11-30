@@ -101,6 +101,78 @@ const ARDUROVER_FRAME_CLASS_LABELS: Record<number, string> = {
   3: 'BalanceBot'
 }
 
+// sourced from ArduPilot Rover/Parameters.cpp @Param: FRAME_TYPE @Values
+const ARDUROVER_FRAME_TYPE_LABELS: Record<number, string> = {
+  0: 'Default',
+  1: 'Omni3',
+  2: 'OmniX',
+  3: 'OmniPlus',
+  4: 'Omni3Mecanum'
+}
+
+// sourced from ArduPilot libraries/AR_Motors/AP_MotorsUGV.cpp @Param: PWM_TYPE @Values
+const ARDUROVER_MOT_PWM_TYPE_LABELS: Record<number, string> = {
+  0: 'Normal',
+  1: 'OneShot',
+  2: 'OneShot125',
+  3: 'BrushedWithRelay',
+  4: 'BrushedBiPolar',
+  5: 'DShot150',
+  6: 'DShot300',
+  7: 'DShot600',
+  8: 'DShot1200'
+}
+
+// sourced from ArduPilot libraries/AR_Motors/AP_MotorsUGV.cpp @Param: SAFE_DISARM @Values
+const ARDUROVER_MOT_SAFE_DISARM_LABELS: Record<number, string> = {
+  0: 'PWM enabled while disarmed',
+  1: 'PWM disabled while disarmed'
+}
+
+// sourced from ArduPilot Rover/Parameters.cpp @Param: LOIT_TYPE @Values
+const ARDUROVER_LOIT_TYPE_LABELS: Record<number, string> = {
+  0: 'Forward or reverse to target point',
+  1: 'Always face bow towards target point',
+  2: 'Always face stern towards target point'
+}
+
+// sourced from ArduPilot Rover/Parameters.cpp @Param: MIS_DONE_BEHAVE @Values
+const ARDUROVER_MIS_DONE_BEHAVE_LABELS: Record<number, string> = {
+  0: 'Hold in Auto Mode',
+  1: 'Loiter in Auto Mode',
+  2: 'Acro Mode',
+  3: 'Manual Mode'
+}
+
+// sourced from ArduPilot Rover/Parameters.cpp @Param: SIMPLE_TYPE @Values
+const ARDUROVER_SIMPLE_TYPE_LABELS: Record<number, string> = {
+  0: 'InitialHeading',
+  1: 'CardinalDirections'
+}
+
+// sourced from ArduPilot Rover/Parameters.cpp @Param: STICK_MIXING @Values
+const ARDUROVER_STICK_MIXING_LABELS: Record<number, string> = {
+  0: 'Disabled',
+  1: 'Enabled'
+}
+
+// sourced from ArduPilot Rover/Parameters.cpp @Param: FS_EKF_THRESH @Values
+const ARDUROVER_FS_EKF_THRESH_LABELS: Record<number, string> = {
+  0.6: 'Strict',
+  0.8: 'Default',
+  1.0: 'Relaxed'
+}
+
+// sourced from ArduPilot Rover/Parameters.cpp @Param: MANUAL_STR_EXPO @Values
+const ARDUROVER_MANUAL_STR_EXPO_LABELS: Record<number, string> = {
+  0: 'Disabled',
+  0.1: 'Very Low',
+  0.2: 'Low',
+  0.3: 'Medium',
+  0.4: 'High',
+  0.5: 'Very High'
+}
+
 const frameStarterCautions = [
   'FRAME_CLASS selects the vehicle type (ground rover, boat, or balance bot) and takes effect after a reboot.',
   'This only selects the vehicle class — finish motor/steering, sensor, and tuning setup afterward.',
@@ -138,6 +210,18 @@ const windVaneNotes = [
 const roverNavNotes = [
   'Waypoint navigation tuning for Auto mode: WP_ACCEL/WP_JERK shape how smoothly the rover changes speed between waypoints, and the L1 controller (NAVL1_*) sets path-tracking aggressiveness.',
   'Raise NAVL1_PERIOD if the rover weaves on a straight leg; lower it (carefully) for tighter corners. ATC_TURN_MAX_G caps cornering lateral g.'
+]
+const loiterNotes = [
+  'Loiter mode circles or holds at a target position. LOIT_TYPE selects facing behavior (forward, bow, or stern toward target). LOIT_RADIUS sets the drift zone — the rover moves freely inside this radius.'
+]
+const pivotNotes = [
+  'Pivot turns let a skid-steering rover rotate in place during Auto when the required heading change exceeds PIVOT_TURN_ANGLE. Set WP_RADIUS low for tight waypoint turns. PIVOT_TURN_RATE limits the rotation speed.',
+]
+const balanceBotNotes = [
+  'Balance Bot settings only apply when FRAME_CLASS = 3 (BalanceBot). BAL_PITCH_MAX sets the maximum lean angle at full throttle; BAL_PITCH_TRIM offsets the center of gravity tilt.'
+]
+const motorAdvancedNotes = [
+  'Advanced motor mixing and output settings. MOT_THST_EXPO shapes the throttle curve (-1 to +1, 0 is linear). MOT_SPD_SCA_BASE scales steering at speed. MOT_STR_THR_MIX prioritizes steering vs throttle on skid-steer.'
 ]
 
 function serialPortDisplayName(portNumber: number): string {
@@ -285,6 +369,8 @@ export const arduroverMetadata: FirmwareMetadataBundle = {
     navigation: { id: 'navigation', label: 'Navigation', description: 'Waypoint and turn behavior.', order: 11, viewId: 'tuning' },
     sailing: { id: 'sailing', label: 'Sailing', description: 'Sailboat trim angles, heel limit, and the sail-heel controller.', order: 11.4, viewId: 'tuning' },
     windvane: { id: 'windvane', label: 'Wind Vane', description: 'Wind direction/speed sensor selection, scaling, and filtering.', order: 11.6, viewId: 'tuning' },
+    'auto-mission': { id: 'auto-mission', label: 'Auto / Mission', description: 'Mission completion behavior, loiter tuning, stick mixing, and Simple mode.', order: 11.8, viewId: 'tuning' },
+    'balance-bot': { id: 'balance-bot', label: 'Balance Bot', description: 'Pitch limits and trim for two-wheeled self-balancing rovers (FRAME_CLASS=3).', order: 11.9, viewId: 'tuning' },
     power: { id: 'power', label: 'Power', description: 'Battery monitoring and arming voltage.', order: 12, viewId: 'config' },
     failsafe: { id: 'failsafe', label: 'Failsafe', description: 'Throttle, GCS, and battery failsafe behavior.', order: 13, viewId: 'failsafe' },
     logging: { id: 'logging', label: 'Logging', description: 'Dataflash backend and retention.', order: 14, viewId: 'parameters' }
@@ -385,9 +471,46 @@ export const arduroverMetadata: FirmwareMetadataBundle = {
     GPS_TYPE2: { id: 'GPS_TYPE2', label: 'GPS 2 Type', description: 'Driver for the secondary GPS.', category: 'sensors', minimum: 0, maximum: 25 },
 
     FRAME_CLASS: { id: 'FRAME_CLASS', label: 'Vehicle Class', description: 'Base vehicle type — ground rover, boat, or balance bot. Selects the motor/steering mixing model.', category: 'drive', rebootRequired: true, options: enumOptions(ARDUROVER_FRAME_CLASS_LABELS) },
+    FRAME_TYPE: { id: 'FRAME_TYPE', label: 'Frame Type', description: 'Steering/motor mixing geometry. Default for normal rover; Omni variants for holonomic platforms.', category: 'drive', rebootRequired: true, options: enumOptions(ARDUROVER_FRAME_TYPE_LABELS) },
     CRUISE_SPEED: { id: 'CRUISE_SPEED', label: 'Cruise Speed', description: 'Target ground speed (m/s) used as the reference for the speed↔throttle relationship.', category: 'drive', minimum: 0, maximum: 100, step: 0.1, notes: cruiseNotes },
     CRUISE_THROTTLE: { id: 'CRUISE_THROTTLE', label: 'Cruise Throttle', description: 'Throttle percentage that produces CRUISE_SPEED on flat ground.', category: 'drive', minimum: 0, maximum: 100, step: 1, notes: cruiseNotes },
     PILOT_STEER_TYPE: { id: 'PILOT_STEER_TYPE', label: 'Pilot Steer Type', description: 'How manual steering input maps to the steering output.', category: 'drive', options: enumOptions(ARDUROVER_PILOT_STEER_TYPE_LABELS) },
+    // sourced from ArduPilot Rover/Parameters.cpp @Param: INITIAL_MODE
+    INITIAL_MODE: { id: 'INITIAL_MODE', label: 'Initial Mode', description: 'Drive mode selected on boot. Useful with AUTO_TRIGGER_PIN or AUTO_KICKSTART to start in Auto without a receiver.', category: 'drive', options: enumOptions(ARDUROVER_FLIGHT_MODE_LABELS) },
+    // sourced from ArduPilot Rover/Parameters.cpp @Param: RTL_SPEED @Range 0 100
+    RTL_SPEED: { id: 'RTL_SPEED', label: 'RTL Speed', description: 'Speed (m/s) used during Return-to-Launch; 0 = use WP_SPEED or CRUISE_SPEED.', category: 'drive', minimum: 0, maximum: 100, step: 0.1 },
+    // sourced from ArduPilot Rover/Parameters.cpp @Param: ACRO_TURN_RATE @Range 0 360
+    ACRO_TURN_RATE: { id: 'ACRO_TURN_RATE', label: 'Acro Turn Rate', description: 'Maximum turn rate in Acro mode (deg/s).', category: 'drive', minimum: 0, maximum: 360, step: 1 },
+    // sourced from ArduPilot Rover/Parameters.cpp @Param: CRASH_ANGLE @Range 0 60
+    CRASH_ANGLE: { id: 'CRASH_ANGLE', label: 'Crash Angle', description: 'Roll/pitch angle (deg) that triggers crash detection; 0 disables.', category: 'drive', minimum: 0, maximum: 60, step: 1 },
+    // sourced from ArduPilot Rover/Parameters.cpp @Param: MANUAL_STR_EXPO @Range -0.5 0.95
+    MANUAL_STR_EXPO: { id: 'MANUAL_STR_EXPO', label: 'Manual Steering Expo', description: 'Steering expo for faster response at stick edges.', category: 'drive', minimum: -0.5, maximum: 0.95, step: 0.1, options: enumOptions(ARDUROVER_MANUAL_STR_EXPO_LABELS) },
+
+    // --- Pivot turn (skid-steer) ---
+    // sourced from ArduPilot Rover/Parameters.cpp @Param: PIVOT_TURN_ANGLE @Range 0 360
+    PIVOT_TURN_ANGLE: { id: 'PIVOT_TURN_ANGLE', label: 'Pivot Turn Angle', description: 'Heading-change threshold (deg) to trigger a pivot turn in Auto. 0 = disabled.', category: 'navigation', minimum: 0, maximum: 360, step: 1, notes: pivotNotes },
+    // sourced from ArduPilot Rover/Parameters.cpp @Param: PIVOT_TURN_RATE @Range 0 360
+    PIVOT_TURN_RATE: { id: 'PIVOT_TURN_RATE', label: 'Pivot Turn Rate', description: 'Desired pivot turn rotation rate (deg/s).', category: 'navigation', minimum: 0, maximum: 360, step: 1, notes: pivotNotes },
+
+    // --- Loiter / mission completion ---
+    // sourced from ArduPilot Rover/Parameters.cpp @Param: LOIT_TYPE @Values
+    LOIT_TYPE: { id: 'LOIT_TYPE', label: 'Loiter Type', description: 'Facing behavior when moving to the loiter target.', category: 'auto-mission', options: enumOptions(ARDUROVER_LOIT_TYPE_LABELS), notes: loiterNotes },
+    // sourced from ArduPilot Rover/Parameters.cpp @Param: LOIT_RADIUS @Range 0 20
+    LOIT_RADIUS: { id: 'LOIT_RADIUS', label: 'Loiter Radius', description: 'Distance (m) from the target within which the rover drifts freely.', category: 'auto-mission', minimum: 0, maximum: 20, step: 1, notes: loiterNotes },
+    // sourced from ArduPilot Rover/Parameters.cpp @Param: LOIT_SPEED_GAIN (no @Range in source)
+    LOIT_SPEED_GAIN: { id: 'LOIT_SPEED_GAIN', label: 'Loiter Speed Gain', description: 'Gain multiplier for speed when outside the loiter radius.', category: 'auto-mission', minimum: 0, maximum: 10, step: 0.1, notes: loiterNotes },
+    // sourced from ArduPilot Rover/Parameters.cpp @Param: MIS_DONE_BEHAVE @Values
+    MIS_DONE_BEHAVE: { id: 'MIS_DONE_BEHAVE', label: 'Mission Done Behavior', description: 'What the rover does after completing its Auto mission.', category: 'auto-mission', options: enumOptions(ARDUROVER_MIS_DONE_BEHAVE_LABELS) },
+    // sourced from ArduPilot Rover/Parameters.cpp @Param: STICK_MIXING @Values
+    STICK_MIXING: { id: 'STICK_MIXING', label: 'Stick Mixing', description: 'Allow user steering input in Auto modes.', category: 'auto-mission', options: enumOptions(ARDUROVER_STICK_MIXING_LABELS) },
+    // sourced from ArduPilot Rover/Parameters.cpp @Param: SIMPLE_TYPE @Values
+    SIMPLE_TYPE: { id: 'SIMPLE_TYPE', label: 'Simple Mode Type', description: 'Heading reference for Simple mode.', category: 'auto-mission', rebootRequired: true, options: enumOptions(ARDUROVER_SIMPLE_TYPE_LABELS) },
+
+    // --- Balance Bot ---
+    // sourced from ArduPilot Rover/Parameters.cpp @Param: BAL_PITCH_MAX @Range 0 15
+    BAL_PITCH_MAX: { id: 'BAL_PITCH_MAX', label: 'BalanceBot Max Pitch', description: 'Maximum pitch angle (deg) at full throttle.', category: 'balance-bot', minimum: 0, maximum: 15, step: 0.1, notes: balanceBotNotes },
+    // sourced from ArduPilot Rover/Parameters.cpp @Param: BAL_PITCH_TRIM @Range -2 2
+    BAL_PITCH_TRIM: { id: 'BAL_PITCH_TRIM', label: 'BalanceBot Pitch Trim', description: 'Pitch trim offset (deg) to compensate for center-of-mass tilt.', category: 'balance-bot', minimum: -2, maximum: 2, step: 0.1, notes: balanceBotNotes },
 
     ATC_STR_RAT_P: { id: 'ATC_STR_RAT_P', label: 'Steering Rate P', description: 'Steering-rate controller proportional gain.', category: 'steering', minimum: 0, maximum: 2, step: 0.001, notes: steeringRateNotes },
     ATC_STR_RAT_I: { id: 'ATC_STR_RAT_I', label: 'Steering Rate I', description: 'Steering-rate controller integral gain.', category: 'steering', minimum: 0, maximum: 2, step: 0.001, notes: steeringRateNotes },
@@ -491,7 +614,17 @@ export const arduroverMetadata: FirmwareMetadataBundle = {
     MOT_THR_MIN: { id: 'MOT_THR_MIN', label: 'Throttle Minimum', description: 'Minimum throttle percentage applied when moving (deadzone compensation).', category: 'motors', minimum: 0, maximum: 100, step: 1 },
     MOT_THR_MAX: { id: 'MOT_THR_MAX', label: 'Throttle Maximum', description: 'Maximum throttle percentage the controller may command.', category: 'motors', minimum: 0, maximum: 100, step: 1 },
     MOT_SLEWRATE: { id: 'MOT_SLEWRATE', label: 'Throttle Slew Rate', description: 'Maximum throttle change per second (% / s); 0 = no limit.', category: 'motors', minimum: 0, maximum: 1000, step: 1 },
-    MOT_PWM_TYPE: { id: 'MOT_PWM_TYPE', label: 'Motor PWM Type', description: 'Output signal type for the throttle/steering motors.', category: 'motors', minimum: 0, maximum: 8 },
+    MOT_PWM_TYPE: { id: 'MOT_PWM_TYPE', label: 'Motor PWM Type', description: 'Output signal type for the throttle/steering motors.', category: 'motors', options: enumOptions(ARDUROVER_MOT_PWM_TYPE_LABELS) },
+    MOT_SAFE_DISARM: { id: 'MOT_SAFE_DISARM', label: 'Safe Disarm', description: 'Whether PWM output is disabled while the rover is disarmed.', category: 'motors', options: enumOptions(ARDUROVER_MOT_SAFE_DISARM_LABELS) },
+    MOT_THST_EXPO: { id: 'MOT_THST_EXPO', label: 'Throttle Expo', description: 'Throttle curve exponent (-1 to +1, 0 is linear).', category: 'motors', minimum: -1, maximum: 1, step: 0.01, notes: motorAdvancedNotes },
+    MOT_SPD_SCA_BASE: { id: 'MOT_SPD_SCA_BASE', label: 'Speed Scaling Base', description: 'Speed (m/s) above which steering is scaled down. 0 = no speed scaling.', category: 'motors', minimum: 0, maximum: 10, step: 0.1, notes: motorAdvancedNotes },
+    MOT_STR_THR_MIX: { id: 'MOT_STR_THR_MIX', label: 'Steering/Throttle Mix', description: 'Priority of steering vs throttle on skid-steer when both saturate (0.5 = equal).', category: 'motors', minimum: 0.5, maximum: 1, step: 0.01, notes: motorAdvancedNotes },
+    // sourced from ArduPilot libraries/AR_Motors/AP_MotorsUGV.cpp @Param: PWM_FREQ @Range 1 20
+    MOT_PWM_FREQ: { id: 'MOT_PWM_FREQ', label: 'Motor PWM Frequency', description: 'PWM frequency for brushed motors (kHz).', category: 'motors', unit: 'kHz', minimum: 1, maximum: 20, step: 1, rebootRequired: true },
+    // sourced from ArduPilot libraries/AR_Motors/AP_MotorsUGV.cpp @Param: VEC_ANGLEMAX @Range 0 90
+    MOT_VEC_ANGLEMAX: { id: 'MOT_VEC_ANGLEMAX', label: 'Vector Thrust Max Angle', description: 'Maximum angle (deg) between steering center and full travel for vectored thrust (boats).', category: 'motors', unit: 'deg', minimum: 0, maximum: 90, step: 1 },
+    // sourced from ArduPilot libraries/AR_Motors/AP_MotorsUGV.cpp @Param: THST_ASYM @Range 1.0 10.0
+    MOT_THST_ASYM: { id: 'MOT_THST_ASYM', label: 'Thrust Asymmetry', description: 'Forward-to-reverse speed ratio for skid-steering (2.0 = motors move twice as fast forward).', category: 'motors', minimum: 1, maximum: 10, step: 0.1 },
 
     BATT_MONITOR: { id: 'BATT_MONITOR', label: 'Battery Monitor', description: 'Battery monitoring backend.', category: 'power', rebootRequired: true, options: enumOptions(ARDUCOPTER_BATTERY_MONITOR_LABELS) },
     BATT_CAPACITY: { id: 'BATT_CAPACITY', label: 'Battery Capacity', description: 'Pack capacity in mAh.', category: 'power', minimum: 0, maximum: 100000, step: 50 },
@@ -509,6 +642,9 @@ export const arduroverMetadata: FirmwareMetadataBundle = {
     FS_GCS_ENABLE: { id: 'FS_GCS_ENABLE', label: 'GCS Failsafe', description: 'Enable the ground-station link failsafe.', category: 'failsafe', options: enumOptions(ARDUROVER_GCS_FS_LABELS) },
     FS_CRASH_CHECK: { id: 'FS_CRASH_CHECK', label: 'Crash Check Action', description: 'Action when a crash/stuck condition is detected.', category: 'failsafe', options: enumOptions(ARDUROVER_FS_CRASH_CHECK_LABELS) },
     FS_EKF_ACTION: { id: 'FS_EKF_ACTION', label: 'EKF Failsafe Action', description: 'Action on an EKF (state estimate) failsafe.', category: 'failsafe', options: enumOptions(ARDUROVER_FS_EKF_ACTION_LABELS) },
+    FS_EKF_THRESH: { id: 'FS_EKF_THRESH', label: 'EKF Failsafe Threshold', description: 'EKF compass/velocity variance threshold that triggers the failsafe.', category: 'failsafe', minimum: 0, maximum: 1, step: 0.1, options: enumOptions(ARDUROVER_FS_EKF_THRESH_LABELS) },
+
+    FS_GCS_TIMEOUT: { id: 'FS_GCS_TIMEOUT', label: 'GCS Failsafe Timeout', description: 'Seconds before triggering the GCS failsafe.', category: 'failsafe', minimum: 2, maximum: 120, step: 1 },
 
     RSSI_TYPE: { id: 'RSSI_TYPE', label: 'RSSI Type', description: 'Signal-strength input source.', category: 'radio', options: enumOptions(ARDUCOPTER_RSSI_TYPE_LABELS) },
     RCMAP_ROLL: { id: 'RCMAP_ROLL', label: 'Steering Channel', description: 'RC channel mapped to steering.', category: 'radio', minimum: 1, maximum: 16, step: 1 },
