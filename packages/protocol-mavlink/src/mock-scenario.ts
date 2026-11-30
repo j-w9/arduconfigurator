@@ -1508,7 +1508,7 @@ interface MockVehicleProfile {
 // the families that are identical between firmwares (battery, serial ports,
 // GPS, RC, OSD, VTX, logging, compass) and overlays the Plane-specific ones
 // the wired ArduPlane catalog expects.
-const arduplaneMockParameters: ParameterState = {
+export const arduplaneMockParameters: ParameterState = {
   ...mockParameters,
   // Plane's return altitude, in METRES, at the firmware default
   // (ArduPlane/config.h ALT_HOLD_HOME = 100). Plane has no RTL_ALT — the
