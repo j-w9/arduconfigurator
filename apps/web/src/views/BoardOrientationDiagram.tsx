@@ -30,11 +30,15 @@ export interface BoardOrientationRotateControls {
   disabled?: boolean
 }
 
+export type OrientationVehicleType = 'copter' | 'plane' | 'rover' | 'sub'
+
 export interface BoardOrientationDiagramProps {
   visual: BoardOrientationVisual
   testId?: string
   /** When given, arrows on the picture turn the board and pick the matching setting. */
   rotate?: BoardOrientationRotateControls
+  /** Which silhouette to draw behind the board. Defaults to 'copter'. */
+  vehicleType?: OrientationVehicleType
 }
 
 // The arrows on the picture: roll and pitch turn the board 90°, yaw 45°
@@ -111,7 +115,65 @@ function QuadFrame() {
   )
 }
 
-export function BoardOrientationDiagram({ visual, testId, rotate }: BoardOrientationDiagramProps) {
+function PlaneFrame() {
+  return (
+    <svg className="board-orientation-diagram__frame" viewBox="0 0 200 200" aria-hidden="true">
+      {/* Fuselage */}
+      <rect className="board-orientation-diagram__frame-body" x="88" y="30" width="24" height="140" rx="12" />
+      {/* Main wing */}
+      <line className="board-orientation-diagram__frame-arm" x1="20" y1="86" x2="180" y2="86" />
+      {/* Horizontal tail */}
+      <line className="board-orientation-diagram__frame-arm" x1="50" y1="160" x2="150" y2="160" />
+      {/* Vertical tail */}
+      <rect className="board-orientation-diagram__frame-camera" x="95" y="148" width="10" height="22" rx="2" />
+      {/* Propeller disc */}
+      <ellipse className="board-orientation-diagram__frame-prop board-orientation-diagram__frame-prop--front"
+        cx="100" cy="26" rx="22" ry="6" />
+      <circle className="board-orientation-diagram__frame-motor" cx="100" cy="26" r="4" />
+      <path className="board-orientation-diagram__frame-nose" d="M100 10 L108 22 L92 22 Z" />
+      <text className="board-orientation-diagram__frame-label" x="100" y="4" textAnchor="middle">
+        FRONT
+      </text>
+    </svg>
+  )
+}
+
+function RoverFrame() {
+  return (
+    <svg className="board-orientation-diagram__frame" viewBox="0 0 200 200" aria-hidden="true">
+      {/* Chassis */}
+      <rect className="board-orientation-diagram__frame-body" x="60" y="50" width="80" height="110" rx="10" />
+      {/* Front axle */}
+      <line className="board-orientation-diagram__frame-arm" x1="50" y1="72" x2="150" y2="72" />
+      {/* Rear axle */}
+      <line className="board-orientation-diagram__frame-arm" x1="50" y1="138" x2="150" y2="138" />
+      {/* Front wheels */}
+      <rect className="board-orientation-diagram__frame-prop board-orientation-diagram__frame-prop--front"
+        x="38" y="58" width="16" height="28" rx="4" />
+      <rect className="board-orientation-diagram__frame-prop board-orientation-diagram__frame-prop--front"
+        x="146" y="58" width="16" height="28" rx="4" />
+      {/* Rear wheels */}
+      <rect className="board-orientation-diagram__frame-prop"
+        x="38" y="124" width="16" height="28" rx="4" />
+      <rect className="board-orientation-diagram__frame-prop"
+        x="146" y="124" width="16" height="28" rx="4" />
+      <path className="board-orientation-diagram__frame-nose" d="M100 30 L110 46 L90 46 Z" />
+      <text className="board-orientation-diagram__frame-label" x="100" y="24" textAnchor="middle">
+        FRONT
+      </text>
+    </svg>
+  )
+}
+
+function VehicleFrame({ vehicleType }: { vehicleType: OrientationVehicleType }) {
+  switch (vehicleType) {
+    case 'plane': return <PlaneFrame />
+    case 'rover': return <RoverFrame />
+    default: return <QuadFrame />
+  }
+}
+
+export function BoardOrientationDiagram({ visual, testId, rotate, vehicleType = 'copter' }: BoardOrientationDiagramProps) {
   if (visual.kind === 'custom') {
     return (
       <div className="board-orientation-diagram" data-testid={testId}>
@@ -134,7 +196,7 @@ export function BoardOrientationDiagram({ visual, testId, rotate }: BoardOrienta
       <div className="board-orientation-diagram__stage board-orientation-diagram__stage--3d">
         {rotate ? <RotateArrows rotate={rotate} /> : null}
         <div className="board-orientation-diagram__scene">
-          <QuadFrame />
+          <VehicleFrame vehicleType={vehicleType} />
           <div
             className="board-orientation-diagram__board3d"
             data-testid="board-orientation-3d"

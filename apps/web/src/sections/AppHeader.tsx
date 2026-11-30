@@ -196,10 +196,10 @@ export function AppHeader({
         >
           <option value="demo">Demo (Copter)</option>
           <option value="demo-plane">Demo (Plane)</option>
-          {/* Rover/Sub demos hidden from the picker for now (see
-              disconnected-landing.tsx); shown only while already active. */}
-          {transportMode === 'demo-rover' ? <option value="demo-rover">Demo (Rover)</option> : null}
-          {transportMode === 'demo-sub' ? <option value="demo-sub">Demo (Sub)</option> : null}
+          {import.meta.env.DEV || window.location.hostname.startsWith('beta.') || transportMode === 'demo-rover'
+            ? <option value="demo-rover">Demo (Rover)</option> : null}
+          {import.meta.env.DEV || window.location.hostname.startsWith('beta.') || transportMode === 'demo-sub'
+            ? <option value="demo-sub">Demo (Sub)</option> : null}
           {webUsbSerialAvailable ? <option value="web-usb-serial">USB (WebUSB)</option> : null}
           <option
             value="web-serial"
