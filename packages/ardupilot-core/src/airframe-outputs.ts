@@ -106,13 +106,19 @@ export function deriveAirframe(
   const nonCopterLabel =
     vehicle === 'ArduPlane' ? arduplaneAirframeLabel(snapshot) : vehicle ? NON_COPTER_AIRFRAME_LABEL[vehicle] : undefined
   if (nonCopterLabel !== undefined) {
+    // QuadPlane: expose Q_FRAME_CLASS/Q_FRAME_TYPE so the motor diagram
+    // can draw the VTOL motor layout from the same FRAME_MOTOR_LAYOUTS
+    // table Copter uses (Q_FRAME_CLASS values match FRAME_CLASS).
+    const isQuadPlane = vehicle === 'ArduPlane' && roundedParameter(snapshot, 'Q_ENABLE') === 1
+    const qFrameClass = isQuadPlane ? roundedParameter(snapshot, 'Q_FRAME_CLASS') : undefined
+    const qFrameType = isQuadPlane ? roundedParameter(snapshot, 'Q_FRAME_TYPE') : undefined
     return {
-      frameClassValue: undefined,
+      frameClassValue: qFrameClass,
       frameClassLabel: nonCopterLabel,
-      frameTypeValue: undefined,
-      frameTypeLabel: '—',
-      expectedMotorCount: undefined,
-      frameTypeIgnored: true,
+      frameTypeValue: qFrameType,
+      frameTypeLabel: isQuadPlane ? formatArducopterFrameType(qFrameType ?? 0) : '—',
+      expectedMotorCount: isQuadPlane ? expectedMotorCountForArducopterFrameClass(qFrameClass ?? 0) : undefined,
+      frameTypeIgnored: !isQuadPlane,
     }
   }
 
