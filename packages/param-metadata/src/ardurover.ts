@@ -44,14 +44,6 @@ import {
   ARDUROVER_WNDVN_TYPE_LABELS
 } from './ardurover-enums.js'
 
-// First cut of the ArduRover catalog. Like the ArduPlane bundle it reuses
-// the genuinely firmware-identical families (serial, battery, compass,
-// GPS, RC, OSD, RSSI, VTX, logging) and re-implements the small helpers
-// locally so Rover-specific roles can diverge without a cross-firmware
-// refactor. Rover-specific surface is the mode family + the steering /
-// speed / cruise / navigation / motor control parameters. Deeper Rover
-// tuning and the sail/boat-only knobs are intentionally a follow-up.
-
 function enumOptions(labelMap: Record<number, string>): ParameterValueOption[] {
   return Object.entries(labelMap)
     .map(([value, label]) => ({ value: Number(value), label }))
@@ -294,16 +286,16 @@ const motorAdvancedNotes = [
   'MOT_THST_EXPO: 0 = linear. MOT_STR_THR_MIX: steering vs throttle priority on skid-steer.'
 ]
 const followNotes = [
-  'Follow mode tracks another MAVLink vehicle by SYSID. FOLL_OFS_X/Y/Z set the offset from the leader; FOLL_OFS_TYPE selects whether the offset is NED or relative to the leader heading. FOLL_DIST_MAX caps the follow distance (0 = unlimited).'
+  'Tracks another MAVLink vehicle by SYSID. FOLL_OFS_X/Y/Z set the offset from the leader.'
 ]
 const objectAvoidanceNotes = [
-  'Object-avoidance path planning wraps around Auto and Guided navigation. OA_TYPE selects the algorithm; a proximity sensor (PRX1_TYPE) feeds obstacles into the planner.'
+  'Wraps Auto/Guided navigation. OA_TYPE selects the algorithm; PRX1_TYPE feeds obstacles.'
 ]
 const circleNotes = [
-  'Circle mode drives a fixed-radius loop around the entry point. CIRC_RADIUS sets the circle size; CIRC_SPEED overrides the waypoint speed (0 = use WP_SPEED).'
+  'Fixed-radius loop around the entry point. CIRC_SPEED = 0 uses WP_SPEED.'
 ]
 const dockNotes = [
-  'Dock mode approaches a docking target along a specified compass heading. DOCK_SPEED limits the approach speed; DOCK_HDG_CORR_EN enables heading correction to stay on the approach line.'
+  'Approaches a docking target along a compass heading. DOCK_HDG_CORR_EN corrects heading drift.'
 ]
 
 function serialPortDisplayName(portNumber: number): string {
@@ -570,6 +562,10 @@ export const arduroverMetadata: FirmwareMetadataBundle = {
     ACRO_TURN_RATE: { id: 'ACRO_TURN_RATE', label: 'Acro Turn Rate', description: 'Maximum turn rate in Acro mode (deg/s).', category: 'drive', minimum: 0, maximum: 360, step: 1 },
     // sourced from ArduPilot Rover/Parameters.cpp @Param: CRASH_ANGLE @Range 0 60
     CRASH_ANGLE: { id: 'CRASH_ANGLE', label: 'Crash Angle', description: 'Roll/pitch angle (deg) that triggers crash detection; 0 disables.', category: 'drive', minimum: 0, maximum: 60, step: 1 },
+    CRASH_THR_MIN: { id: 'CRASH_THR_MIN', label: 'Crash Throttle Min', description: 'Throttle (%) above which low speed triggers crash detection. 0 disables velocity/turn-rate checks.', category: 'drive', unit: '%', minimum: 0, maximum: 100, step: 1 },
+    CRASH_VEL_MIN: { id: 'CRASH_VEL_MIN', label: 'Crash Velocity Min', description: 'Velocity (m/s) below which crash is detected when throttle exceeds CRASH_THR_MIN. 0 disables.', category: 'drive', unit: 'm/s', minimum: 0, maximum: 60, step: 0.1 },
+    CRASH_TRAT_MIN: { id: 'CRASH_TRAT_MIN', label: 'Crash Turn Rate Min', description: 'Turn rate (deg/s) below which crash is detected when throttle exceeds CRASH_THR_MIN. 0 disables.', category: 'drive', unit: 'deg/s', minimum: 0, maximum: 360, step: 1 },
+    CRASH_TIMEOUT: { id: 'CRASH_TIMEOUT', label: 'Crash Timeout', description: 'Seconds the crash condition must persist before triggering.', category: 'drive', unit: 's', minimum: 0, maximum: 60, step: 0.5 },
     // sourced from ArduPilot Rover/Parameters.cpp @Param: MANUAL_STR_EXPO @Range -0.5 0.95
     MANUAL_STR_EXPO: { id: 'MANUAL_STR_EXPO', label: 'Manual Steering Expo', description: 'Steering expo for faster response at stick edges.', category: 'drive', minimum: -0.5, maximum: 0.95, step: 0.1, options: enumOptions(ARDUROVER_MANUAL_STR_EXPO_LABELS) },
 

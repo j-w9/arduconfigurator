@@ -1872,6 +1872,10 @@ export const arduroverMockParameters: ParameterState = {
   RTL_SPEED: 0,
   ACRO_TURN_RATE: 180,
   CRASH_ANGLE: 0,
+  CRASH_THR_MIN: 5,
+  CRASH_VEL_MIN: 0.08,
+  CRASH_TRAT_MIN: 10,
+  CRASH_TIMEOUT: 2,
   MANUAL_STR_EXPO: 0,
   ATC_STR_RAT_P: 0.2,
   ATC_STR_RAT_I: 0.2,
@@ -2070,6 +2074,14 @@ export const ardusubMockParameters: ParameterState = {
   // Acro tuning.
   ACRO_TRAINER: 2,
   ACRO_EXPO: 0.3,
+  ACRO_RP_P: 4.5,
+  ACRO_YAW_P: 3.375,
+  // Failsafe.
+  FS_GCS_TIMEOUT: 5,
+  // Throttle / ESC.
+  THR_DZ: 100,
+  RC_SPEED: 200,
+  SURFTRAK_DEPTH: -50,
   // Joystick button functions (first four seeded).
   BTN0_FUNCTION: 0,
   BTN1_FUNCTION: 0,
