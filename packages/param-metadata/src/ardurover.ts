@@ -22,8 +22,22 @@ import {
   ARDUCOPTER_ARMING_SKIPCHK_BIT_LABELS
 } from './arducopter-enums.js'
 import {
+  ARDUROVER_AUTO_TRIGGER_PIN_LABELS,
   ARDUROVER_BATTERY_FAILSAFE_ACTION_LABELS,
+  ARDUROVER_CH7_OPTION_LABELS,
+  ARDUROVER_CIRCLE_DIR_LABELS,
+  ARDUROVER_DOCK_HDG_CORR_EN_LABELS,
   ARDUROVER_FLIGHT_MODE_LABELS,
+  ARDUROVER_FOLL_OFS_TYPE_LABELS,
+  ARDUROVER_FOLL_OPTIONS_BIT_LABELS,
+  ARDUROVER_FS_OPTIONS_BIT_LABELS,
+  ARDUROVER_GCS_PID_MASK_BIT_LABELS,
+  ARDUROVER_GUID_OPTIONS_BIT_LABELS,
+  ARDUROVER_LOG_BITMASK_BIT_LABELS,
+  ARDUROVER_MANUAL_OPTIONS_BIT_LABELS,
+  ARDUROVER_OA_TYPE_LABELS,
+  ARDUROVER_PRX_ORIENT_LABELS,
+  ARDUROVER_PRX_TYPE_LABELS,
   ARDUROVER_WNDVN_ANALOG_PIN_LABELS,
   ARDUROVER_WNDVN_CAL_LABELS,
   ARDUROVER_WNDVN_SPEED_TYPE_LABELS,
@@ -240,48 +254,56 @@ const frameStarterCautions = [
 ]
 
 const modeChannelNotes = [
-  'The RC channel that selects the active drive mode via MODE1–MODE6.',
-  'Rover defaults this to channel 8; match it to the switch wired on the transmitter.'
+  'RC channel for drive-mode selection (MODE1–MODE6). Default channel 8.'
 ]
 const serialProtocolNotes = ['Reboot required after changing a serial protocol assignment.']
 const serialBaudNotes = ['Baud is a coded value (for example 115 = 115200).']
 const serialOptionsNotes = ['Advanced UART option bitmask; leave at 0 unless a peripheral needs inversion/half-duplex.']
 const serialFlowControlNotes = ['RTS/CTS hardware flow control; most peripherals use 0 (disabled).']
 const steeringRateNotes = [
-  'Steering-rate controller gains. Raise P until the rover tracks heading crisply without weaving, then add I to remove steady-state error.'
+  'Raise P until heading tracks without weaving, then add I for steady-state error.'
 ]
 const speedThrottleNotes = [
-  'Throttle/speed controller gains converting a target ground speed into throttle. Tune after the steering loop is stable.'
+  'Tune after the steering loop is stable.'
 ]
 const cruiseNotes = [
-  'CRUISE_SPEED with CRUISE_THROTTLE establishes the speed↔throttle relationship the speed controller feeds forward from. Set them from a real flat-ground run.'
+  'Set from a real flat-ground run. The speed controller feeds forward from this pair.'
 ]
 const sailNotes = [
-  'Sailboat support (SAIL_ENABLE=1). SAIL_ANGLE_MIN/MAX set the mainsheet travel; SAIL_ANGLE_IDEAL is the target sail-to-apparent-wind angle the auto-trim aims for; SAIL_NO_GO_ANGLE is the closest upwind angle the boat will sail before tacking.',
-  'SAIL_HEEL_MAX caps heel via the ATC_SAIL_* heel PID. SAIL_WNDSPD_MIN motors below that apparent wind speed (if a motor is fitted). SAIL_XTRACK_MAX defines the tacking corridor; SAIL_LOIT_RADIUS sizes the loiter circle in sailing modes.'
+  'SAIL_ENABLE requires a reboot. HEEL_MAX engages the heel PID below.'
 ]
 const sailHeelNotes = [
-  'Heel-angle PID controller (ATC_SAIL_*) used in auto sail-trim modes to keep heel below SAIL_HEEL_MAX. Base AC_PID library does not document gain ranges, so only the source-documented slew limit and filter carry editor bounds.'
+  'Keeps heel below SAIL_HEEL_MAX. Gain ranges are not documented in source; start small.'
 ]
 const windVaneNotes = [
-  'WNDVN_TYPE selects the wind-direction sensor (3=Analog, 4=NMEA, etc.); WNDVN_SPEED_TYPE selects the wind-speed sensor. Analog vanes use WNDVN_DIR_PIN with WNDVN_DIR_V_MIN/MAX scaling and WNDVN_DIR_OFS for the headwind offset.',
-  'Set WNDVN_CAL=1 (direction) or 2 (speed) to start calibration. Filters (WNDVN_DIR_FILT / WNDVN_SPEED_FILT / WNDVN_TRUE_FILT) take a frequency in Hz; -1 disables the filter.'
+  'WNDVN_CAL: 1 = direction, 2 = speed. Filter frequency -1 = off.'
 ]
 const roverNavNotes = [
-  'Waypoint navigation tuning for Auto mode: WP_ACCEL/WP_JERK shape how smoothly the rover changes speed between waypoints, and the L1 controller (NAVL1_*) sets path-tracking aggressiveness.',
-  'Raise NAVL1_PERIOD if the rover weaves on a straight leg; lower it (carefully) for tighter corners. ATC_TURN_MAX_G caps cornering lateral g.'
+  'WP_ACCEL/WP_JERK shape speed changes between waypoints.'
 ]
 const loiterNotes = [
-  'Loiter mode circles or holds at a target position. LOIT_TYPE selects facing behavior (forward, bow, or stern toward target). LOIT_RADIUS sets the drift zone — the rover moves freely inside this radius.'
+  'LOIT_RADIUS is the free-drift zone around the target.'
 ]
 const pivotNotes = [
-  'Pivot turns let a skid-steering rover rotate in place during Auto when the required heading change exceeds PIVOT_TURN_ANGLE. Set WP_RADIUS low for tight waypoint turns. PIVOT_TURN_RATE limits the rotation speed.',
+  'Skid-steer in-place rotation when heading change exceeds PIVOT_TURN_ANGLE.'
 ]
 const balanceBotNotes = [
-  'Balance Bot settings only apply when FRAME_CLASS = 3 (BalanceBot). BAL_PITCH_MAX sets the maximum lean angle at full throttle; BAL_PITCH_TRIM offsets the center of gravity tilt.'
+  'Only applies when FRAME_CLASS = 3 (BalanceBot).'
 ]
 const motorAdvancedNotes = [
-  'Advanced motor mixing and output settings. MOT_THST_EXPO shapes the throttle curve (-1 to +1, 0 is linear). MOT_SPD_SCA_BASE scales steering at speed. MOT_STR_THR_MIX prioritizes steering vs throttle on skid-steer.'
+  'MOT_THST_EXPO: 0 = linear. MOT_STR_THR_MIX: steering vs throttle priority on skid-steer.'
+]
+const followNotes = [
+  'Follow mode tracks another MAVLink vehicle by SYSID. FOLL_OFS_X/Y/Z set the offset from the leader; FOLL_OFS_TYPE selects whether the offset is NED or relative to the leader heading. FOLL_DIST_MAX caps the follow distance (0 = unlimited).'
+]
+const objectAvoidanceNotes = [
+  'Object-avoidance path planning wraps around Auto and Guided navigation. OA_TYPE selects the algorithm; a proximity sensor (PRX1_TYPE) feeds obstacles into the planner.'
+]
+const circleNotes = [
+  'Circle mode drives a fixed-radius loop around the entry point. CIRC_RADIUS sets the circle size; CIRC_SPEED overrides the waypoint speed (0 = use WP_SPEED).'
+]
+const dockNotes = [
+  'Dock mode approaches a docking target along a specified compass heading. DOCK_SPEED limits the approach speed; DOCK_HDG_CORR_EN enables heading correction to stay on the approach line.'
 ]
 
 function serialPortDisplayName(portNumber: number): string {
@@ -431,6 +453,10 @@ export const arduroverMetadata: FirmwareMetadataBundle = {
     windvane: { id: 'windvane', label: 'Wind Vane', description: 'Wind direction/speed sensor selection, scaling, and filtering.', order: 11.6, viewId: 'tuning' },
     'auto-mission': { id: 'auto-mission', label: 'Auto / Mission', description: 'Mission completion behavior, loiter tuning, stick mixing, and Simple mode.', order: 11.8, viewId: 'tuning' },
     'balance-bot': { id: 'balance-bot', label: 'Balance Bot', description: 'Pitch limits and trim for two-wheeled self-balancing rovers (FRAME_CLASS=3).', order: 11.9, viewId: 'tuning' },
+    follow: { id: 'follow', label: 'Follow', description: 'Follow-mode target, offset, and distance settings.', order: 12.1, viewId: 'tuning' },
+    'object-avoidance': { id: 'object-avoidance', label: 'Object Avoidance', description: 'Path-planning algorithm and proximity sensor for obstacle avoidance.', order: 12.2, viewId: 'tuning' },
+    circle: { id: 'circle', label: 'Circle', description: 'Circle mode radius, speed, and direction.', order: 12.3, viewId: 'tuning' },
+    dock: { id: 'dock', label: 'Dock', description: 'Dock mode approach speed, heading correction, and stopping distance.', order: 12.4, viewId: 'tuning' },
     power: { id: 'power', label: 'Power', description: 'Battery monitoring and arming voltage.', order: 12, viewId: 'config' },
     failsafe: { id: 'failsafe', label: 'Failsafe', description: 'Throttle, GCS, and battery failsafe behavior.', order: 13, viewId: 'failsafe' },
     logging: { id: 'logging', label: 'Logging', description: 'Dataflash backend and retention.', order: 14, viewId: 'parameters' }
@@ -717,9 +743,63 @@ export const arduroverMetadata: FirmwareMetadataBundle = {
     OSD_SW_METHOD: { id: 'OSD_SW_METHOD', label: 'OSD Switch Method', description: 'How the OSD screen-switch channel is interpreted.', category: 'osd', options: enumOptions(ARDUCOPTER_OSD_SWITCH_METHOD_LABELS) },
 
     LOG_BACKEND_TYPE: { id: 'LOG_BACKEND_TYPE', label: 'Log Backend', description: 'Where dataflash logs are written.', category: 'logging', options: enumOptions(ARDUCOPTER_LOG_BACKEND_LABELS) },
-    LOG_BITMASK: { id: 'LOG_BITMASK', label: 'Log Bitmask', description: 'Bitmask selecting which message groups are logged.', category: 'logging', minimum: 0, maximum: 65535, step: 1 },
+    LOG_BITMASK: { id: 'LOG_BITMASK', label: 'Log Bitmask', description: 'Bitmask selecting which message groups are logged.', category: 'logging', minimum: 0, maximum: 65535, step: 1, bitmask: true, options: enumOptions(ARDUROVER_LOG_BITMASK_BIT_LABELS) },
     LOG_FILE_DSRMROT: { id: 'LOG_FILE_DSRMROT', label: 'Rotate Log On Disarm', description: 'Start a new log file each time the rover disarms.', category: 'logging', options: enabledDisabledOptions },
-    LOG_DISARMED: { id: 'LOG_DISARMED', label: 'Log While Disarmed', description: 'Continue logging while the rover is disarmed.', category: 'logging', minimum: 0, maximum: 3, options: LOG_DISARMED_OPTIONS }
+    LOG_DISARMED: { id: 'LOG_DISARMED', label: 'Log While Disarmed', description: 'Continue logging while the rover is disarmed.', category: 'logging', minimum: 0, maximum: 3, options: LOG_DISARMED_OPTIONS },
+
+    // --- Auto mode trigger ---
+    // sourced from ArduPilot Rover/Parameters.cpp @Param: AUTO_TRIGGER_PIN
+    AUTO_TRIGGER_PIN: { id: 'AUTO_TRIGGER_PIN', label: 'Auto Trigger Pin', description: 'Pin number to enable the throttle in Auto mode. If held low, the motor runs; releasing stops the motor. Use with INITIAL_MODE for a press-button-to-start rover.', category: 'auto-mission', minimum: -1, maximum: 127, options: enumOptions(ARDUROVER_AUTO_TRIGGER_PIN_LABELS) },
+    // sourced from ArduPilot Rover/Parameters.cpp @Param: AUTO_KICKSTART @Range 0 20
+    AUTO_KICKSTART: { id: 'AUTO_KICKSTART', label: 'Auto Kickstart', description: 'X acceleration (m/s/s) to trigger the motor start in Auto mode. 0 = start immediately on mode switch.', category: 'auto-mission', unit: 'm/s/s', minimum: 0, maximum: 20, step: 0.1 },
+    // sourced from ArduPilot Rover/Parameters.cpp @Param: CH7_OPTION
+    CH7_OPTION: { id: 'CH7_OPTION', label: 'Channel 7 Option', description: 'Function assigned to RC channel 7.', category: 'radio', options: enumOptions(ARDUROVER_CH7_OPTION_LABELS) },
+
+    // --- GCS PID tuning ---
+    // sourced from ArduPilot Rover/Parameters.cpp @Param: GCS_PID_MASK @Bitmask
+    GCS_PID_MASK: { id: 'GCS_PID_MASK', label: 'GCS PID Tuning Mask', description: 'Bitmask of PIDs to send MAVLink PID_TUNING messages for.', category: 'steering', minimum: 0, maximum: 255, bitmask: true, options: enumOptions(ARDUROVER_GCS_PID_MASK_BIT_LABELS) },
+    // sourced from ArduPilot Rover/Parameters.cpp @Param: FS_OPTIONS @Bitmask
+    FS_OPTIONS: { id: 'FS_OPTIONS', label: 'Failsafe Options', description: 'Bitmask to enable failsafe options.', category: 'failsafe', minimum: 0, maximum: 1, bitmask: true, options: enumOptions(ARDUROVER_FS_OPTIONS_BIT_LABELS) },
+    // sourced from ArduPilot Rover/Parameters.cpp @Param: GUID_OPTIONS @Bitmask
+    GUID_OPTIONS: { id: 'GUID_OPTIONS', label: 'Guided Mode Options', description: 'Options that change Guided mode behavior.', category: 'auto-mission', bitmask: true, options: enumOptions(ARDUROVER_GUID_OPTIONS_BIT_LABELS) },
+    // sourced from ArduPilot Rover/Parameters.cpp @Param: MANUAL_OPTIONS @Bitmask
+    MANUAL_OPTIONS: { id: 'MANUAL_OPTIONS', label: 'Manual Mode Options', description: 'Manual mode specific options.', category: 'drive', bitmask: true, options: enumOptions(ARDUROVER_MANUAL_OPTIONS_BIT_LABELS) },
+
+    // --- Follow mode ---
+    // sourced from ArduPilot libraries/AP_Follow/AP_Follow.cpp
+    FOLL_ENABLE: { id: 'FOLL_ENABLE', label: 'Follow Enable', description: 'Enable or disable following a target.', category: 'follow', rebootRequired: true, notes: followNotes, options: enabledDisabledOptions },
+    FOLL_SYSID: { id: 'FOLL_SYSID', label: 'Follow Target SYSID', description: 'MAVLink system ID of the vehicle to follow. 0 = no target selected.', category: 'follow', minimum: 0, maximum: 255, step: 1, notes: followNotes },
+    FOLL_DIST_MAX: { id: 'FOLL_DIST_MAX', label: 'Follow Max Distance', description: 'Maximum distance (m) to leader before the follow estimate is considered invalid. 0 = no limit.', category: 'follow', unit: 'm', minimum: 0, maximum: 1000, step: 1, notes: followNotes },
+    FOLL_OFS_TYPE: { id: 'FOLL_OFS_TYPE', label: 'Follow Offset Type', description: 'Whether the offset is in NED coordinates or relative to the leader heading.', category: 'follow', notes: followNotes, options: enumOptions(ARDUROVER_FOLL_OFS_TYPE_LABELS) },
+    FOLL_OFS_X: { id: 'FOLL_OFS_X', label: 'Follow Offset X (North/Forward)', description: 'Offset from leader in meters north or forward (depends on FOLL_OFS_TYPE). Positive = ahead/north.', category: 'follow', unit: 'm', minimum: -100, maximum: 100, step: 1, notes: followNotes },
+    FOLL_OFS_Y: { id: 'FOLL_OFS_Y', label: 'Follow Offset Y (East/Right)', description: 'Offset from leader in meters east or right (depends on FOLL_OFS_TYPE). Positive = right/east.', category: 'follow', unit: 'm', minimum: -100, maximum: 100, step: 1, notes: followNotes },
+    FOLL_OFS_Z: { id: 'FOLL_OFS_Z', label: 'Follow Offset Z (Down)', description: 'Offset from leader in meters down. Positive = below.', category: 'follow', unit: 'm', minimum: -100, maximum: 100, step: 1, notes: followNotes },
+    FOLL_OPTIONS: { id: 'FOLL_OPTIONS', label: 'Follow Options', description: 'Follow mode options bitmask.', category: 'follow', bitmask: true, notes: followNotes, options: enumOptions(ARDUROVER_FOLL_OPTIONS_BIT_LABELS) },
+
+    // --- Object avoidance ---
+    // sourced from ArduPilot libraries/AC_Avoidance/AP_OAPathPlanner.cpp
+    OA_TYPE: { id: 'OA_TYPE', label: 'OA Path Planner', description: 'Object-avoidance path-planning algorithm.', category: 'object-avoidance', rebootRequired: true, notes: objectAvoidanceNotes, options: enumOptions(ARDUROVER_OA_TYPE_LABELS) },
+    // sourced from ArduPilot libraries/AC_Avoidance/AP_OAPathPlanner.cpp @Param: MARGIN_MAX @Range 0.1 100
+    OA_MARGIN_MAX: { id: 'OA_MARGIN_MAX', label: 'OA Margin Max', description: 'Ignore obstacles more than this many meters away.', category: 'object-avoidance', unit: 'm', minimum: 0.1, maximum: 100, step: 1, notes: objectAvoidanceNotes },
+
+    // --- Proximity sensor ---
+    // sourced from ArduPilot libraries/AP_Proximity/AP_Proximity_Params.cpp
+    PRX1_TYPE: { id: 'PRX1_TYPE', label: 'Proximity 1 Type', description: 'Type of proximity sensor connected.', category: 'object-avoidance', rebootRequired: true, notes: objectAvoidanceNotes, options: enumOptions(ARDUROVER_PRX_TYPE_LABELS) },
+    PRX1_ORIENT: { id: 'PRX1_ORIENT', label: 'Proximity 1 Orientation', description: 'Mounting orientation of the proximity sensor.', category: 'object-avoidance', notes: objectAvoidanceNotes, options: enumOptions(ARDUROVER_PRX_ORIENT_LABELS) },
+
+    // --- Circle mode ---
+    // sourced from ArduPilot Rover/mode_circle.cpp
+    CIRC_RADIUS: { id: 'CIRC_RADIUS', label: 'Circle Radius', description: 'Distance (m) from the center the vehicle drives at.', category: 'circle', unit: 'm', minimum: 0, maximum: 100, step: 1, notes: circleNotes },
+    CIRC_SPEED: { id: 'CIRC_SPEED', label: 'Circle Speed', description: 'Speed (m/s) around the circle. 0 = use WP_SPEED.', category: 'circle', unit: 'm/s', minimum: 0, maximum: 10, step: 0.1, notes: circleNotes },
+    CIRC_DIR: { id: 'CIRC_DIR', label: 'Circle Direction', description: 'Direction of travel around the circle.', category: 'circle', notes: circleNotes, options: enumOptions(ARDUROVER_CIRCLE_DIR_LABELS) },
+
+    // --- Dock mode ---
+    // sourced from ArduPilot Rover/mode_dock.cpp
+    DOCK_SPEED: { id: 'DOCK_SPEED', label: 'Dock Speed', description: 'Speed limit (m/s) in dock mode.', category: 'dock', unit: 'm/s', minimum: 0, maximum: 100, step: 0.1, notes: dockNotes },
+    DOCK_DIR: { id: 'DOCK_DIR', label: 'Dock Direction', description: 'Compass heading (deg) for the approach direction. -1 = unset.', category: 'dock', unit: 'deg', minimum: -1, maximum: 360, step: 1, notes: dockNotes },
+    DOCK_HDG_CORR_EN: { id: 'DOCK_HDG_CORR_EN', label: 'Dock Heading Correction', description: 'When enabled, the autopilot corrects the heading to approach the target along the desired line.', category: 'dock', notes: dockNotes, options: enumOptions(ARDUROVER_DOCK_HDG_CORR_EN_LABELS) },
+    DOCK_HDG_CORR_WT: { id: 'DOCK_HDG_CORR_WT', label: 'Dock Heading Correction Weight', description: 'How aggressively the vehicle corrects its heading to stay on the approach line.', category: 'dock', minimum: 0, maximum: 0.9, step: 0.05, notes: dockNotes },
+    DOCK_STOP_DIST: { id: 'DOCK_STOP_DIST', label: 'Dock Stop Distance', description: 'Distance (m) from the docking target at which the vehicle starts stopping.', category: 'dock', unit: 'm', minimum: 0, maximum: 2, step: 0.01, notes: dockNotes }
   },
   setupSections: [
     {

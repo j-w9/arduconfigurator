@@ -472,6 +472,7 @@ export function OutputsSection(props: OutputsSectionProps): ReactElement {
   // MOT_* ESC surface. Only meaningful when VTOL is enabled (Q_ENABLE=1); built
   // from the existing draft machinery so edits stage/apply like the copter card.
   const isPlaneVehicle = snapshot.vehicle?.vehicle === 'ArduPlane'
+  const isRoverVehicle = snapshot.vehicle?.vehicle === 'ArduRover'
   const isQuadPlane = !isCopterVehicle && readRoundedParameter(snapshot, 'Q_ENABLE') === 1
   const quadplaneEscParameters = isQuadPlane
     ? QUADPLANE_ESC_PARAM_IDS.map((id) => selectParameterById(snapshot, id)).filter(
@@ -583,7 +584,7 @@ export function OutputsSection(props: OutputsSectionProps): ReactElement {
         overviewSlot={undefined}
         taskBodySlot={
           <>
-              {showTask('esc-protocol') && (isCopterVehicle || isPlaneVehicle) ? (
+              {showTask('esc-protocol') && (isCopterVehicle || isPlaneVehicle || isRoverVehicle) ? (
                 <div className="outputs-task-panel outputs-task-panel--stack" data-outputs-task="esc-protocol">
                   {!isCopterVehicle ? (
                     <section className="bf-gui-box">

@@ -21,10 +21,24 @@ import {
   ARDUCOPTER_ARMING_SKIPCHK_BIT_LABELS
 } from './arducopter-enums.js'
 import {
+  ARDUSUB_ACRO_EXPO_LABELS,
+  ARDUSUB_ACRO_TRAINER_LABELS,
   ARDUSUB_BATTERY_FAILSAFE_ACTION_LABELS,
   ARDUSUB_BUTTON_FUNCTION_LABELS,
+  ARDUSUB_CRASH_CHECK_LABELS,
+  ARDUSUB_EKF_FS_ACTION_LABELS,
+  ARDUSUB_EKF_FS_THRESH_LABELS,
+  ARDUSUB_FLIGHT_MODE_LABELS,
+  ARDUSUB_FLTMODE_CH_LABELS,
   ARDUSUB_FRAME_CONFIG_LABELS,
+  ARDUSUB_GCS_FS_LABELS,
+  ARDUSUB_LEAK_FS_LABELS,
+  ARDUSUB_LOG_BITMASK_LABELS,
+  ARDUSUB_PILOT_INPUT_FS_LABELS,
+  ARDUSUB_PRESS_FS_LABELS,
+  ARDUSUB_TEMP_FS_LABELS,
   ARDUSUB_TERRAIN_FS_LABELS,
+  ARDUSUB_THR_FS_LABELS,
   ARDUSUB_WP_YAW_BEHAVIOR_LABELS
 } from './ardusub-enums.js'
 
@@ -106,41 +120,12 @@ const enabledDisabledOptions: ParameterValueOption[] = [
   { value: 1, label: 'Enabled' }
 ]
 
-// sourced from ArduPilot ArduSub/Parameters.cpp @Param: FS_LEAK_ENABLE @Values
-const ARDUSUB_LEAK_ACTION_LABELS: Record<number, string> = {
-  0: 'Disabled',
-  1: 'Warn only',
-  2: 'Enter surface mode'
-}
-
-// sourced from ArduPilot ArduSub/Parameters.cpp @Param: FS_PRESS_ENABLE /
-// FS_TEMP_ENABLE @Values (both share 0:Disabled,1:Warn only)
-const ARDUSUB_PRESS_TEMP_FS_LABELS: Record<number, string> = {
-  0: 'Disabled',
-  1: 'Warn only'
-}
-
-// sourced from ArduPilot ArduSub/Parameters.cpp @Param: FS_GCS_ENABLE @Values
-const ARDUSUB_GCS_FS_LABELS: Record<number, string> = {
-  0: 'Disabled',
-  1: 'Warn only',
-  2: 'Disarm',
-  3: 'Enter depth hold mode',
-  4: 'Enter surface mode'
-}
-
-// sourced from ArduPilot ArduSub/Parameters.cpp @Param: FS_PILOT_INPUT @Values
-const ARDUSUB_PILOT_INPUT_FS_LABELS: Record<number, string> = {
-  0: 'Disabled',
-  1: 'Warn only',
-  2: 'Disarm'
-}
-
-// sourced from ArduPilot ArduSub/Parameters.cpp @Param: FS_CRASH_CHECK @Values
-const ARDUSUB_CRASH_CHECK_FS_LABELS: Record<number, string> = {
-  0: 'Disabled',
-  1: 'Warn only',
-  2: 'Disarm'
+// Gripper type for GRIP_TYPE.
+// sourced from ArduPilot libraries/AP_Gripper/AP_Gripper.cpp @Param: TYPE @Values
+const ARDUSUB_GRIP_TYPE_LABELS: Record<number, string> = {
+  0: 'None',
+  1: 'Servo',
+  2: 'EPM'
 }
 
 const serialProtocolNotes = ['Reboot required after changing a serial protocol assignment.']
@@ -314,6 +299,9 @@ export const ardusubMetadata: FirmwareMetadataBundle = {
     'optical-flow': { id: 'optical-flow', label: 'Optical Flow', description: 'Optical flow sensor driver, yaw alignment, scale correction, and mounting offsets (FLOW_).', order: 1.65, viewId: 'motors' },
     relays: { id: 'relays', label: 'Relays', description: 'GPIO relay function mapping, pin assignment, default state, and signal inversion (RELAY1..RELAY6).', order: 1.7, viewId: 'servos' },
     joystick: { id: 'joystick', label: 'Joystick', description: 'Pilot joystick gain and control behavior.', order: 2, viewId: 'receiver' },
+    modes: { id: 'modes', label: 'Modes', description: 'Flight-mode switch assignments.', order: 2.5, viewId: 'receiver' },
+    acro: { id: 'acro', label: 'Acro', description: 'Acro mode expo, trainer, and balance settings.', order: 2.7, viewId: 'tuning' },
+    gripper: { id: 'gripper', label: 'Gripper', description: 'Gripper/manipulator enable, type, and PWM settings.', order: 2.8, viewId: 'servos' },
     pilot: { id: 'pilot', label: 'Pilot & Depth', description: 'Vertical speed, acceleration, and surface depth.', order: 3, viewId: 'tuning' },
     sensors: { id: 'sensors', label: 'Sensors', description: 'Board orientation and sensor-related setup.', order: 4, viewId: 'setup' },
     ports: { id: 'ports', label: 'Ports', description: 'Serial roles, baud rates, and peripheral transport settings.', order: 5, viewId: 'ports' },
@@ -427,6 +415,30 @@ export const ardusubMetadata: FirmwareMetadataBundle = {
     JS_THR_GAIN: { id: 'JS_THR_GAIN', label: 'Joystick Throttle Gain', description: 'Scalar applied to the throttle channel; scaled with the current joystick gain.', category: 'joystick', minimum: 0.5, maximum: 4, step: 0.1 },
     JS_LIGHTS_STEPS: { id: 'JS_LIGHTS_STEPS', label: 'Lights Brightness Steps', description: 'Number of brightness steps between minimum and maximum light output.', category: 'joystick', unit: 'PWM', minimum: 1, maximum: 10, step: 1 },
 
+    // --- Mode switch ---
+    // sourced from ArduPilot ArduSub/Parameters.cpp @Param: FLTMODE_CH
+    FLTMODE_CH: { id: 'FLTMODE_CH', label: 'Mode Channel', description: 'RC channel used to select the active flight mode via FLTMODE1–FLTMODE6.', category: 'modes', options: enumOptions(ARDUSUB_FLTMODE_CH_LABELS) },
+    FLTMODE1: { id: 'FLTMODE1', label: 'Flight Mode 1', description: 'Flight mode when PWM of mode channel is ≤ 1230.', category: 'modes', options: enumOptions(ARDUSUB_FLIGHT_MODE_LABELS) },
+    FLTMODE2: { id: 'FLTMODE2', label: 'Flight Mode 2', description: 'Flight mode when PWM of mode channel is 1231–1360.', category: 'modes', options: enumOptions(ARDUSUB_FLIGHT_MODE_LABELS) },
+    FLTMODE3: { id: 'FLTMODE3', label: 'Flight Mode 3', description: 'Flight mode when PWM of mode channel is 1361–1490.', category: 'modes', options: enumOptions(ARDUSUB_FLIGHT_MODE_LABELS) },
+    FLTMODE4: { id: 'FLTMODE4', label: 'Flight Mode 4', description: 'Flight mode when PWM of mode channel is 1491–1620.', category: 'modes', options: enumOptions(ARDUSUB_FLIGHT_MODE_LABELS) },
+    FLTMODE5: { id: 'FLTMODE5', label: 'Flight Mode 5', description: 'Flight mode when PWM of mode channel is 1621–1749.', category: 'modes', options: enumOptions(ARDUSUB_FLIGHT_MODE_LABELS) },
+    FLTMODE6: { id: 'FLTMODE6', label: 'Flight Mode 6', description: 'Flight mode when PWM of mode channel is ≥ 1750.', category: 'modes', options: enumOptions(ARDUSUB_FLIGHT_MODE_LABELS) },
+
+    // --- Acro ---
+    // sourced from ArduPilot ArduSub/Parameters.cpp
+    ACRO_TRAINER: { id: 'ACRO_TRAINER', label: 'Acro Trainer', description: 'Type of trainer used in Acro mode.', category: 'acro', options: enumOptions(ARDUSUB_ACRO_TRAINER_LABELS) },
+    ACRO_EXPO: { id: 'ACRO_EXPO', label: 'Acro Expo', description: 'Acro roll/pitch expo to allow faster rotation when stick at edges.', category: 'acro', minimum: -0.5, maximum: 0.95, step: 0.01, options: enumOptions(ARDUSUB_ACRO_EXPO_LABELS) },
+    ACRO_BAL_ROLL: { id: 'ACRO_BAL_ROLL', label: 'Acro Balance Roll', description: 'Rate at which roll angle returns to level in Acro mode. A higher value returns to level faster.', category: 'acro', minimum: 0, maximum: 3, step: 0.1 },
+    ACRO_BAL_PITCH: { id: 'ACRO_BAL_PITCH', label: 'Acro Balance Pitch', description: 'Rate at which pitch angle returns to level in Acro mode. A higher value returns to level faster.', category: 'acro', minimum: 0, maximum: 3, step: 0.1 },
+
+    // --- Gripper ---
+    // sourced from ArduPilot libraries/AP_Gripper/AP_Gripper.cpp
+    GRIP_ENABLE: { id: 'GRIP_ENABLE', label: 'Gripper Enable', description: 'Enable or disable the gripper/manipulator.', category: 'gripper', rebootRequired: true, options: enabledDisabledOptions },
+    GRIP_TYPE: { id: 'GRIP_TYPE', label: 'Gripper Type', description: 'Type of gripper mechanism.', category: 'gripper', options: enumOptions(ARDUSUB_GRIP_TYPE_LABELS) },
+    GRIP_GRAB: { id: 'GRIP_GRAB', label: 'Gripper Grab PWM', description: 'PWM value sent to the gripper servo to initiate grabbing.', category: 'gripper', unit: 'µs', minimum: 1000, maximum: 2000, step: 1 },
+    GRIP_RELEASE: { id: 'GRIP_RELEASE', label: 'Gripper Release PWM', description: 'PWM value sent to the gripper servo to release.', category: 'gripper', unit: 'µs', minimum: 1000, maximum: 2000, step: 1 },
+
     PILOT_SPEED_UP: { id: 'PILOT_SPEED_UP', label: 'Ascend Speed', description: 'Maximum vertical ascending speed the pilot may request.', category: 'pilot', unit: 'cm/s', minimum: 20, maximum: 500, step: 10 },
     PILOT_SPEED_DN: { id: 'PILOT_SPEED_DN', label: 'Descend Speed', description: 'Maximum vertical descending speed the pilot may request; 0 = use PILOT_SPEED_UP.', category: 'pilot', unit: 'cm/s', minimum: 20, maximum: 500, step: 10 },
     PILOT_SPEED: { id: 'PILOT_SPEED', label: 'Horizontal Speed', description: 'Maximum horizontal speed the pilot may request.', category: 'pilot', unit: 'cm/s', minimum: 10, maximum: 500, step: 10 },
@@ -516,15 +528,19 @@ export const ardusubMetadata: FirmwareMetadataBundle = {
     BATT_CRT_VOLT: { id: 'BATT_CRT_VOLT', label: 'Critical Voltage', description: 'Pack voltage that triggers the critical-battery failsafe.', category: 'failsafe', minimum: 0, maximum: 60, step: 0.1 },
     BATT_FS_CRT_ACT: { id: 'BATT_FS_CRT_ACT', label: 'Critical Battery Action', description: 'Action taken on the critical-battery failsafe.', category: 'failsafe', options: enumOptions(ARDUSUB_BATTERY_FAILSAFE_ACTION_LABELS) },
 
-    FS_LEAK_ENABLE: { id: 'FS_LEAK_ENABLE', label: 'Leak Failsafe', description: 'Action when a leak sensor trips — the most safety-critical Sub failsafe.', category: 'failsafe', options: enumOptions(ARDUSUB_LEAK_ACTION_LABELS) },
-    FS_PRESS_ENABLE: { id: 'FS_PRESS_ENABLE', label: 'Internal Pressure Failsafe', description: 'Action when internal pressure exceeds FS_PRESS_MAX (enclosure breach indicator).', category: 'failsafe', options: enumOptions(ARDUSUB_PRESS_TEMP_FS_LABELS) },
+    FS_LEAK_ENABLE: { id: 'FS_LEAK_ENABLE', label: 'Leak Failsafe', description: 'Action when a leak sensor trips — the most safety-critical Sub failsafe.', category: 'failsafe', options: enumOptions(ARDUSUB_LEAK_FS_LABELS) },
+    FS_PRESS_ENABLE: { id: 'FS_PRESS_ENABLE', label: 'Internal Pressure Failsafe', description: 'Action when internal pressure exceeds FS_PRESS_MAX (enclosure breach indicator).', category: 'failsafe', options: enumOptions(ARDUSUB_PRESS_FS_LABELS) },
     FS_PRESS_MAX: { id: 'FS_PRESS_MAX', label: 'Max Internal Pressure', description: 'Internal pressure (Pa) above which the pressure failsafe fires.', category: 'failsafe', minimum: 0, maximum: 200000, step: 1000 },
-    FS_TEMP_ENABLE: { id: 'FS_TEMP_ENABLE', label: 'Internal Temperature Failsafe', description: 'Action when internal temperature exceeds FS_TEMP_MAX.', category: 'failsafe', options: enumOptions(ARDUSUB_PRESS_TEMP_FS_LABELS) },
+    FS_TEMP_ENABLE: { id: 'FS_TEMP_ENABLE', label: 'Internal Temperature Failsafe', description: 'Action when internal temperature exceeds FS_TEMP_MAX.', category: 'failsafe', options: enumOptions(ARDUSUB_TEMP_FS_LABELS) },
     FS_TEMP_MAX: { id: 'FS_TEMP_MAX', label: 'Max Internal Temperature', description: 'Internal temperature (°C) above which the temperature failsafe fires.', category: 'failsafe', minimum: 0, maximum: 120, step: 1 },
     FS_GCS_ENABLE: { id: 'FS_GCS_ENABLE', label: 'GCS Failsafe', description: 'Action when the surface/ground-station link is lost.', category: 'failsafe', options: enumOptions(ARDUSUB_GCS_FS_LABELS) },
+    FS_THR_ENABLE: { id: 'FS_THR_ENABLE', label: 'Throttle Failsafe', description: 'Action when the RC throttle channel drops below FS_THR_VALUE.', category: 'failsafe', options: enumOptions(ARDUSUB_THR_FS_LABELS) },
+    FS_THR_VALUE: { id: 'FS_THR_VALUE', label: 'Throttle Failsafe PWM', description: 'PWM level on channel 3 below which throttle failsafe triggers.', category: 'failsafe', unit: 'PWM', minimum: 910, maximum: 1100, step: 1 },
     FS_PILOT_INPUT: { id: 'FS_PILOT_INPUT', label: 'Pilot Input Failsafe', description: 'Action when no pilot (joystick) input is received for FS_PILOT_TIMEOUT.', category: 'failsafe', options: enumOptions(ARDUSUB_PILOT_INPUT_FS_LABELS) },
     FS_PILOT_TIMEOUT: { id: 'FS_PILOT_TIMEOUT', label: 'Pilot Input Timeout', description: 'Maximum interval between received pilot inputs before the pilot-input failsafe triggers.', category: 'failsafe', unit: 's', minimum: 0.1, maximum: 3, step: 0.1 },
-    FS_CRASH_CHECK: { id: 'FS_CRASH_CHECK', label: 'Crash Check', description: 'Action when a crash/entanglement is detected.', category: 'failsafe', options: enumOptions(ARDUSUB_CRASH_CHECK_FS_LABELS) },
+    FS_EKF_ACTION: { id: 'FS_EKF_ACTION', label: 'EKF Failsafe Action', description: 'Action on an EKF (state estimate) failsafe.', category: 'failsafe', options: enumOptions(ARDUSUB_EKF_FS_ACTION_LABELS) },
+    FS_EKF_THRESH: { id: 'FS_EKF_THRESH', label: 'EKF Failsafe Threshold', description: 'EKF compass/velocity variance threshold that triggers the failsafe.', category: 'failsafe', minimum: 0, maximum: 1, step: 0.1, options: enumOptions(ARDUSUB_EKF_FS_THRESH_LABELS) },
+    FS_CRASH_CHECK: { id: 'FS_CRASH_CHECK', label: 'Crash Check', description: 'Action when a crash/entanglement is detected.', category: 'failsafe', options: enumOptions(ARDUSUB_CRASH_CHECK_LABELS) },
     FS_TERRAIN_ENAB: { id: 'FS_TERRAIN_ENAB', label: 'Terrain Failsafe', description: 'Action to take if terrain information is lost during Auto mode.', category: 'failsafe', options: enumOptions(ARDUSUB_TERRAIN_FS_LABELS) },
 
     RSSI_TYPE: { id: 'RSSI_TYPE', label: 'RSSI Type', description: 'Signal-strength input source.', category: 'radio', options: enumOptions(ARDUCOPTER_RSSI_TYPE_LABELS) },
@@ -544,7 +560,7 @@ export const ardusubMetadata: FirmwareMetadataBundle = {
     OSD_SW_METHOD: { id: 'OSD_SW_METHOD', label: 'OSD Switch Method', description: 'How the OSD screen-switch channel is interpreted.', category: 'osd', options: enumOptions(ARDUCOPTER_OSD_SWITCH_METHOD_LABELS) },
 
     LOG_BACKEND_TYPE: { id: 'LOG_BACKEND_TYPE', label: 'Log Backend', description: 'Where dataflash logs are written.', category: 'logging', options: enumOptions(ARDUCOPTER_LOG_BACKEND_LABELS) },
-    LOG_BITMASK: { id: 'LOG_BITMASK', label: 'Log Bitmask', description: 'Bitmask selecting which message groups are logged.', category: 'logging', minimum: 0, maximum: 65535, step: 1 },
+    LOG_BITMASK: { id: 'LOG_BITMASK', label: 'Log Bitmask', description: 'Bitmask selecting which message groups are logged.', category: 'logging', minimum: 0, maximum: 65535, step: 1, bitmask: true, options: enumOptions(ARDUSUB_LOG_BITMASK_LABELS) },
     LOG_FILE_DSRMROT: { id: 'LOG_FILE_DSRMROT', label: 'Rotate Log On Disarm', description: 'Start a new log file each time the sub disarms.', category: 'logging', options: enabledDisabledOptions },
     LOG_DISARMED: { id: 'LOG_DISARMED', label: 'Log While Disarmed', description: 'Continue logging while the sub is disarmed.', category: 'logging', minimum: 0, maximum: 3, options: LOG_DISARMED_OPTIONS }
   },

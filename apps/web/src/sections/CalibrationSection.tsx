@@ -484,9 +484,9 @@ export function CalibrationSection(props: CalibrationSectionProps): ReactElement
               data-testid={calibrationTab === 'sensors' ? 'calibration-grid' : `calibration-grid-${calibrationTab}`}
             >
               {(calibrationTab === 'sensors' ? [
-                { actionId: 'calibrate-accelerometer' as const, title: 'Accelerometer', copy: 'Keep the aircraft flat, then step through the six pose prompts until the calibration completes.' },
-                { actionId: 'calibrate-level' as const, title: 'Level', copy: 'Set the aircraft level on the bench and run a quick level trim (AHRS_TRIM).' },
-                { actionId: 'calibrate-compass' as const, title: 'Compass', copy: 'Run onboard compass calibration; rotate the vehicle through all axes when prompted.' }
+                { actionId: 'calibrate-accelerometer' as const, title: 'Accelerometer', copy: 'Keep it flat, then step through the six pose prompts until calibration completes.' },
+                { actionId: 'calibrate-level' as const, title: 'Level', copy: 'Set it level on the bench and run a quick level trim (AHRS_TRIM).' },
+                { actionId: 'calibrate-compass' as const, title: 'Compass', copy: 'Run onboard compass calibration; rotate through all axes when prompted.' }
               ] : []).map((action) => {
                 const actionState = snapshot.guidedActions[action.actionId]
                 const blockingReason = guidedActionBlockingReason(snapshot, action.actionId)
@@ -1417,9 +1417,9 @@ export function CalibrationSection(props: CalibrationSectionProps): ReactElement
                 const escProtocolLabel = formatArducopterMotorPwmType(motPwmType)
                 const escIsDShot = motPwmType !== undefined && motPwmType >= 4 && motPwmType <= 7
                 const blockedBase = snapshot.connection.kind !== 'connected'
-                  ? 'Connect to a vehicle first.'
+                  ? 'Connect first.'
                   : snapshot.vehicle?.armed
-                    ? 'Disarm the vehicle first.'
+                    ? 'Disarm first.'
                     : !motorSafetyOk
                       ? 'Acknowledge the motor-safety checks above first.'
                       : undefined

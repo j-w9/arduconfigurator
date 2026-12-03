@@ -121,8 +121,7 @@ export function TuningRoverSection(props: TuningRoverSectionProps): ReactElement
               <span>{steeringParameters.length} controls</span>
             </div>
             <p className="bf-note">
-              The steering-rate PID converts demanded turn rate into a steering output. Feedforward (FF) does most of
-              the work on a well-trimmed rover; P/I/D correct the residual error. This is what AUTOTUNE adjusts.
+              Steering-rate PID. FF does most of the work; P/I/D correct residual error. AUTOTUNE adjusts these.
             </p>
             <div className="tuning-control-grid tuning-control-grid--compact">
               {steeringParameters.map(renderField)}
@@ -137,8 +136,7 @@ export function TuningRoverSection(props: TuningRoverSectionProps): ReactElement
               <span>{speedParameters.length} controls</span>
             </div>
             <p className="bf-note">
-              The throttle-speed PID holds target ground speed. Set CRUISE_SPEED / CRUISE_THROTTLE to a real
-              flat-ground operating point first — the controller uses that pair as its feedforward reference.
+              Speed PID. Set CRUISE_SPEED and CRUISE_THROTTLE from a real flat-ground run first.
             </p>
             <div className="tuning-control-grid tuning-control-grid--compact">
               {speedParameters.map(renderField)}
@@ -153,8 +151,7 @@ export function TuningRoverSection(props: TuningRoverSectionProps): ReactElement
               <span>{navParameters.length} controls</span>
             </div>
             <p className="bf-note">
-              Auto-mode path following. WP_SPEED sets the target speed between waypoints (0 = use CRUISE_SPEED);
-              WP_RADIUS is how close counts as reached.
+              Auto-mode path following. WP_SPEED = 0 uses CRUISE_SPEED.
             </p>
             <div className="tuning-control-grid tuning-control-grid--compact">
               {navParameters.map(renderField)}
@@ -169,9 +166,7 @@ export function TuningRoverSection(props: TuningRoverSectionProps): ReactElement
               <span>{turnParameters.length} controls</span>
             </div>
             <p className="bf-note">
-              Kinematic limits the navigation controller respects. ATC_TURN_MAX_G caps cornering lateral acceleration;
-              TURN_RADIUS sets the low-speed minimum turn; the accel/decel maxima bound how hard the rover changes
-              speed (0 = no limit).
+              Kinematic limits for cornering and acceleration. 0 = no limit.
             </p>
             <div className="tuning-control-grid tuning-control-grid--compact">
               {turnParameters.map(renderField)}
@@ -186,10 +181,7 @@ export function TuningRoverSection(props: TuningRoverSectionProps): ReactElement
               <span>{sailParameters.length} controls</span>
             </div>
             <p className="bf-note">
-              Sailboat trim and operational envelope. SAIL_ENABLE is the master toggle (reboot required to take
-              effect). Sheet-out / sheet-in angles bound how far the boom can swing; HEEL_MAX is the auto-heel
-              ceiling that engages the heel-PID below. NO_GO_ANGLE keeps the boat off the close-haul stall;
-              WNDSPD_MIN drops the sail and motors instead when the wind dies; XTRACK_MAX triggers an auto-tack.
+              Sailboat trim and operational envelope. SAIL_ENABLE requires a reboot.
             </p>
             <div className="tuning-control-grid tuning-control-grid--compact">
               {sailParameters.map(renderField)}
@@ -204,10 +196,7 @@ export function TuningRoverSection(props: TuningRoverSectionProps): ReactElement
               <span>SAIL_ENABLE = 1 · {sailHeelPidParameters.length} controls</span>
             </div>
             <p className="bf-note">
-              Closed-loop heel control that eases the mainsheet to hold the boat below SAIL_HEEL_MAX. P/I/D/FF
-              shape the response; FLTT / FLTE / FLTD are target/error/derivative filter frequencies; SMAX caps
-              the combined P+D slew rate. The base AC_PID library does NOT document ranges for the gain terms,
-              so the editor leaves them open — start small and bisect against a heel step input.
+              Heel PID eases the mainsheet to stay below SAIL_HEEL_MAX. Start gains small.
             </p>
             <div className="tuning-control-grid tuning-control-grid--compact">
               {sailHeelPidParameters.map(renderField)}
@@ -222,10 +211,7 @@ export function TuningRoverSection(props: TuningRoverSectionProps): ReactElement
               <span>{windVaneParameters.length} controls</span>
             </div>
             <p className="bf-note">
-              Apparent-wind sensor selection, calibration and filtering. WNDVN_CAL triggers a calibration sweep
-              (1 = direction, 2 = speed); the *_FILT params are low-pass cross-over frequencies (-1 disables);
-              SPEED_MIN gates direction estimates that would otherwise be noisy at low wind. Pin / voltage
-              wiring lives in the Parameters view — this card focuses on tuning.
+              Wind sensor selection, calibration, and filtering. WNDVN_CAL: 1 = direction, 2 = speed. Filter -1 = off.
             </p>
             <div className="tuning-control-grid tuning-control-grid--compact">
               {windVaneParameters.map(renderField)}
@@ -237,7 +223,6 @@ export function TuningRoverSection(props: TuningRoverSectionProps): ReactElement
           <div className="switch-exercise-card__header">
             <div>
               <strong>Tuning changes in review</strong>
-              <p>Staged ground-vehicle tuning changes are collected here before they are written to the controller.</p>
             </div>
             {reviewBadge}
           </div>
