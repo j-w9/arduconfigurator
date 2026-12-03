@@ -86,6 +86,12 @@ export const SFD_VALT_FLIGHT_MODE_VALUE = 29
 /** Label shown for mode 29. Mirrors the fork's full mode name ("VALT Hold"). */
 export const SFD_VALT_FLIGHT_MODE_LABEL = 'VALT Hold'
 
+/** FS_EKF_ACTION value for VALT failsafe (sfd-rc-work, Copter 4.7.2+). */
+export const SFD_FS_EKF_VALT_VALUE = 4
+
+/** Label for FS_EKF_ACTION=4. */
+export const SFD_FS_EKF_VALT_LABEL = 'VALT'
+
 /** The FLTMODEn params whose enum gains VALT when the fork feature is present. */
 const FLIGHT_MODE_PARAM_IDS = ['FLTMODE1', 'FLTMODE2', 'FLTMODE3', 'FLTMODE4', 'FLTMODE5', 'FLTMODE6']
 
@@ -152,6 +158,15 @@ export function applySfdValtCatalogOverrides<
     parameters[id] = {
       ...base,
       options: [...base.options, { value: SFD_VALT_FLIGHT_MODE_VALUE, label: SFD_VALT_FLIGHT_MODE_LABEL }]
+    }
+  }
+  // FS_EKF_ACTION gains value 4 ("VALT") — failsafe into VALT hold instead of
+  // Land/AltHold. Only meaningful when MODE_VALT_ENABLED is compiled in.
+  const fsEkf = parameters.FS_EKF_ACTION
+  if (fsEkf?.options && !fsEkf.options.some((option) => option.value === SFD_FS_EKF_VALT_VALUE)) {
+    parameters.FS_EKF_ACTION = {
+      ...fsEkf,
+      options: [...fsEkf.options, { value: SFD_FS_EKF_VALT_VALUE, label: SFD_FS_EKF_VALT_LABEL }]
     }
   }
   return { ...catalog, parameters }
