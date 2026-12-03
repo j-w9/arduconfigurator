@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import type { ConfiguratorSnapshot } from '@arduconfig/ardupilot-core'
 
 import {
+  ACC_ZBIAS_LEARN_INHIBIT_ACRO,
   ACC_ZBIAS_LEARN_SAVE,
   ACC_ZBIAS_LEARN_USE,
   MOT_THST_HOVER_DEFAULT,
@@ -62,6 +63,24 @@ describe('deriveHoverLearnState', () => {
 
   // The card no longer rewrites MOT_THST_HOVER to its default, so a vehicle
   // whose bias was cleared lands on flight 2 holding its measured number.
+  it('bit 3 alone (INHIBIT_ACRO) does not count as zbias learning armed', () => {
+    const state = deriveHoverLearnState(
+      snapshot({ ...FRESH, MOT_THST_HOVER: 0.42, ACC_ZBIAS_LEARN: ACC_ZBIAS_LEARN_INHIBIT_ACRO })
+    )
+    expect(state.stage).toBe('flight-1-review')
+  })
+
+  it('bit 3 with SAVE arms zbias learning and advances to flight 2', () => {
+    const state = deriveHoverLearnState(
+      snapshot({
+        ...FRESH,
+        MOT_THST_HOVER: 0.42,
+        ACC_ZBIAS_LEARN: ACC_ZBIAS_LEARN_INHIBIT_ACRO | ACC_ZBIAS_LEARN_SAVE | ACC_ZBIAS_LEARN_USE
+      })
+    )
+    expect(state.stage).toBe('flight-2')
+  })
+
   it('a cleared Z-bias returns to the flight 1 review, keeping the measured hover throttle', () => {
     const state = deriveHoverLearnState(
       snapshot({ ...FRESH, MOT_THST_HOVER: 0.118, ACC_ZBIAS_LEARN: 0 })
@@ -130,5 +149,17 @@ describe('zbiasLearnValue', () => {
     expect(zbiasLearnValue(4, learnAndUse)).toBe('7')
     expect(zbiasLearnValue(7, ACC_ZBIAS_LEARN_USE)).toBe('6')
     expect(zbiasLearnValue(6, 0)).toBe('4')
+  })
+
+  it('keeps Inhibit Acro Learning (bit 3) through every step', () => {
+    expect(zbiasLearnValue(ACC_ZBIAS_LEARN_INHIBIT_ACRO, learnAndUse)).toBe('11')
+    expect(zbiasLearnValue(11, ACC_ZBIAS_LEARN_USE)).toBe('10')
+    expect(zbiasLearnValue(10, 0)).toBe('8')
+  })
+
+  it('keeps both inhibit bits (2+3) together', () => {
+    expect(zbiasLearnValue(12, learnAndUse)).toBe('15')
+    expect(zbiasLearnValue(15, ACC_ZBIAS_LEARN_USE)).toBe('14')
+    expect(zbiasLearnValue(14, 0)).toBe('12')
   })
 })

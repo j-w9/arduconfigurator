@@ -47,6 +47,12 @@ export const ACC_ZBIAS_LEARN_USE = 1 << 1
 export const ACC_ZBIAS_LEARN_INHIBIT_DISARMED = 1 << 2
 
 /**
+ * Bit 3, "Inhibit Acro Learning": no EKF bias learning during acro flight
+ * (including flips started from acro). SFD 4.7.2+.
+ */
+export const ACC_ZBIAS_LEARN_INHIBIT_ACRO = 1 << 3
+
+/**
  * The ACC_ZBIAS_LEARN value for a step of the sequence: SAVE and USE as the
  * step needs them, every other bit as reported. Writing a bare 3 or 2 used to
  * clear Disable Ground Learning behind the operator's back.
