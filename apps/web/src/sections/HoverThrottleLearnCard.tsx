@@ -16,9 +16,12 @@ import { flightCalibrationBlockedReason } from '../apply-gate'
 import type { ConfiguratorSnapshot } from '@arduconfig/ardupilot-core'
 
 import {
+  ACC_ZBIAS_LEARN_SAVE,
+  ACC_ZBIAS_LEARN_USE,
   MOT_HOVER_LEARN_AND_SAVE,
   MOT_HOVER_LEARN_DISABLED,
-  deriveHoverLearnState
+  deriveHoverLearnState,
+  zbiasLearnValue
 } from '../view-models/hover-learn-stage'
 
 export interface HoverThrottleLearnCardProps {
@@ -149,20 +152,19 @@ export function HoverThrottleLearnCard({
               data-testid="hover-learn-flight-1-yes"
               disabled={!canStage || acceptStaged}
               onClick={() => {
-                // Freeze what was just accepted. Left at Learn-and-Save, the
-                // next flight re-learns and overwrites the hover throttle the
-                // operator signed off, and the card would then report a value
-                // nobody approved.
                 setDraft('MOT_HOVER_LEARN', String(MOT_HOVER_LEARN_DISABLED))
-                // Stage the altitude accel gains that match the learned hover
-                // throttle. P = hover × scale, I = 2 × P (ArduPilot tuning
-                // guide). Without this, a light quad hovers at 0.05 with gains
-                // set for 0.35 and bounces in AltHold.
                 if (state.hoverThrottle !== undefined) {
                   const p = Math.round(state.hoverThrottle * accScale * 1000) / 1000
                   const i = Math.round(state.hoverThrottle * 2 * accScale * 1000) / 1000
                   setDraft(accPId, String(p))
                   setDraft(accIId, String(i))
+                }
+                // Arm z-bias learning so the state machine advances to
+                // flight-2 once these drafts are applied. Without this,
+                // ACC_ZBIAS_LEARN stays at whatever the FC had (often 0 or
+                // 8) and the z-bias card is stuck in "waiting."
+                if (state.supported) {
+                  setDraft('ACC_ZBIAS_LEARN', zbiasLearnValue(state.zbiasLearn, ACC_ZBIAS_LEARN_SAVE | ACC_ZBIAS_LEARN_USE))
                 }
               }}
             >
@@ -204,7 +206,12 @@ export function HoverThrottleLearnCard({
             style={buttonStyle(lockStaged ? undefined : 'primary')}
             data-testid="hover-learn-lock"
             disabled={!canStage || lockStaged}
-            onClick={() => setDraft('MOT_HOVER_LEARN', String(MOT_HOVER_LEARN_DISABLED))}
+            onClick={() => {
+              setDraft('MOT_HOVER_LEARN', String(MOT_HOVER_LEARN_DISABLED))
+              if (state.supported) {
+                setDraft('ACC_ZBIAS_LEARN', zbiasLearnValue(state.zbiasLearn, ACC_ZBIAS_LEARN_SAVE | ACC_ZBIAS_LEARN_USE))
+              }
+            }}
           >
             {lockStaged ? 'Accepted — apply to write it' : `Accept ${state.hoverThrottle?.toFixed(3)}`}
           </button>
