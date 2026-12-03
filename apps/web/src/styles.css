@@ -12534,6 +12534,13 @@ details.metadata-settings-section:not([open]) > summary::after {
   color: var(--text-muted);
   font-style: italic;
 }
+.parameter-diff-item--muted {
+  opacity: 0.55;
+}
+.parameter-diff-item--muted .parameter-diff-delta {
+  color: var(--text-muted);
+  font-style: italic;
+}
 
 /* A preset change the operator dropped before applying. */
 .parameter-diff-item--dropped {

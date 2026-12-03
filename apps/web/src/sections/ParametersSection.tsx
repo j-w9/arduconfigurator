@@ -5,7 +5,7 @@
 
 import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { Dispatch, ReactElement, ReactNode, RefObject, SetStateAction } from 'react'
-import { parameterAlias } from '@arduconfig/ardupilot-core'
+import { groupParameterDraftEntries, parameterAlias } from '@arduconfig/ardupilot-core'
 import type { ConfiguratorSnapshot, ParameterDraftEntry, ParameterDraftGroup, ParameterDraftSummary, ParameterImportCategory, ParameterState } from '@arduconfig/ardupilot-core'
 import type { NormalizedFirmwareMetadataBundle } from '@arduconfig/param-metadata'
 import { categoryForParameterId } from '@arduconfig/param-metadata'
@@ -617,10 +617,19 @@ export function ParametersSection(props: ParametersSectionProps): ReactElement {
   // way to take part of an import — worse than the old auto-stage-everything
   // behaviour it replaced.
   const pendingImportDiff = useMemo(
-    () =>
-      pendingParameterImport
-        ? selectEntityDiff(snapshot.parameters, pendingParameterImport.draftValues, parameterEnumOverrides)
-        : undefined,
+    () => {
+      if (!pendingParameterImport) return undefined
+      const diff = selectEntityDiff(snapshot.parameters, pendingParameterImport.draftValues, parameterEnumOverrides)
+      // The import preview keeps ALL statuses in its groups — staged, unchanged,
+      // AND invalid — so a row doesn't vanish while the operator is mid-edit
+      // (clearing the field to type a new number makes it 'invalid'; typing the
+      // current value makes it 'unchanged'). The standard selectEntityDiff groups
+      // only 'staged' entries, which is correct for the write-queue surfaces.
+      return {
+        ...diff,
+        groups: groupParameterDraftEntries(diff.entries, ['staged', 'unchanged', 'invalid'])
+      }
+    },
     [pendingParameterImport, snapshot.parameters, parameterEnumOverrides]
   )
 
@@ -979,7 +988,7 @@ export function ParametersSection(props: ParametersSectionProps): ReactElement {
                 <section key={`import:${group.category}`} className="parameter-diff-group">
                   <header>
                     <strong>{formatCategoryLabel(group.category)}</strong>
-                    <span>{group.entries.length} to stage</span>
+                    <span>{group.entries.filter((e) => e.status === 'staged').length} to stage</span>
                     <ParameterDiffGroupActions
                       actions={[
                         {
@@ -1001,16 +1010,8 @@ export function ParametersSection(props: ParametersSectionProps): ReactElement {
                   </header>
 
                   {group.entries.map((draft) => (
-                    <div key={draft.id} className="parameter-diff-item">
+                    <div key={draft.id} className={`parameter-diff-item${draft.status !== 'staged' ? ' parameter-diff-item--muted' : ''}`}>
                       <ParameterDiffIdentity draft={draft} />
-                      {/* The imported value is EDITABLE here, before staging. A
-                        * file is a starting point, not a verdict — importing
-                        * someone else's tune usually means wanting most of it
-                        * and a different number in a couple of places. Editing
-                        * after staging works, but it writes the file's value
-                        * into the draft set first and corrects it afterwards,
-                        * which is a round trip through a value you never
-                        * wanted. */}
                       <span className="parameter-diff-values">
                         {formatParameterDraftValue(draft.definition, draft.currentValue)}
                         {' → '}
@@ -1035,7 +1036,11 @@ export function ParametersSection(props: ParametersSectionProps): ReactElement {
                         ) : null}
                       </span>
                       <span className="parameter-diff-delta">
-                        {formatParameterDelta(draft.delta, draft.definition?.unit)}
+                        {draft.status === 'unchanged'
+                          ? 'no change'
+                          : draft.status === 'invalid'
+                            ? draft.reason ?? 'invalid'
+                            : formatParameterDelta(draft.delta, draft.definition?.unit)}
                       </span>
                       <div className="parameter-diff-actions">
                         <button
@@ -1043,7 +1048,7 @@ export function ParametersSection(props: ParametersSectionProps): ReactElement {
                           style={buttonStyle()}
                           data-testid={`parameter-import-stage-${draft.id}`}
                           onClick={() => onStagePendingParameterImportSubset([draft.id])}
-                          disabled={busyAction !== undefined}
+                          disabled={busyAction !== undefined || draft.status !== 'staged'}
                           title={`Stage ${draft.id} from this import.`}
                         >
                           Stage
