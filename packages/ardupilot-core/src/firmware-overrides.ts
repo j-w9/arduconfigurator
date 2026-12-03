@@ -166,6 +166,7 @@ export function applySfdValtCatalogOverrides<
   if (fsEkf?.options && !fsEkf.options.some((option) => option.value === SFD_FS_EKF_VALT_VALUE)) {
     parameters.FS_EKF_ACTION = {
       ...fsEkf,
+      maximum: SFD_FS_EKF_VALT_VALUE,
       options: [...fsEkf.options, { value: SFD_FS_EKF_VALT_VALUE, label: SFD_FS_EKF_VALT_LABEL }]
     }
   }
