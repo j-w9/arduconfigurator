@@ -592,7 +592,7 @@ export function OutputsSection(props: OutputsSectionProps): ReactElement {
                         <strong>ESC &amp; Protocol</strong>
                       </div>
                       <div className="bf-gui-box__body">
-                        {isQuadPlane && quadplaneEscParameters.length > 0 ? (
+                        {isPlaneVehicle && isQuadPlane && quadplaneEscParameters.length > 0 ? (
                           <div className="scoped-review-card scoped-review-card--compact" data-testid="quadplane-esc-card">
                             <div className="switch-exercise-card__header">
                               <div>
@@ -670,10 +670,14 @@ export function OutputsSection(props: OutputsSectionProps): ReactElement {
                               tab); these Q_M_* values size the multirotor lift motors only.
                             </p>
                           </div>
-                        ) : (
+                        ) : isPlaneVehicle ? (
                           <p className="bf-note" data-testid="esc-protocol-noncopter-note">
                             DShot protocol and BLHeli settings are configured in Setup ▸ ESC &amp; DShot.
                             Enable VTOL (Q_ENABLE) to expose the QuadPlane lift-motor ESC range here.
+                          </p>
+                        ) : (
+                          <p className="bf-note" data-testid="esc-protocol-noncopter-note">
+                            DShot protocol and BLHeli settings are configured in Setup ▸ ESC &amp; DShot.
                           </p>
                         )}
                       </div>
