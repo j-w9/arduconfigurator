@@ -33,6 +33,7 @@ import { CreatePresetDialog, type CreatePresetParam, type CreatePresetQuestion }
 import type { UserPresetDraft } from '../user-preset-library'
 
 import {
+  describeBitmaskDraftValue,
   formatParameterDelta,
   formatParameterValue,
   formatParameterDraftValue
@@ -1025,6 +1026,13 @@ export function ParametersSection(props: ParametersSectionProps): ReactElement {
                             onEditPendingParameterImportValue(draft.id, event.target.value)
                           }
                         />
+                        {draft.definition?.bitmask === true ? (
+                          <small data-testid={`parameter-import-bits-${draft.id}`}>
+                            {describeBitmaskDraftValue(draft.definition, draft.currentValue) ?? '—'}
+                            {' → '}
+                            {describeBitmaskDraftValue(draft.definition, Number(pendingParameterImport.draftValues[draft.id])) ?? '—'}
+                          </small>
+                        ) : null}
                       </span>
                       <span className="parameter-diff-delta">
                         {formatParameterDelta(draft.delta, draft.definition?.unit)}
