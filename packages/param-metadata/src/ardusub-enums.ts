@@ -173,6 +173,140 @@ export const ARDUSUB_BUTTON_FUNCTION_LABELS: Record<number, string> = {
   138: 'actuator_6_max_toggle'
 }
 
+// ArduSub GCS failsafe action for FS_GCS_ENABLE.
+// Verbatim from ArduPilot ArduSub/Parameters.cpp @Param: FS_GCS_ENABLE @Values.
+// Differs from Copter: values 3 and 4 are "depth hold" and "surface mode"
+// (not RTL/Land), so a connected Sub must use this map.
+export const ARDUSUB_GCS_FS_LABELS: Record<number, string> = {
+  0: 'Disabled',
+  1: 'Warn only',
+  2: 'Disarm',
+  3: 'Enter depth hold mode',
+  4: 'Enter surface mode'
+}
+
+// ArduSub leak failsafe action for FS_LEAK_ENABLE.
+// Verbatim from ArduPilot ArduSub/Parameters.cpp @Param: FS_LEAK_ENABLE @Values.
+export const ARDUSUB_LEAK_FS_LABELS: Record<number, string> = {
+  0: 'Disabled',
+  1: 'Warn only',
+  2: 'Enter surface mode'
+}
+
+// ArduSub internal pressure failsafe for FS_PRESS_ENABLE.
+// Verbatim from ArduPilot ArduSub/Parameters.cpp @Param: FS_PRESS_ENABLE @Values.
+export const ARDUSUB_PRESS_FS_LABELS: Record<number, string> = {
+  0: 'Disabled',
+  1: 'Warn only'
+}
+
+// ArduSub internal temperature failsafe for FS_TEMP_ENABLE.
+// Verbatim from ArduPilot ArduSub/Parameters.cpp @Param: FS_TEMP_ENABLE @Values.
+export const ARDUSUB_TEMP_FS_LABELS: Record<number, string> = {
+  0: 'Disabled',
+  1: 'Warn only'
+}
+
+// ArduSub throttle/RC failsafe for FS_THR_ENABLE.
+// Verbatim from ArduPilot ArduSub/Parameters.cpp @Param: FS_THR_ENABLE @Values.
+export const ARDUSUB_THR_FS_LABELS: Record<number, string> = {
+  0: 'Disabled',
+  1: 'Force trim and prevent arming',
+  2: 'Surface and hold'
+}
+
+// ArduSub pilot input failsafe for FS_PILOT_INPUT.
+// Verbatim from ArduPilot ArduSub/Parameters.cpp @Param: FS_PILOT_INPUT @Values.
+export const ARDUSUB_PILOT_INPUT_FS_LABELS: Record<number, string> = {
+  0: 'Disabled',
+  1: 'Warn only',
+  2: 'Disarm'
+}
+
+// ArduSub EKF failsafe action for FS_EKF_ACTION.
+// Verbatim from ArduPilot ArduSub/Parameters.cpp @Param: FS_EKF_ACTION @Values.
+export const ARDUSUB_EKF_FS_ACTION_LABELS: Record<number, string> = {
+  0: 'Disabled',
+  1: 'Warn only',
+  2: 'Disarm'
+}
+
+// ArduSub EKF failsafe variance threshold for FS_EKF_THRESH.
+// Verbatim from ArduPilot ArduSub/Parameters.cpp @Param: FS_EKF_THRESH @Values.
+export const ARDUSUB_EKF_FS_THRESH_LABELS: Record<number, string> = {
+  0.6: 'Strict',
+  0.8: 'Default',
+  1.0: 'Relaxed'
+}
+
+// ArduSub crash check for FS_CRASH_CHECK.
+// Verbatim from ArduPilot ArduSub/Parameters.cpp @Param: FS_CRASH_CHECK @Values.
+export const ARDUSUB_CRASH_CHECK_LABELS: Record<number, string> = {
+  0: 'Disabled',
+  1: 'Warn only',
+  2: 'Disarm'
+}
+
+// ArduSub flight mode channel for FLTMODE_CH.
+// Verbatim from ArduPilot ArduSub/Parameters.cpp @Param: FLTMODE_CH @Values.
+export const ARDUSUB_FLTMODE_CH_LABELS: Record<number, string> = {
+  0: 'Disabled',
+  5: 'Channel 5',
+  6: 'Channel 6',
+  7: 'Channel 7',
+  8: 'Channel 8',
+  9: 'Channel 9',
+  10: 'Channel 10',
+  11: 'Channel 11',
+  12: 'Channel 12',
+  13: 'Channel 13',
+  14: 'Channel 14',
+  15: 'Channel 15'
+}
+
+// ArduSub acro trainer for ACRO_TRAINER.
+// Verbatim from ArduPilot ArduSub/Parameters.cpp @Param: ACRO_TRAINER @Values.
+export const ARDUSUB_ACRO_TRAINER_LABELS: Record<number, string> = {
+  0: 'Disabled',
+  1: 'Leveling',
+  2: 'Leveling and Limited'
+}
+
+// ArduSub acro expo for ACRO_EXPO.
+// Verbatim from ArduPilot ArduSub/Parameters.cpp @Param: ACRO_EXPO @Values.
+export const ARDUSUB_ACRO_EXPO_LABELS: Record<number, string> = {
+  0: 'Disabled',
+  0.1: 'Very Low',
+  0.2: 'Low',
+  0.3: 'Medium',
+  0.4: 'High',
+  0.5: 'Very High'
+}
+
+// ArduSub log bitmask for LOG_BITMASK.
+// Verbatim from ArduPilot ArduSub/Parameters.cpp @Param: LOG_BITMASK @Bitmask.
+export const ARDUSUB_LOG_BITMASK_LABELS: Record<number, string> = {
+  0: 'ATTITUDE_FAST',
+  1: 'ATTITUDE_MED',
+  2: 'GPS',
+  3: 'PM',
+  4: 'CTUN',
+  5: 'NTUN',
+  6: 'RCIN',
+  7: 'IMU',
+  8: 'CMD',
+  9: 'CURRENT',
+  10: 'RCOUT',
+  11: 'OPTFLOW',
+  12: 'PID',
+  13: 'COMPASS',
+  14: 'INAV',
+  15: 'CAMERA',
+  17: 'MOTBATT',
+  18: 'IMU_FAST',
+  19: 'IMU_RAW'
+}
+
 // ArduSub mission yaw behaviour for WP_YAW_BEHAVIOR.
 // Verbatim from ArduPilot ArduSub/Parameters.cpp @Param: WP_YAW_BEHAVIOR @Values.
 export const ARDUSUB_WP_YAW_BEHAVIOR_LABELS: Record<number, string> = {

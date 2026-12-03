@@ -1956,7 +1956,31 @@ export const arduroverMockParameters: ParameterState = {
   SERVO5_FUNCTION: 0,
   SERVO6_FUNCTION: 0,
   SERVO7_FUNCTION: 0,
-  SERVO8_FUNCTION: 0
+  SERVO8_FUNCTION: 0,
+  // Sailing (disabled but present so the UI renders the section).
+  SAIL_ENABLE: 0,
+  WNDVN_TYPE: 0,
+  // Object avoidance / proximity (disabled).
+  OA_TYPE: 0,
+  PRX1_TYPE: 0,
+  PRX1_ORIENT: 0,
+  // Follow mode (disabled).
+  FOLL_ENABLE: 0,
+  FOLL_SYSID: 0,
+  FOLL_DIST_MAX: 100,
+  // Circle mode defaults.
+  CIRC_RADIUS: 20,
+  CIRC_SPEED: 0,
+  CIRC_DIR: 0,
+  // Aux / options.
+  CH7_OPTION: 0,
+  FS_OPTIONS: 0,
+  AUTO_TRIGGER_PIN: -1,
+  MANUAL_OPTIONS: 0,
+  GCS_PID_MASK: 0,
+  // Dock mode (disabled).
+  DOCK_SPEED: 0,
+  DOCK_DIR: 0
 }
 
 // Minimal ArduSub demo overlay — Sub is joystick-driven (no mode switch).
@@ -2032,6 +2056,28 @@ export const ardusubMockParameters: ParameterState = {
   // ArduSub/Parameters.cpp default. A tethered, joystick-driven ROV leaves it
   // there; inheriting the Copter base's 1 hid a failsafe-step deadlock.
   FS_THR_ENABLE: 0,
+  FS_THR_VALUE: 975,
+  FS_EKF_ACTION: 0,
+  FS_EKF_THRESH: 0.8,
+  // Mode switch (Sub can use one; channel 5 is typical).
+  FLTMODE_CH: 5,
+  FLTMODE1: 0, // Stabilize
+  FLTMODE2: 2, // Depth Hold
+  FLTMODE3: 19, // Manual
+  FLTMODE4: 0,
+  FLTMODE5: 0,
+  FLTMODE6: 0,
+  // Acro tuning.
+  ACRO_TRAINER: 2,
+  ACRO_EXPO: 0.3,
+  // Joystick button functions (first four seeded).
+  BTN0_FUNCTION: 0,
+  BTN1_FUNCTION: 0,
+  BTN2_FUNCTION: 0,
+  BTN3_FUNCTION: 0,
+  // Gripper (disabled).
+  GRIP_ENABLE: 0,
+  GRIP_TYPE: 0,
   SERVO1_FUNCTION: 33, // Motor 1
   SERVO1_MIN: 1100,
   SERVO1_MAX: 1900,
