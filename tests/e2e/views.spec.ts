@@ -5294,12 +5294,13 @@ test.describe('ArduPlane demo', () => {
     await expect(page.getByTestId('hover-learn-flight-1-no')).toBeVisible()
     await expect(card).toContainText('0.420')
 
-    // Accepting flight 1 stages three things:
+    // Accepting flight 1 stages four things:
     //   MOT_HOVER_LEARN = 0  freeze the hover throttle just signed off
     //   PSC_D_ACC_P          altitude accel P scaled to the learned hover
     //   PSC_D_ACC_I          altitude accel I scaled to the learned hover
+    //   ACC_ZBIAS_LEARN      arm z-bias learning for flight 2
     await page.getByTestId('hover-learn-flight-1-yes').click()
-    await expect(page.locator('body')).toContainText('3 staged changes')
+    await expect(page.locator('body')).toContainText('4 staged changes')
     // The click shows: the stage only moves once the drafts are applied, so
     // until then the button says what happened instead of looking unclicked.
     await expect(page.getByTestId('hover-learn-flight-1-yes')).toHaveText('Accepted — apply to write it')
@@ -5321,7 +5322,7 @@ test.describe('ArduPlane demo', () => {
     const lock = page.getByTestId('hover-learn-lock')
     await expect(lock).toHaveText('Accept 0.420')
     await lock.click()
-    await expect(page.locator('body')).toContainText('1 staged change')
+    await expect(page.locator('body')).toContainText('2 staged changes')
     await expect(lock).toHaveText('Accepted — apply to write it')
     await expect(lock).toBeDisabled()
 
