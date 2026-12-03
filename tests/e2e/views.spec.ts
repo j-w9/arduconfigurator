@@ -4707,7 +4707,7 @@ test.describe('ArduPlane demo', () => {
     await expect(outputsStep).not.toHaveAttribute('data-step-state', 'locked')
   })
 
-  test('QuadPlane demo renders the motor direction bench (VTOL lift motors)', async ({ page }) => {
+  test('QuadPlane demo renders the VTOL ESC surface, not the old honest note', async ({ page }) => {
     await page.goto('/')
     await page.getByTestId('transport-mode-select').selectOption('demo-plane')
     await page.getByTestId('connect-button').click()
@@ -4716,8 +4716,9 @@ test.describe('ArduPlane demo', () => {
 
     await openView(page, 'motors')
     // The demo Plane has Q_ENABLE=1 (QuadPlane), so the VTOL lift-motor
-    // direction bench renders — not the old "multirotor procedure" honest note.
-    await expect(page.getByTestId('motor-reorder-lightbox-tabs')).toBeVisible({ timeout: 15_000 })
+    // ESC card renders — not the old "multirotor procedure" honest note.
+    await expect(page.getByTestId('quadplane-esc-card')).toBeVisible({ timeout: 15_000 })
+    await expect(page.getByText('multirotor procedure', { exact: false })).toHaveCount(0)
   })
 
   test('Plane Tuning shows the curated fixed-wing surface, not the Copter master-slider workspace', async ({ page }) => {
@@ -5673,11 +5674,11 @@ test.describe('ArduPlane demo', () => {
     await expect(page.getByTestId('session-vehicle-name')).toHaveText('ArduPlane', { timeout: VEHICLE_CONNECT_TIMEOUT })
     await expectParameterSyncComplete(page)
     await openView(page, 'motors')
-    // The demo Plane has Q_ENABLE=1 (QuadPlane), so the VTOL motor bench renders
-    // instead of the fixed-wing vehicle-output-summary + control-surface checklist.
-    // The non-QuadPlane control-surface path is covered by the
+    // The demo Plane has Q_ENABLE=1 (QuadPlane), so the QuadPlane ESC card
+    // renders instead of the fixed-wing vehicle-output-summary + control-surface
+    // checklist. The non-QuadPlane control-surface path is covered by the
     // buildPlaneControlSurfaces unit tests.
-    await expect(page.getByTestId('motor-reorder-lightbox-tabs')).toBeVisible({ timeout: 15_000 })
+    await expect(page.getByTestId('quadplane-esc-card')).toBeVisible({ timeout: 15_000 })
     await expect(page.getByTestId('plane-control-surfaces')).toHaveCount(0)
   })
 
