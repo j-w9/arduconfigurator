@@ -34,6 +34,7 @@ import type { UserPresetDraft } from '../user-preset-library'
 
 import {
   describeBitmaskDraftValue,
+  findParameterOption,
   formatParameterDelta,
   formatParameterValue,
   formatParameterDraftValue
@@ -1032,6 +1033,10 @@ export function ParametersSection(props: ParametersSectionProps): ReactElement {
                             {describeBitmaskDraftValue(draft.definition, draft.currentValue) ?? '—'}
                             {' → '}
                             {describeBitmaskDraftValue(draft.definition, Number(pendingParameterImport.draftValues[draft.id])) ?? '—'}
+                          </small>
+                        ) : draft.definition?.options && !draft.definition.bitmask ? (
+                          <small>
+                            {findParameterOption(draft.definition, Number(pendingParameterImport.draftValues[draft.id]))?.label ?? ''}
                           </small>
                         ) : null}
                       </span>
