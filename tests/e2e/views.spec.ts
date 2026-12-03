@@ -6029,10 +6029,10 @@ test.describe('ArduRover / ArduSub demo', () => {
       .locator('select option:checked')
     await expect(subBatteryAction).toHaveText('Disarm')
 
-    // Modes: ArduSub has no RC mode-switch channel (joystick-bound), so the
-    // Receiver shows no Copter PWM slot rows for it.
+    // Modes: ArduSub uses FLTMODE_CH + FLTMODE1-6 (same param family as
+    // Copter, not Rover's MODE_CH). The mock seeds 6 slots.
     await openView(page, 'receiver')
-    await expect(page.locator('[data-testid^="receiver-mode-slot-"]')).toHaveCount(0)
+    await expect(page.locator('[data-testid^="receiver-mode-slot-"]')).toHaveCount(6)
   })
 })
 
