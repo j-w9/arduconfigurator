@@ -1,12 +1,9 @@
-Accelerometer calibration pose images in this directory are copied from QGroundControl:
-https://github.com/mavlink/qgroundcontrol
+Accelerometer calibration pose images in this directory are procedurally
+rendered using the same Three.js plane model as the flight-deck preview
+(apps/web/src/flight-deck-preview.tsx createPlaneModel).
 
-Original source paths:
-- src/AutoPilotPlugins/PX4/Images/VehicleDown.png
-- src/AutoPilotPlugins/PX4/Images/VehicleLeft.png
-- src/AutoPilotPlugins/PX4/Images/VehicleRight.png
-- src/AutoPilotPlugins/PX4/Images/VehicleNoseDown.png
-- src/AutoPilotPlugins/PX4/Images/VehicleTailDown.png
-- src/AutoPilotPlugins/PX4/Images/VehicleUpsideDown.png
+Camera is behind and above the aircraft so the nose points away from the
+viewer, matching the operator's perspective during bench calibration.
 
-QGroundControl uses these same assets for accelerometer/orientation calibration in its ArduPilot and PX4 setup flows.
+Rendered at 792x640 with an orthographic camera. The generation page is
+apps/web/public/render-poses.html (temporary, not committed).
