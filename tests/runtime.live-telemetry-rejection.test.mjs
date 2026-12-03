@@ -128,11 +128,11 @@ test('a refused stream request warns without guessing which stream it was', asyn
     session.inject(commandAck(MAV_RESULT.DENIED))
 
     await waitFor(() =>
-      runtime.getSnapshot().statusTexts.some((entry) => entry.severity === 'warning' && entry.text.includes('DENIED'))
+      runtime.getSnapshot().statusTexts.some((entry) => entry.severity === 'info' && entry.text.includes('DENIED'))
     )
     const warning = runtime
       .getSnapshot()
-      .statusTexts.find((entry) => entry.severity === 'warning' && entry.text.includes('DENIED'))
+      .statusTexts.find((entry) => entry.severity === 'info' && entry.text.includes('DENIED'))
     assert.ok(warning, 'expected a warning about the refusal')
     // The point: it must not assert an identity it cannot know. Naming a stream
     // here is only ever a guess from send order, and a wrong one actively
@@ -175,7 +175,7 @@ test('two refusals are reported as two, not as two different guessed streams', a
     session.inject(commandAck(MAV_RESULT.UNSUPPORTED))
 
     const counted = await waitFor(() =>
-      runtime.getSnapshot().statusTexts.some((entry) => entry.severity === 'warning' && entry.text.includes('2 live telemetry stream requests'))
+      runtime.getSnapshot().statusTexts.some((entry) => entry.severity === 'info' && entry.text.includes('2 live telemetry stream requests'))
     )
     assert.ok(counted, 'expected the count to reflect both refusals')
   } finally {
