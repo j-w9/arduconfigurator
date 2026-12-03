@@ -4707,17 +4707,17 @@ test.describe('ArduPlane demo', () => {
     await expect(outputsStep).not.toHaveAttribute('data-step-state', 'locked')
   })
 
-  test('Plane Outputs Direction & Test shows an honest note, not the quad motor bench', async ({ page }) => {
+  test('QuadPlane demo renders the motor direction bench (VTOL lift motors)', async ({ page }) => {
     await page.goto('/')
     await page.getByTestId('transport-mode-select').selectOption('demo-plane')
     await page.getByTestId('connect-button').click()
     await expect(page.getByTestId('session-vehicle-name')).toHaveText('ArduPlane', { timeout: VEHICLE_CONNECT_TIMEOUT })
+    await expectParameterSyncComplete(page)
 
     await openView(page, 'motors')
-    await expect(page.getByText('multirotor procedure', { exact: false })).toBeVisible()
-    // The quad motor-direction bench is not rendered for a Plane.
-    await expect(page.getByText('Motor Direction Check', { exact: true })).toHaveCount(0)
-    await expect(page.getByRole('button', { name: /Start Motor Verification/i })).toHaveCount(0)
+    // The demo Plane has Q_ENABLE=1 (QuadPlane), so the VTOL lift-motor
+    // direction bench renders — not the old "multirotor procedure" honest note.
+    await expect(page.getByTestId('motor-reorder-lightbox-tabs')).toBeVisible({ timeout: 15_000 })
   })
 
   test('Plane Tuning shows the curated fixed-wing surface, not the Copter master-slider workspace', async ({ page }) => {
@@ -5666,19 +5666,19 @@ test.describe('ArduPlane demo', () => {
     await expect(page.getByRole('button', { name: 'Reorder Motor Outputs' })).toHaveCount(0)
   })
 
-  test('a Plane shows the control-surface checklist with channel + reversal', async ({ page }) => {
+  test('a QuadPlane shows the motor bench, not the fixed-wing output summary', async ({ page }) => {
     await page.goto('/')
     await page.getByTestId('transport-mode-select').selectOption('demo-plane')
     await page.getByTestId('connect-button').click()
     await expect(page.getByTestId('session-vehicle-name')).toHaveText('ArduPlane', { timeout: VEHICLE_CONNECT_TIMEOUT })
+    await expectParameterSyncComplete(page)
     await openView(page, 'motors')
-    const surfaces = page.getByTestId('plane-control-surfaces')
-    await expect(surfaces).toBeVisible()
-    // The demo seeds aileron/elevator/rudder/throttle (SERVO5-8), elevator reversed.
-    for (const key of ['aileron', 'elevator', 'rudder', 'throttle']) {
-      await expect(page.getByTestId(`plane-surface-${key}`)).toBeVisible()
-    }
-    await expect(page.getByTestId('plane-surface-elevator')).toContainText('(rev)')
+    // The demo Plane has Q_ENABLE=1 (QuadPlane), so the VTOL motor bench renders
+    // instead of the fixed-wing vehicle-output-summary + control-surface checklist.
+    // The non-QuadPlane control-surface path is covered by the
+    // buildPlaneControlSurfaces unit tests.
+    await expect(page.getByTestId('motor-reorder-lightbox-tabs')).toBeVisible({ timeout: 15_000 })
+    await expect(page.getByTestId('plane-control-surfaces')).toHaveCount(0)
   })
 
   test('a QuadPlane exposes the Q_M_* lift-motor ESC surface in the ESC & Protocol task', async ({ page }) => {
@@ -5998,9 +5998,9 @@ test.describe('ArduRover / ArduSub demo', () => {
     await expect(page.getByText('Sub outputs', { exact: false })).toBeVisible()
     await expect(page.getByRole('img', { name: 'Schematic motor map preview' })).toHaveCount(0)
 
-    // The ESC & Protocol task is multirotor MOT_PWM_*/MOT_SPIN_* ESC setup;
-    // a Sub gets an honest note instead of the Copter ESC review surface.
-    await expect(page.getByTestId('esc-protocol-noncopter-note')).toBeVisible()
+    // The ESC & Protocol section is scoped to Copter and Plane (QuadPlane);
+    // a Sub does not render it at all — no ESC card, no honest-note fallback.
+    await expect(page.getByTestId('esc-protocol-noncopter-note')).toHaveCount(0)
 
     // Safety-critical: a connected Sub now sees its leak failsafe (it was
     // previously hidden behind the hardcoded Copter failsafe rows). Mock
