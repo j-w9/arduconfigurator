@@ -85,286 +85,229 @@ const enabledDisabledOptions: ParameterValueOption[] = [
   { value: 1, label: 'Enabled' }
 ]
 const quadplaneFrameStarterCautions = [
-  'These set the QuadPlane VTOL motor layout (Q_FRAME_CLASS / Q_FRAME_TYPE) and only apply when QuadPlane is enabled (Q_ENABLE=1). Pure fixed-wing planes have no frame class.',
-  'Changing the QuadPlane frame reconfigures VTOL motor mixing and takes effect after a reboot.',
-  'A pre-apply snapshot is captured automatically so you can roll back to the previous setup if needed.'
+  'Reconfigures VTOL motor mixing after reboot.',
+  'Selects the thruster layout only — finish motor, sensor, and tuning setup afterward.',
+  'A pre-apply snapshot is captured automatically.'
 ]
 
-// GPS behavior notes — intentionally duplicated from the ArduCopter catalog
-// rather than moved to a shared module: the strings are short, vehicle-
-// agnostic, and a shared-notes module would only become worthwhile once
-// ArduRover / ArduSub also need the same metadata. Keep this comment if
-// that consolidation ever happens so future contributors know where to
-// look.
 const gpsTypeNotes = [
-  'After changing GPS driver types, reconnect the sensor and verify lock/telemetry before flight.'
+  'Reconnect the sensor and verify lock after changing GPS driver.'
 ]
 
 const gpsAutoConfigNotes = [
-  'Automatic GPS configuration is usually helpful, but it can overwrite manual receiver settings on the attached module.',
-  'Reboot and verify live GPS telemetry after changing this behavior.'
+  'Can overwrite manual receiver settings on the attached module.'
 ]
 
 const gpsSwitchingNotes = [
-  'Primary/secondary GPS behavior matters most on dual-GPS setups; keep it simple unless you are actually using redundancy.',
-  'If blending or automatic switching is enabled, verify which GPS is primary before flight.'
+  'Only relevant on dual-GPS setups.'
 ]
 
 const gpsRateNotes = [
-  'Higher GPS update rates can help responsiveness but also increase bus load and CPU work on some targets.',
-  'Only raise the GPS rate if the attached module and link can sustain it cleanly.'
+  'Only raise if the module and link can sustain it.'
 ]
 
 const quadplaneEnableNotes = [
-  'Set Q_ENABLE to 1 only on QuadPlane airframes (VTOL hybrids with lift motors).',
-  'After enabling QuadPlane, reboot the autopilot and re-review the Q_FRAME_CLASS and Q_FRAME_TYPE selections before flight.'
+  'Reboot after enabling. Review Q_FRAME_CLASS and Q_FRAME_TYPE before flight.'
 ]
 
 const quadplaneGeometryNotes = [
-  'These Q_FRAME_* values only apply when Q_ENABLE is set; pure fixed-wing builds can leave them at their defaults.',
-  'After changing QuadPlane geometry, reboot and re-verify the lift-motor mapping with props removed.'
+  'Reboot and re-verify lift-motor mapping with props removed after changing.'
 ]
 
 const quadplaneRatePidNotes = [
-  'These are the QuadPlane VTOL rate-controller gains and only apply while the lift motors are active (hover, VTOL transitions, and assist). They are independent of the fixed-wing surface gains.',
-  'Change Q_A_RAT_* gains in small steps with a fresh snapshot saved first, and keep roll and pitch close unless the airframe has a deliberate asymmetry.'
+  'VTOL rate gains, independent of fixed-wing surface gains.'
 ]
 
 const fixedWingRatePidNotes = [
-  'These are the fixed-wing surface rate-controller gains (RLL_RATE_*, PTCH_RATE_*, YAW_RATE_*). They shape how the ailerons, elevator, and rudder track demanded body rates during forward flight — independent of the QuadPlane Q_A_RAT_* hover gains.',
-  'Tune in small steps with a fresh snapshot saved first; the autotune flight modes can set these for you. Defaults fly most airframes safely.'
+  'Fixed-wing surface rate gains, independent of QuadPlane Q_A_RAT_* hover gains.'
 ]
 
 const fixedWingAttitudeNotes = [
-  'RLL2SRV_*/PTCH2SRV_* set the fixed-wing attitude time constants and maximum demanded rates, and LIM_* clamp the bank/pitch the autopilot will command. They bound how aggressively the aircraft manoeuvres in the stabilised and auto modes.',
-  'Lower the time constant for crisper response, raise it for a softer feel. Keep LIM_ROLL_CD / LIM_PITCH_* within the airframe’s safe envelope.'
+  'Lower time constant = crisper response. Keep LIM_ROLL_CD / LIM_PITCH_* within the safe envelope.'
 ]
 
 const airspeedNotes = [
-  'These configure the airspeed sensor and the airspeed envelope the automatic throttle / TECS modes fly to. ARSPD_USE must be on (and the sensor calibrated) before AIRSPEED_MIN/MAX/CRUISE have any effect.',
-  'AIRSPEED_MIN/MAX/CRUISE are the modern ArduPlane names; older firmware reports the same values as ARSPD_FBW_MIN/ARSPD_FBW_MAX/TRIM_ARSPD_CM (TRIM_ARSPD_CM is in cm/s). Whichever your firmware uses is what is shown.'
+  'ARSPD_USE must be on before AIRSPEED_MIN/MAX/CRUISE take effect.'
 ]
 
 const cruiseNotes = [
-  'Cruise throttle and the throttle limits/slew bound forward-flight power; PTCH_TRIM_DEG (older firmware: TRIM_PITCH_CD, in centidegrees) sets the level-flight pitch offset so the aircraft holds altitude at cruise without constant elevator.',
-  'Set TRIM_THROTTLE to the throttle that holds level flight at the cruise airspeed; trim pitch on a calm day in level flight.'
+  'Set TRIM_THROTTLE to hold level flight at cruise airspeed.'
 ]
 
 const tecsNotes = [
-  'TECS is the total-energy speed/height controller used in the automatic throttle modes (AUTO, RTL, FBWB, LOITER, …). It coordinates throttle and pitch to hold the demanded airspeed and altitude; these gains shape its aggressiveness and damping.',
-  'Tune TECS only after the fixed-wing rate loop, airspeed calibration, and cruise throttle/pitch trim are sound. The defaults fly most airframes; change one term at a time with a fresh snapshot saved.'
+  'Tune after the rate loop, airspeed calibration, and cruise trim are sound.'
 ]
 
 const tecsLandingNotes = [
-  'TECS_LAND_* tune TECS only during the auto-landing state machine — the cruise tuning above is not touched. Sentinels differ per param: TECS_LAND_THR -1 inherits TRIM_THROTTLE; TECS_LAND_TDAMP / IGAIN / PDAMP inherit their cruise gain at 0 (NOT -1 — a negative there is a real negative gain); a negative TECS_LAND_ARSPD targets the midpoint of AIRSPEED_MIN..AIRSPEED_CRUISE.',
-  'Tune at altitude first: set a non-zero HOME_ALT or sufficient field elevation and dry-run a LAND approach so a misadjusted FLARE/PMAX/TCONST surfaces well above the ground. Touch one term per flight.'
+  'Landing-only TECS overrides. -1 inherits TRIM_THROTTLE; 0 inherits the cruise gain (not -1). Test at altitude first.'
 ]
 
 const tecsTakeoffNotes = [
-  'TECS_TKOFF_IGAIN is the TECS integrator gain used only during auto-takeoff. Decoupled from the cruise integrator so the initial climb can be tuned without affecting steady cruise integrator wind-up.',
-  'Default 0 inherits TECS_INTEG_GAIN. Raise if the aircraft consistently undershoots the takeoff climb target.'
+  'Takeoff-only TECS integrator. 0 inherits TECS_INTEG_GAIN.'
 ]
 
 const navNotes = [
-  'NAVL1_* tune the L1 navigation controller that tracks waypoint and loiter paths in AUTO/RTL/LOITER. NAVL1_PERIOD is the primary turn-aggressiveness knob (lower = tighter, more aggressive tracking).',
-  'Raise NAVL1_PERIOD if the aircraft weaves or overshoots tracks; increase NAVL1_DAMPING in 0.05 steps for path-tracking overshoot.'
+  'L1 path tracking. Raise NAVL1_PERIOD if it weaves; raise NAVL1_DAMPING for overshoot.'
 ]
 
 const missionNotes = [
-  'These set the geometry of automatic missions and RTL: how close the aircraft must get to a waypoint before advancing, the default loiter circle radius, and what RTL does when it gets home.',
-  'WP_LOITER_RAD / RTL_RADIUS sign sets the loiter direction (negative = counter-clockwise). WP_MAX_RADIUS of 0 lets the aircraft pass a waypoint at any distance once it flies past the perpendicular.'
+  'WP_LOITER_RAD / RTL_RADIUS sign sets loiter direction (negative = CCW).'
 ]
 
 const landingNotes = [
-  'These shape the automatic glide-slope landing: the flare (when the aircraft pitches up and cuts throttle to touch down), the optional pre-flare slow-down, throttle slew, and post-touchdown behaviour.',
-  'Set LAND_FLARE_ALT/SEC for the airframe’s glide; LAND_PITCH_DEG is the touchdown attitude. Test landings at altitude (raise HOME) before trusting them near the ground.'
+  'Set LAND_FLARE_ALT/SEC for the glide; LAND_PITCH_DEG is the touchdown attitude. Test at altitude first.'
 ]
 
 const mixingNotes = [
-  'Control-mixing gains couple one axis into another: rudder mixed with aileron for coordinated turns, throttle into pitch, and the elevon/v-tail output mixing gain. FLAP_* set the auto-deploy flap schedule by airspeed.',
-  'Most airframes fly well on defaults. KFF_RDDRMIX is the common one to raise for cleaner coordinated turns; set FLAP_n_SPEED below which FLAP_n_PERCNT of flap deploys.'
+  'KFF_RDDRMIX for coordinated turns. FLAP_n_SPEED sets airspeed below which FLAP_n_PERCNT deploys.'
 ]
 
 const soaringNotes = [
-  'SOAR_ parameters control ArduPilot Plane autonomous soaring — when SOAR_ENABLE is set the aircraft estimates thermals with an EKF and switches between THERMAL (loiter to climb) and cruise. Soaring works in FBWB, CRUISE, AUTO, and LOITER.',
-  'SOAR_VSPEED is the climb-rate trigger; SOAR_Q1/SOAR_Q2/SOAR_R tune the thermal estimator; SOAR_POLAR_* describe the glide polar (set them to your airframe). Set the SOAR_ALT_MIN/MAX/CUTOFF band conservatively before the first autonomous soar.'
+  'Autonomous thermal soaring. SOAR_POLAR_* must match the airframe glide polar.'
 ]
 
 const adsbNotes = [
-  'ADSB_ parameters configure the ADS-B transponder/receiver hardware: ADSB_TYPE selects the device (0 disables ADS-B entirely), the identity/dimension fields are broadcast in ADS-B-out, and the list filters bound how much nearby traffic is tracked.',
-  'ICAO id, callsign/squawk, emitter type and dimensions must match the aircraft registration when transmitting. Many fields are only used by ADS-B-out capable hardware.'
+  'ICAO id, callsign/squawk, emitter type, and dimensions must match the aircraft registration when transmitting.'
 ]
 
 const avoidanceNotes = [
-  'AVD_ parameters are the ADS-B traffic-avoidance layer that acts on detected nearby aircraft. AVD_ENABLE turns it on; the warn (W_) thresholds raise an alert and the fail (F_) thresholds trigger the avoidance action.',
-  'AVD_F_ACTION sets what the aircraft does on an imminent collision and AVD_F_RCVRY what it does afterwards. The distance/time horizons are platform-dependent at default; tune them for your airspace and verify behaviour before relying on it.'
+  'ADS-B traffic avoidance. AVD_F_ACTION sets the collision response; AVD_F_RCVRY the recovery.'
 ]
 
 const quadplaneAnglePidNotes = [
-  'Q_A_ANG_* are the VTOL angle-loop P gains that feed the rate controller. Raise them only after the Q_A_RAT_* rate loop is stable in a hover.',
-  'These angle gains have no effect on fixed-wing flight; they only shape QuadPlane attitude hold during hover and transition.'
+  'VTOL angle-loop P gains. Tune after the rate loop is stable in hover.'
 ]
 
 const quadplaneFilterNotes = [
-  'These VTOL rate-controller filters trade smoothing for response. Lower values add latency but reject more motor and frame noise.',
-  'Treat zero carefully: some ArduPilot filter parameters use zero to disable that specific filter path.'
+  'Lower values add latency but reject more noise. Zero may disable the filter path.'
 ]
 
 const quadplaneMotorNotes = [
-  'Q_M_* control the QuadPlane lift-motor outputs and mirror the multirotor motors library. Verify them with props removed before any hover test.',
-  'After changing the lift-motor protocol or spin thresholds, reboot and repeat the props-off output check before flight.'
+  'Verify with props removed before any hover test. Reboot after protocol changes.'
 ]
 
 const quadplaneMotorPwmTypeNotes = [
-  'DShot-based lift-motor protocols do not use the analog all-at-once PWM ESC calibration flow.',
-  'After changing the lift-motor output protocol, reboot and repeat output verification with props removed before flight.'
+  'DShot protocols skip the analog PWM ESC calibration flow. Reboot after changing.'
 ]
 
 const quadplanePositionNotes = [
-  'Q_P_* and Q_WP_* shape QuadPlane position-hold and VTOL waypoint behavior (QLOITER, QRTL, and auto VTOL legs). Tighten them gradually after the attitude loops are trustworthy.',
-  'Aggressive position gains or speed limits can cause toilet-bowling or overshoot on a hovering QuadPlane; adjust a little at a time with a short controlled test.'
+  'Position-hold and VTOL waypoint gains. Tune after attitude loops are stable.'
 ]
 
 const quadplaneAssistNotes = [
-  'VTOL assist props a fixed-wing QuadPlane up with the lift motors when the airspeed, attitude, or altitude margin runs out. It is a safety net, not a tuning knob to disable casually.',
-  'Set Q_ASSIST_SPEED to a safe margin above the airframe stall speed and verify assist engagement on a controlled transition before relying on it.'
+  'Safety net — engages lift motors when airspeed/attitude/altitude margin runs out. Set Q_ASSIST_SPEED above stall.'
 ]
 
 const quadplaneAutotuneNotes = [
-  'QuadPlane autotune (QAUTOTUNE flight mode) refines the Q_A_RAT_* VTOL gains in the air. Assign an RC aux switch to the QAutoTune function, then fly in QHOVER or QLOITER and engage it — it twitches each selected axis for a few minutes.',
-  'To SAVE the tuned VTOL gains keep the QAutoTune switch HIGH and land + disarm; switch out before disarming to discard. Q_AUTOTUNE_AXES selects which VTOL axes are tuned; keep the aggressiveness conservative for the first run, and always have a known-good snapshot saved and a safe hover area first.'
+  'QAUTOTUNE tunes Q_A_RAT_* in flight. Land with switch HIGH to save; switch out to discard.'
 ]
 
 const fixedWingAutotuneNotes = [
-  'Fixed-wing AUTOTUNE refines the roll and pitch rate/attitude PIDs in the air. Set a flight mode (or an RCx_OPTION aux switch) to AUTOTUNE, then fly the aircraft and make a series of sustained roll and pitch inputs — the autopilot learns the gains while you fly.',
-  'AUTOTUNE_LEVEL sets aggressiveness (1 = softest, 10 = most aggressive; 6 is recommended for most planes; 0 keeps RMAX/TCONST and tunes only PIDs). Save a known-good snapshot first. The tuned gains are written when you leave AUTOTUNE mode.'
+  'AUTOTUNE tunes roll/pitch PIDs in flight. AUTOTUNE_LEVEL 6 is typical; 0 tunes PIDs only (keeps RMAX/TCONST).'
 ]
 
 const sensorOrientationNotes = [
-  'If the board orientation changes, repeat accelerometer calibration before flight.'
+  'Repeat accelerometer calibration after changing board orientation.'
 ]
 
 const serialProtocolNotes = [
-  'Changing a serial port protocol usually requires a reboot before the new port role is fully applied.',
-  'After changing a port role, reconnect the peripheral and verify telemetry before flight.'
+  'Reboot required after changing a serial protocol assignment.'
 ]
 
 const serialBaudNotes = [
-  'Baud-rate changes should be matched to the connected peripheral before reconnecting.'
+  'Match baud to the connected peripheral.'
 ]
 
 const serialFlowControlNotes = [
-  'Only enable RTS/CTS flow control if the connected peripheral and wiring support it.'
+  'Only enable if the peripheral and wiring support RTS/CTS.'
 ]
 
 const serialOptionsNotes = [
-  'Serial options expose board-level UART behavior such as half-duplex, inversion, and DMA quirks.',
-  'Change these only when the connected receiver, VTX, or peripheral explicitly needs a specific option combination.'
+  'Advanced UART options (half-duplex, inversion). Leave at 0 unless a peripheral needs it.'
 ]
 
 const vtxEnableNotes = [
-  'Use this only when a compatible VTX control path is actually connected and assigned on a serial port.',
-  'After enabling VTX control, verify the actual channel, power, and pit behavior on the bench before flight.'
+  'Requires a VTX control path assigned on a serial port.'
 ]
 
 const vtxFrequencyNotes = [
-  'Use a legal frequency for your region and confirm the actual transmitted channel with the VTX or goggles on the bench.',
-  'Changing VTX frequency or power is a bench setup task; avoid guessing in the field.'
+  'Confirm the actual transmitted channel on the bench.'
 ]
 
 const vtxPowerNotes = [
-  'Keep VTX power conservative during bench setup and only raise it once cooling airflow and legal constraints are understood.',
-  'If the VTX has discrete power tables, confirm the requested level matches the hardware-reported level.'
+  'Confirm the hardware-reported level matches the requested level.'
 ]
 
 const vtxOptionNotes = [
-  'This is an advanced VTX behavior bitmask. Leave it alone unless the target VTX protocol expects a specific option combination.',
-  'Bench-check pit mode and unlock behavior after changing advanced VTX options.'
+  'Advanced VTX behavior bitmask. Leave at 0 unless the protocol requires it.'
 ]
 
 const osdTypeNotes = [
-  'Choose the backend that matches the actual FPV display path, then verify the live overlay in goggles or on the bench display before flight.',
-  'Changing the OSD backend usually requires a reboot before the new display path is active.'
+  'Reboot required after changing the OSD backend.'
 ]
 
 const osdSwitchNotes = [
-  'Only assign an OSD screen-switch channel if the pilot actually needs multiple pages in flight.',
-  'After changing OSD switching behavior, verify the page-switch action on the bench before flight.'
+  'Assign a screen-switch channel only if multiple pages are needed in flight.'
 ]
 
 const mspOsdNotes = [
-  'MSP and DisplayPort overlays depend on a matching serial-port role and baud rate on the linked UART.',
-  'If the FPV overlay is missing or garbled, verify both the serial protocol assignment and the selected OSD backend.'
+  'Requires a matching serial-port protocol and baud rate on the linked UART.'
 ]
 
 const batteryMonitorNotes = [
-  'Changing the battery monitor source typically requires a reboot before live telemetry matches the new configuration.',
-  'Use a live powered session to confirm that the selected battery monitor is actually producing telemetry.'
+  'Reboot required after changing the battery monitor source.'
 ]
 
 const batteryCapacityNotes = [
-  'Match this to the pack capacity that the vehicle will actually fly with.',
-  'After changing battery capacity, verify the live remaining-percent estimate on a fully charged pack.'
+  'Match to the actual pack capacity.'
 ]
 
 const batteryThresholdNotes = [
-  'Set this to zero only if you intentionally want to disable that threshold-based trigger.',
-  'Verify the live battery telemetry and your actual cell count before tightening battery failsafe thresholds.'
+  '0 disables the threshold trigger.'
 ]
 
 const batteryVoltageSourceNotes = [
-  'Sag-compensated voltage is usually more useful in flight because it accounts for transient load sag.',
-  'Raw voltage can still be useful when comparing power-module calibration against a meter on the bench.'
+  'Sag-compensated is usually more useful in flight.'
 ]
 
 const planeFailsafeActionNotes = [
-  'Plane failsafes have separate short and long stages. The short stage is intended to be recoverable; the long stage is the actual recovery action.',
-  'Glide is generally safer than Continue on fixed-wing builds without a reliable return path; choose a recovery that matches the airframe.'
+  'Short stage = recoverable alert; long stage = recovery action.'
 ]
 
 const planeFailsafeTimeoutNotes = [
-  'Plane failsafe timeouts are in seconds. Tighten them only after confirming that the receiver/GCS link can tolerate the configured value without nuisance triggers.',
-  'After changing failsafe timeouts, rebench the receiver-loss behavior before flight.'
+  'Tighten only after confirming the link tolerates the value without nuisance triggers.'
 ]
 
 const throttleFailsafeNotes = [
-  'THR_FAILSAFE / THR_FS_VALUE on Plane are the equivalents of FS_THR_ENABLE / FS_THR_VALUE on Copter.',
-  'After changing throttle-failsafe behavior, recheck the receiver-loss flow with the throttle endpoint before flight.'
+  'THR_FAILSAFE / THR_FS_VALUE are the Plane equivalents of FS_THR_ENABLE / FS_THR_VALUE.'
 ]
 
 const loggingBackendNotes = [
-  'Onboard SD-card logging (the File backend) is typically the right choice for FPV freestyle; MAVLink-only streams logs to the GCS and depends on the radio link.',
-  'After changing the logging backend, verify a fresh log file is created on the next arm before relying on it for post-flight review.'
+  'File = onboard SD card. MAVLink-only depends on the radio link.'
 ]
 
 const loggingBitmaskNotes = [
-  'LOG_BITMASK selects which message families are written to the log. Leaving it at the firmware default is safe; only narrow it for log-size pressure.',
-  'Some advanced tooling (replay, autotune review) expects specific bits enabled. Confirm requirements before disabling categories.'
+  'Firmware default is safe. Some tooling (replay, autotune review) expects specific bits.'
 ]
 
 const loggingBehaviorNotes = [
-  'These options control when logs are written and how the SD card is managed. Keep at least a few free megabytes available so a flight is never lost to a full card.',
-  'Replay logging substantially increases log size; only enable it when you intend to use the captured logs for offline replay.'
+  'Replay logging substantially increases log size.'
 ]
 
 const advancedReceiverNotes = [
-  'These receiver-link settings are more advanced than channel mapping and RSSI. Change them only when the actual radio link requires it.',
-  'After changing receiver link timing or options, recheck live RC input and failsafe behavior on the bench.'
+  'Change only when the radio link requires it.'
 ]
 
 const rssiNotes = [
-  'Only enable RSSI if the receiver or link is actually providing signal-strength data.',
-  'Verify the live RSSI reading on the bench before using it as a confidence signal.'
+  'Enable only if the receiver provides signal-strength data.'
 ]
 
 const rssiChannelNotes = [
-  'Use this only when RSSI is being carried on a dedicated RC channel.',
-  'Keep the low/high values matched to the actual receiver output range.'
+  'Match low/high to the actual receiver output range.'
 ]
 
 const modeChannelNotes = [
-  'Set this to the receiver channel that carries the flight-mode switch. Disable it only if mode selection is handled another way.',
-  'After changing the mode channel, rerun the mode-switch exercise before flight.'
+  'RC channel for flight-mode switch selection.'
 ]
 
 function serialPortDisplayName(portNumber: number): string {
@@ -2823,7 +2766,7 @@ export const arduplaneMetadata: FirmwareMetadataBundle = {
     // QuadPlane position controller XY/Z axis labels were renamed to NE/D
     // (NED convention) in ArduPlane 4.5 alongside a controller retune that
     // narrowed safe gain bounds (esp. the Z-accel loop, ~6x lower). Catalog
-    // both forms with their own bounds. Alias shim deliberately omitted —
+    // both forms with their own bounds. Alias shim deliberately omitted  -- 
     // a raw value mirror would let a legacy gain (e.g. ACCZ_P=1.0) land at
     // 4x the modern safe max in D_ACC_P and dangerously detune.
     Q_P_POSXY_P: {

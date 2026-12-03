@@ -4,9 +4,11 @@ import { StatusBadge, buttonStyle } from '@arduconfig/ui-kit'
 
 import { formatParameterValue } from '../parameter-format'
 import {
+  TUNING_SUB_ACRO_PARAM_IDS,
   TUNING_SUB_ANGLE_PARAM_IDS,
   TUNING_SUB_DEPTH_PARAM_IDS,
   TUNING_SUB_JOYSTICK_PARAM_IDS,
+  TUNING_SUB_OUTPUTS_PARAM_IDS,
   TUNING_SUB_PILOT_PARAM_IDS,
   TUNING_SUB_RATE_GROUPS
 } from '../tuning-params'
@@ -68,6 +70,8 @@ export function TuningSubSection(props: TuningSubSectionProps): ReactElement {
   const depthParameters = resolve(TUNING_SUB_DEPTH_PARAM_IDS)
   const pilotParameters = resolve(TUNING_SUB_PILOT_PARAM_IDS)
   const joystickParameters = resolve(TUNING_SUB_JOYSTICK_PARAM_IDS)
+  const acroParameters = resolve(TUNING_SUB_ACRO_PARAM_IDS)
+  const outputsParameters = resolve(TUNING_SUB_OUTPUTS_PARAM_IDS)
 
   const renderField = (parameter: ParameterState): ReactElement => (
     <ScopedField
@@ -173,6 +177,36 @@ export function TuningSubSection(props: TuningSubSectionProps): ReactElement {
             </p>
             <div className="tuning-control-grid tuning-control-grid--compact">
               {joystickParameters.map(renderField)}
+            </div>
+          </article>
+        ) : null}
+
+        {acroParameters.length > 0 ? (
+          <article className="tuning-axis-card" data-testid="tuning-sub-acro-group">
+            <div className="tuning-axis-card__header">
+              <strong>Acro mode</strong>
+              <span>{acroParameters.length} controls</span>
+            </div>
+            <p className="bf-note">
+              Rate-command tuning. ACRO_TRAINER auto-levels when sticks center.
+            </p>
+            <div className="tuning-control-grid tuning-control-grid--compact">
+              {acroParameters.map(renderField)}
+            </div>
+          </article>
+        ) : null}
+
+        {outputsParameters.length > 0 ? (
+          <article className="tuning-axis-card" data-testid="tuning-sub-outputs-group">
+            <div className="tuning-axis-card__header">
+              <strong>Thruster output</strong>
+              <span>{outputsParameters.length} controls</span>
+            </div>
+            <p className="bf-note">
+              ESC update rate.
+            </p>
+            <div className="tuning-control-grid tuning-control-grid--compact">
+              {outputsParameters.map(renderField)}
             </div>
           </article>
         ) : null}

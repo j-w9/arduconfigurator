@@ -438,13 +438,28 @@ export const TUNING_ROVER_SPEED_PARAM_IDS = [
   'CRUISE_SPEED',
   'CRUISE_THROTTLE'
 ] as const
-export const TUNING_ROVER_NAV_PARAM_IDS = ['WP_SPEED', 'WP_RADIUS'] as const
+export const TUNING_ROVER_NAV_PARAM_IDS = [
+  'WP_SPEED',
+  'WP_RADIUS',
+  'PIVOT_TURN_ANGLE',
+  'PIVOT_TURN_RATE',
+  'LOIT_TYPE',
+  'LOIT_RADIUS'
+] as const
 export const TUNING_ROVER_TURN_PARAM_IDS = [
   'ATC_TURN_MAX_G',
   'TURN_RADIUS',
   'ATC_ACCEL_MAX',
   'ATC_DECEL_MAX'
 ] as const
+export const TUNING_ROVER_CRASH_PARAM_IDS = [
+  'CRASH_ANGLE',
+  'CRASH_THR_MIN',
+  'CRASH_VEL_MIN',
+  'CRASH_TRAT_MIN',
+  'CRASH_TIMEOUT'
+] as const
+export const TUNING_ROVER_ACRO_PARAM_IDS = ['ACRO_TURN_RATE'] as const
 // Sailboat sailing trim & limits — only relevant when SAIL_ENABLE=1 (the
 // toggle is in the list so the user can flip it from this card). Verbatim
 // from ArduPilot Rover/sailboat.cpp Sailboat var_info[] under the "SAIL_"
@@ -498,6 +513,8 @@ export const TUNING_ROVER_PARAM_IDS = [
   ...TUNING_ROVER_SPEED_PARAM_IDS,
   ...TUNING_ROVER_NAV_PARAM_IDS,
   ...TUNING_ROVER_TURN_PARAM_IDS,
+  ...TUNING_ROVER_CRASH_PARAM_IDS,
+  ...TUNING_ROVER_ACRO_PARAM_IDS,
   ...TUNING_ROVER_SAIL_PARAM_IDS,
   ...TUNING_ROVER_SAIL_HEEL_PID_PARAM_IDS,
   ...TUNING_ROVER_WINDVANE_PARAM_IDS
@@ -559,8 +576,10 @@ export const TUNING_SUB_PILOT_PARAM_IDS = [
   'PILOT_SPEED',
   'PILOT_ACCEL_Z',
   'PILOT_THR_FILT',
+  'THR_DZ',
   'SURFACE_DEPTH',
-  'SURFACE_MAX_THR'
+  'SURFACE_MAX_THR',
+  'SURFTRAK_DEPTH'
 ] as const
 // Sub joystick gain ladder — the surface-side gain step controller. The
 // operator selects a step between JS_GAIN_MIN and JS_GAIN_MAX in
@@ -577,13 +596,24 @@ export const TUNING_SUB_JOYSTICK_PARAM_IDS = [
   'JS_THR_GAIN',
   'JS_LIGHTS_STEPS'
 ] as const
+export const TUNING_SUB_ACRO_PARAM_IDS = [
+  'ACRO_RP_P',
+  'ACRO_YAW_P',
+  'ACRO_TRAINER',
+  'ACRO_EXPO',
+  'ACRO_BAL_ROLL',
+  'ACRO_BAL_PITCH'
+] as const
+export const TUNING_SUB_OUTPUTS_PARAM_IDS = ['RC_SPEED'] as const
 // Full membership set used by the scoped-draft predicate (review/apply scope).
 export const TUNING_SUB_PARAM_IDS = [
   ...TUNING_SUB_RATE_GROUPS.flatMap((group) => group.paramIds),
   ...TUNING_SUB_ANGLE_PARAM_IDS,
   ...TUNING_SUB_DEPTH_PARAM_IDS,
   ...TUNING_SUB_PILOT_PARAM_IDS,
-  ...TUNING_SUB_JOYSTICK_PARAM_IDS
+  ...TUNING_SUB_JOYSTICK_PARAM_IDS,
+  ...TUNING_SUB_ACRO_PARAM_IDS,
+  ...TUNING_SUB_OUTPUTS_PARAM_IDS
 ] as const
 export const TUNING_ROLL_PITCH_LINK_MAP = {
   ATC_ANG_RLL_P: 'ATC_ANG_PIT_P',

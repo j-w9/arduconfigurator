@@ -1,28 +1,11 @@
-// TuningRoverSection — the curated ArduRover Tuning surface that replaces the
-// "edit from Parameters" placeholder for ArduRover (Sub still falls back to the
-// note). This is an ADDITIVE editor: it surfaces real, documented,
-// catalog-backed ground-vehicle tuning parameters through the app's existing
-// ScopedNumberField controls and the shared staged-draft machinery
-// (setDraft -> parameterDraftById -> handleApplyScopedParameterDrafts). It does
-// NOT introduce any new write or draft semantics — the scoped apply/discard is
-// the same path the Receiver / Config / Power tabs (and TuningPlaneSection) use.
-//
-// Groups (each only renders params the connected FC actually streams):
-//   - Steering rate controller (ATC_STR_RAT_*)
-//   - Speed / throttle controller (ATC_SPEED_* + CRUISE_*)
-//   - Navigation (WP_SPEED / WP_RADIUS)
-//   - Cornering / acceleration limits (ATC_TURN_MAX_G / TURN_RADIUS / ATC_*CEL_MAX)
-//
-// The legacy pre-4.3 ids the catalog still carries (NAVL1_*, TURN_MAX_G,
-// WP_OVERSHOOT) are deliberately not surfaced — the catalog flags them retired
-// in favor of the modern AR_AttitudeControl / s-curve params exposed here.
-
 import type { ReactElement } from 'react'
 import type { ConfiguratorSnapshot, ParameterDraftEntry, ParameterState } from '@arduconfig/ardupilot-core'
 import { StatusBadge, buttonStyle } from '@arduconfig/ui-kit'
 
 import { formatParameterValue } from '../parameter-format'
 import {
+  TUNING_ROVER_ACRO_PARAM_IDS,
+  TUNING_ROVER_CRASH_PARAM_IDS,
   TUNING_ROVER_NAV_PARAM_IDS,
   TUNING_ROVER_SAIL_HEEL_PID_PARAM_IDS,
   TUNING_ROVER_SAIL_PARAM_IDS,
@@ -81,6 +64,8 @@ export function TuningRoverSection(props: TuningRoverSectionProps): ReactElement
   const speedParameters = resolve(TUNING_ROVER_SPEED_PARAM_IDS)
   const navParameters = resolve(TUNING_ROVER_NAV_PARAM_IDS)
   const turnParameters = resolve(TUNING_ROVER_TURN_PARAM_IDS)
+  const crashParameters = resolve(TUNING_ROVER_CRASH_PARAM_IDS)
+  const acroParameters = resolve(TUNING_ROVER_ACRO_PARAM_IDS)
   const sailParameters = resolve(TUNING_ROVER_SAIL_PARAM_IDS)
   const windVaneParameters = resolve(TUNING_ROVER_WINDVANE_PARAM_IDS)
 
@@ -170,6 +155,36 @@ export function TuningRoverSection(props: TuningRoverSectionProps): ReactElement
             </p>
             <div className="tuning-control-grid tuning-control-grid--compact">
               {turnParameters.map(renderField)}
+            </div>
+          </article>
+        ) : null}
+
+        {crashParameters.length > 0 ? (
+          <article className="tuning-axis-card" data-testid="tuning-rover-crash-group">
+            <div className="tuning-axis-card__header">
+              <strong>Crash detection</strong>
+              <span>{crashParameters.length} controls</span>
+            </div>
+            <p className="bf-note">
+              Thresholds for detecting a stuck or flipped rover. 0 in any field disables that check.
+            </p>
+            <div className="tuning-control-grid tuning-control-grid--compact">
+              {crashParameters.map(renderField)}
+            </div>
+          </article>
+        ) : null}
+
+        {acroParameters.length > 0 ? (
+          <article className="tuning-axis-card" data-testid="tuning-rover-acro-group">
+            <div className="tuning-axis-card__header">
+              <strong>Acro mode</strong>
+              <span>{acroParameters.length} controls</span>
+            </div>
+            <p className="bf-note">
+              Manual rate-command driving.
+            </p>
+            <div className="tuning-control-grid tuning-control-grid--compact">
+              {acroParameters.map(renderField)}
             </div>
           </article>
         ) : null}
