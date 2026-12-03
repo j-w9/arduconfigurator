@@ -112,10 +112,8 @@ export function DisconnectedLanding(props: DisconnectedLandingProps) {
             >
               <option value="demo">Demo (Copter)</option>
               <option value="demo-plane">Demo (Plane)</option>
-              {import.meta.env.DEV || window.location.hostname.startsWith('beta.') || transportMode === 'demo-rover'
-                ? <option value="demo-rover">Demo (Rover)</option> : null}
-              {import.meta.env.DEV || window.location.hostname.startsWith('beta.') || transportMode === 'demo-sub'
-                ? <option value="demo-sub">Demo (Sub)</option> : null}
+              <option value="demo-rover">Demo (Rover)</option>
+              <option value="demo-sub">Demo (Sub)</option>
               <option
                 value="web-serial"
                 disabled={!webSerialSupported}
