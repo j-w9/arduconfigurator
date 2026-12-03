@@ -4020,7 +4020,7 @@ export class ArduPilotConfiguratorRuntime {
     // not tell before is whether the autopilot had refused anything at all.
     this.refusedMessageIntervalRequests += 1
     this.appendStatusEntry(
-      'warning',
+      'info',
       `The autopilot refused ${this.refusedMessageIntervalRequests === 1 ? 'a' : `${this.refusedMessageIntervalRequests}`} live telemetry stream request${this.refusedMessageIntervalRequests === 1 ? '' : 's'} (${mavResultLabel(message.result)}). Any readout that stays empty is one of them — optical flow, ESC telemetry and DroneCAN node status are compile-time or bridge features a given firmware may simply not have.`
     )
   }
