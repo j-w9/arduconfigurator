@@ -1,19 +1,3 @@
-// TuningPlaneSection — the curated ArduPlane Tuning surface that replaces the
-// "edit from Parameters" placeholder for ArduPlane (Rover/Sub still fall back
-// to the note). This is an ADDITIVE editor: it surfaces real, documented,
-// catalog-backed fixed-wing tuning parameters through the app's existing
-// ScopedNumberField controls and the shared staged-draft machinery
-// (setDraft -> parameterDraftById -> handleApplyScopedParameterDrafts). It does
-// NOT introduce any new write or draft semantics — the scoped apply/discard is
-// the same path the Receiver / Config / Power tabs use.
-//
-// Groups (each only renders params the connected FC actually streams):
-//   - Roll / Pitch rate controllers (RLL_RATE_* / PTCH_RATE_*)
-//   - Fixed-wing attitude limits (RLL2SRV_* / PTCH2SRV_*)
-//   - TECS speed/height (TECS_*)
-//   - L1 navigation (NAVL1_*)
-//   - QuadPlane VTOL attitude + position (Q_A_* / Q_P_*) — gated on Q_ENABLE.
-
 import type { ReactElement } from 'react'
 import type { ConfiguratorSnapshot, ParameterDraftEntry, ParameterState } from '@arduconfig/ardupilot-core'
 import { StatusBadge, buttonStyle } from '@arduconfig/ui-kit'
@@ -155,8 +139,7 @@ export function TuningPlaneSection(props: TuningPlaneSectionProps): ReactElement
             <span>{rateGroups.reduce((total, group) => total + group.parameters.length, 0)} controls</span>
           </div>
           <p className="bf-note">
-            The modern per-axis rate PIDs. Feedforward (FF) drives the surfaces directly from demanded rate;
-            P/I/D correct the residual error. This is what AUTOTUNE adjusts.
+            Rate PIDs. FF drives surfaces from demand; P/I/D correct error. AUTOTUNE adjusts these.
           </p>
           {rateGroups.length > 0 ? (
             <div className="tuning-axis-grid">
@@ -184,7 +167,7 @@ export function TuningPlaneSection(props: TuningPlaneSectionProps): ReactElement
               <span>{attitudeParameters.length} controls</span>
             </div>
             <p className="bf-note">
-              Roll/pitch time constants and limits that shape how quickly the attitude controller demands rate.
+              Roll/pitch time constants and angle limits.
             </p>
             <div className="tuning-control-grid tuning-control-grid--compact">
               {attitudeParameters.map(renderField)}
@@ -199,10 +182,7 @@ export function TuningPlaneSection(props: TuningPlaneSectionProps): ReactElement
               <span>{tecsParameters.length} controls</span>
             </div>
             <p className="bf-note">
-              The Total Energy Control System trades throttle and pitch to hold airspeed and altitude in the
-              auto-throttle modes. Set climb/sink rates to what the airframe can actually sustain; the bank-angle
-              throttle compensation and filter cross-over frequencies fix the "TECS feels mushy / spikes in
-              turns" symptoms once the basics are right.
+              TECS trades throttle and pitch to hold airspeed + altitude. Set climb/sink rates to what the airframe sustains.
             </p>
             <div className="tuning-control-grid tuning-control-grid--compact">
               {tecsParameters.map(renderField)}
@@ -217,9 +197,7 @@ export function TuningPlaneSection(props: TuningPlaneSectionProps): ReactElement
               <span>{tecsLandingParameters.length} controls</span>
             </div>
             <p className="bf-note">
-              These gains only take effect during the auto-landing state machine — cruise TECS is untouched.
-              Defaults of -1 / 0 mean "inherit the cruise value." Always dry-run a LAND mission at altitude
-              before trusting changes near the ground.
+              Landing-only TECS overrides. -1 or 0 = inherit the cruise value. Test at altitude first.
             </p>
             <div className="tuning-control-grid tuning-control-grid--compact">
               {tecsLandingParameters.map(renderField)}
@@ -234,8 +212,7 @@ export function TuningPlaneSection(props: TuningPlaneSectionProps): ReactElement
               <span>{tecsTakeoffParameters.length} controls</span>
             </div>
             <p className="bf-note">
-              Decoupled integrator for the auto-takeoff climb so the initial climb can be tuned without
-              disturbing cruise integrator wind-up.
+              Takeoff-only TECS integrator. Tune the initial climb without affecting cruise.
             </p>
             <div className="tuning-control-grid tuning-control-grid--compact">
               {tecsTakeoffParameters.map(renderField)}
@@ -250,10 +227,7 @@ export function TuningPlaneSection(props: TuningPlaneSectionProps): ReactElement
               <span>{navParameters.length} controls</span>
             </div>
             <p className="bf-note">
-              The L1 controller tracks waypoint and loiter paths. Raise the period if the aircraft weaves or
-              overshoots tracks; nudge damping up for path-tracking overshoot. The crosstrack integrator
-              corrects long-term cross-track error and the loiter bank-angle cap bounds airframe loading in a
-              continuous loiter at altitude.
+              L1 path tracking. Raise the period if it weaves; raise damping for overshoot.
             </p>
             <div className="tuning-control-grid tuning-control-grid--compact">
               {navParameters.map(renderField)}
@@ -268,8 +242,7 @@ export function TuningPlaneSection(props: TuningPlaneSectionProps): ReactElement
               <span>Q_ENABLE = 1</span>
             </div>
             <p className="bf-note">
-              Multirotor-side attitude and position gains used during VTOL flight (hover, transitions, Q-modes).
-              Only shown because this airframe has QuadPlane enabled.
+              VTOL-side attitude and position gains for hover, transitions, and Q-modes.
             </p>
 
             {vtolRateGroups.length > 0 ? (
@@ -321,8 +294,7 @@ export function TuningPlaneSection(props: TuningPlaneSectionProps): ReactElement
               <span>{transitionParameters.length} controls</span>
             </div>
             <p className="bf-note">
-              Forward/back transition timing, deceleration, failure handling, and how RTL behaves on a QuadPlane.
-              Only shown because this airframe has QuadPlane enabled.
+              Forward/back transition timing, deceleration, and failure handling.
             </p>
             {transitionParameters.length > 0 ? (
               <div className="tuning-control-grid tuning-control-grid--compact">
@@ -341,8 +313,7 @@ export function TuningPlaneSection(props: TuningPlaneSectionProps): ReactElement
               <span>{isTiltrotor ? 'enabled' : 'Q_TILT_ENABLE = 0'}</span>
             </div>
             <p className="bf-note">
-              Turn a QuadPlane into a tiltrotor: enable it and set which motors tilt. The tilt geometry, type,
-              and rate controls appear once Q_TILT_ENABLE is on.
+              Enable tiltrotor and select which motors tilt. Detail controls appear when Q_TILT_ENABLE is on.
             </p>
             {tiltrotorCoreParameters.length > 0 ? (
               <div className="tuning-control-grid tuning-control-grid--compact" data-testid="tuning-plane-tiltrotor-core">
@@ -370,9 +341,7 @@ export function TuningPlaneSection(props: TuningPlaneSectionProps): ReactElement
               <span>{tailsitterParameters.length} controls</span>
             </div>
             <p className="bf-note">
-              Tailsitter geometry and tuning — VTOL/fixed-wing transition angles &amp; rates, vectored-thrust
-              gains, and gain scaling. Shown because this airframe is a tailsitter (Q_FRAME_CLASS = Tailsitter,
-              or Q_TAILSIT_ENABLE is on).
+              Tailsitter transition angles, vectored-thrust gains, and gain scaling.
             </p>
             {tailsitterParameters.length > 0 ? (
               <div className="tuning-control-grid tuning-control-grid--compact" data-testid="tuning-plane-tailsitter-controls">
@@ -388,7 +357,6 @@ export function TuningPlaneSection(props: TuningPlaneSectionProps): ReactElement
           <div className="switch-exercise-card__header">
             <div>
               <strong>Tuning changes in review</strong>
-              <p>Staged fixed-wing tuning changes are collected here before they are written to the controller.</p>
             </div>
             {reviewBadge}
           </div>

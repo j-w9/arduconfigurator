@@ -133,30 +133,28 @@ const serialBaudNotes = ['Baud is a coded value (for example 115 = 115200).']
 const serialOptionsNotes = ['Advanced UART option bitmask; leave at 0 unless a peripheral needs inversion/half-duplex.']
 const serialFlowControlNotes = ['RTS/CTS hardware flow control; most peripherals use 0 (disabled).']
 const frameConfigNotes = [
-  'FRAME_CONFIG must match the physical thruster layout. Vectored frames give full horizontal control; 6DOF adds independent vertical/lateral control.',
-  'Reboot the autopilot after changing the frame configuration.'
+  'Must match the physical thruster layout. Reboot after changing.'
 ]
 const frameStarterCautions = [
-  'Changing FRAME_CONFIG reconfigures thruster mixing and takes effect after a reboot.',
-  'This only selects the thruster layout — finish joystick, sensor, and tuning setup afterward.',
-  'A pre-apply snapshot is captured automatically so you can roll back to the previous setup if needed.'
+  'Reconfigures thruster mixing after reboot.',
+  'Selects the thruster layout only — finish joystick, sensor, and tuning setup afterward.',
+  'A pre-apply snapshot is captured automatically.'
 ]
 const joystickGainNotes = [
-  'JS_GAIN_DEFAULT is the throttle/thruster authority applied at the default gain step. Pilots step between JS_GAIN_MIN and JS_GAIN_MAX in JS_GAIN_STEPS increments from the controller.'
+  'Pilots step between JS_GAIN_MIN and JS_GAIN_MAX in JS_GAIN_STEPS increments.'
 ]
 const depthNotes = [
-  'SURFACE_DEPTH is the depth (cm, negative) treated as "at the surface" for arming and surface-failsafe logic.'
+  'SURFACE_DEPTH is the depth (cm, negative) treated as "at the surface" for arming and surface failsafe.'
 ]
 const buttonNotes = [
-  'A Sub has no RC mode switch — modes and in-dive actions (arm/disarm, mount, lights, gain, actuators, relays) are bound to joystick buttons via BTNn_FUNCTION.',
-  'BTNn_SFUNCTION is the alternate action used while the "shift" button (function 1) is held.'
+  'Modes and actions are bound to joystick buttons via BTNn_FUNCTION.',
+  'BTNn_SFUNCTION is the alternate action while the shift button (function 1) is held.'
 ]
 const depthControlNotes = [
-  'The vertical (depth) position controller used by Depth Hold and Auto: an outer position loop feeds a velocity loop feeds an acceleration loop.',
-  'ArduPilot renamed this family — modern firmware reports PSC_D_POS/VEL/ACC_* (and PSC_JERK_D); older firmware reports PSC_POSZ/VELZ/ACCZ_* (and PSC_JERK_Z). Whichever your firmware uses is what is shown. Tune the inner (accel) loop first.'
+  'Vertical position/velocity/acceleration cascade for Depth Hold and Auto. Tune the inner (accel) loop first.'
 ]
 const attitudeNotes = [
-  'Sub attitude rate-controller gains. Tune in a stable hover (Depth Hold) after the frame configuration and thruster directions are confirmed.'
+  'Rate-controller gains. Tune in Depth Hold after frame config and thruster directions are confirmed.'
 ]
 
 function serialPortDisplayName(portNumber: number): string {
@@ -431,6 +429,8 @@ export const ardusubMetadata: FirmwareMetadataBundle = {
     ACRO_EXPO: { id: 'ACRO_EXPO', label: 'Acro Expo', description: 'Acro roll/pitch expo to allow faster rotation when stick at edges.', category: 'acro', minimum: -0.5, maximum: 0.95, step: 0.01, options: enumOptions(ARDUSUB_ACRO_EXPO_LABELS) },
     ACRO_BAL_ROLL: { id: 'ACRO_BAL_ROLL', label: 'Acro Balance Roll', description: 'Rate at which roll angle returns to level in Acro mode. A higher value returns to level faster.', category: 'acro', minimum: 0, maximum: 3, step: 0.1 },
     ACRO_BAL_PITCH: { id: 'ACRO_BAL_PITCH', label: 'Acro Balance Pitch', description: 'Rate at which pitch angle returns to level in Acro mode. A higher value returns to level faster.', category: 'acro', minimum: 0, maximum: 3, step: 0.1 },
+    ACRO_RP_P: { id: 'ACRO_RP_P', label: 'Acro Roll/Pitch P', description: 'Converts pilot roll/pitch input into a rotation rate in Acro mode.', category: 'acro', minimum: 1, maximum: 10, step: 0.1 },
+    ACRO_YAW_P: { id: 'ACRO_YAW_P', label: 'Acro Yaw P', description: 'Converts pilot yaw input into a rotation rate in Acro mode.', category: 'acro', minimum: 1, maximum: 10, step: 0.1 },
 
     // --- Gripper ---
     // sourced from ArduPilot libraries/AP_Gripper/AP_Gripper.cpp
@@ -446,6 +446,9 @@ export const ardusubMetadata: FirmwareMetadataBundle = {
     PILOT_THR_FILT: { id: 'PILOT_THR_FILT', label: 'Throttle Filter Cutoff', description: 'Throttle filter cutoff frequency, active whenever altitude control is inactive; 0 = disable.', category: 'pilot', unit: 'Hz', minimum: 0, maximum: 10, step: 0.5 },
     SURFACE_DEPTH: { id: 'SURFACE_DEPTH', label: 'Surface Depth', description: 'Depth the external pressure sensor reads when the vehicle is considered at the surface.', category: 'pilot', unit: 'cm', minimum: -100, maximum: 0, step: 1, notes: depthNotes },
     SURFACE_MAX_THR: { id: 'SURFACE_MAX_THR', label: 'Surface Maximum Throttle', description: 'Maximum upward throttle near the surface; throttle scales linearly from full to this value as the vehicle approaches the surface (attenuation starts 1 m from surface).', category: 'pilot', minimum: 0, maximum: 1, step: 0.01 },
+    THR_DZ: { id: 'THR_DZ', label: 'Throttle Deadzone', description: 'PWM deadzone above and below mid throttle. Used in AltHold, Loiter, PosHold.', category: 'pilot', unit: 'PWM', minimum: 0, maximum: 300, step: 1 },
+    RC_SPEED: { id: 'RC_SPEED', label: 'ESC Update Rate', description: 'Update rate sent to ESCs (Hz).', category: 'outputs', unit: 'Hz', minimum: 50, maximum: 490, step: 1 },
+    SURFTRAK_DEPTH: { id: 'SURFTRAK_DEPTH', label: 'Surface Track Min Depth', description: 'Minimum depth (cm) to engage surface tracking mode.', category: 'pilot', unit: 'cm', minimum: -500, maximum: 0, step: 1, notes: depthNotes },
 
     ATC_RAT_RLL_P: { id: 'ATC_RAT_RLL_P', label: 'Roll Rate P', description: 'Roll rate-controller proportional gain.', category: 'attitude', minimum: 0, maximum: 0.5, step: 0.005, notes: attitudeNotes },
     ATC_RAT_RLL_I: { id: 'ATC_RAT_RLL_I', label: 'Roll Rate I', description: 'Roll rate-controller integral gain.', category: 'attitude', minimum: 0, maximum: 0.5, step: 0.005, notes: attitudeNotes },
@@ -534,6 +537,7 @@ export const ardusubMetadata: FirmwareMetadataBundle = {
     FS_TEMP_ENABLE: { id: 'FS_TEMP_ENABLE', label: 'Internal Temperature Failsafe', description: 'Action when internal temperature exceeds FS_TEMP_MAX.', category: 'failsafe', options: enumOptions(ARDUSUB_TEMP_FS_LABELS) },
     FS_TEMP_MAX: { id: 'FS_TEMP_MAX', label: 'Max Internal Temperature', description: 'Internal temperature (°C) above which the temperature failsafe fires.', category: 'failsafe', minimum: 0, maximum: 120, step: 1 },
     FS_GCS_ENABLE: { id: 'FS_GCS_ENABLE', label: 'GCS Failsafe', description: 'Action when the surface/ground-station link is lost.', category: 'failsafe', options: enumOptions(ARDUSUB_GCS_FS_LABELS) },
+    FS_GCS_TIMEOUT: { id: 'FS_GCS_TIMEOUT', label: 'GCS Failsafe Timeout', description: 'Seconds without a GCS heartbeat before the GCS failsafe triggers.', category: 'failsafe', unit: 's', minimum: 0, maximum: 120, step: 1 },
     FS_THR_ENABLE: { id: 'FS_THR_ENABLE', label: 'Throttle Failsafe', description: 'Action when the RC throttle channel drops below FS_THR_VALUE.', category: 'failsafe', options: enumOptions(ARDUSUB_THR_FS_LABELS) },
     FS_THR_VALUE: { id: 'FS_THR_VALUE', label: 'Throttle Failsafe PWM', description: 'PWM level on channel 3 below which throttle failsafe triggers.', category: 'failsafe', unit: 'PWM', minimum: 910, maximum: 1100, step: 1 },
     FS_PILOT_INPUT: { id: 'FS_PILOT_INPUT', label: 'Pilot Input Failsafe', description: 'Action when no pilot (joystick) input is received for FS_PILOT_TIMEOUT.', category: 'failsafe', options: enumOptions(ARDUSUB_PILOT_INPUT_FS_LABELS) },

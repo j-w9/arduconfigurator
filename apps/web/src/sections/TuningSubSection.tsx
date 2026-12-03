@@ -1,22 +1,3 @@
-// TuningSubSection — the curated ArduSub Tuning surface. This is the last of the
-// three non-Copter curated surfaces (Plane / Rover / Sub), so after it lands the
-// generic "edit from Parameters" fallback note for non-Copter vehicles is
-// removed. This is an ADDITIVE editor: it surfaces real, documented,
-// catalog-backed underwater-vehicle tuning parameters through the app's existing
-// ScopedNumberField controls and the shared staged-draft machinery
-// (setDraft -> parameterDraftById -> handleApplyScopedParameterDrafts). It does
-// NOT introduce any new write or draft semantics — the scoped apply/discard is
-// the same path the Receiver / Config / Power tabs (and the Plane / Rover tuning
-// sections) use.
-//
-// ArduSub is an attitude + depth-hold vehicle, so the groups are:
-//   - Attitude rate controllers (ATC_RAT_RLL/PIT/YAW_*) — per-axis P/I/D/FF/IMAX
-//   - Attitude angle P (ATC_ANG_RLL/PIT/YAW_P)
-//   - Depth / vertical control (PSC vertical position / velocity / accel)
-//
-// There is no fixed-wing/steering analog and the catalog carries no horizontal
-// position PSC params, so neither is surfaced.
-
 import type { ReactElement } from 'react'
 import type { ConfiguratorSnapshot, ParameterDraftEntry, ParameterState } from '@arduconfig/ardupilot-core'
 import { StatusBadge, buttonStyle } from '@arduconfig/ui-kit'
@@ -115,9 +96,7 @@ export function TuningSubSection(props: TuningSubSectionProps): ReactElement {
             <span>{rateGroups.reduce((total, group) => total + group.parameters.length, 0)} controls</span>
           </div>
           <p className="bf-note">
-            The per-axis rate PIDs convert demanded angular rate into thruster output. Feedforward (FF) drives the
-            output directly from demanded rate; P/I/D correct the residual error. This is what the Sub AUTOTUNE
-            adjusts. Yaw has no D term on ArduSub.
+            Rate PIDs. FF drives output from demand; P/I/D correct error. AUTOTUNE adjusts these. Yaw has no D term.
           </p>
           {rateGroups.length > 0 ? (
             <div className="tuning-axis-grid">
@@ -145,8 +124,7 @@ export function TuningSubSection(props: TuningSubSectionProps): ReactElement {
               <span>{angleParameters.length} controls</span>
             </div>
             <p className="bf-note">
-              The angle-to-rate P gains set how aggressively the controller demands rate to correct an attitude error.
-              Raise for crisper attitude hold; lower if the sub oscillates around level.
+              Angle-to-rate P. Raise for crisper hold; lower if the sub oscillates.
             </p>
             <div className="tuning-control-grid tuning-control-grid--compact">
               {angleParameters.map(renderField)}
@@ -161,9 +139,7 @@ export function TuningSubSection(props: TuningSubSectionProps): ReactElement {
               <span>{depthParameters.length} controls</span>
             </div>
             <p className="bf-note">
-              The vertical position / velocity / acceleration cascade that holds depth in the depth-hold and auto
-              modes. Modern firmware reports these as PSC_D_* and older firmware as PSC_*Z — only the names the
-              connected controller actually streams are shown.
+              Vertical position/velocity/acceleration cascade for depth-hold and auto modes.
             </p>
             <div className="tuning-control-grid tuning-control-grid--compact">
               {depthParameters.map(renderField)}
@@ -178,10 +154,7 @@ export function TuningSubSection(props: TuningSubSectionProps): ReactElement {
               <span>{pilotParameters.length} controls</span>
             </div>
             <p className="bf-note">
-              How fast and how hard pilot stick input is allowed to push the Sub. Vertical / horizontal speed caps
-              and the vertical-acceleration limit shape the demand the rate controllers actually see. SURFACE_DEPTH
-              + SURFACE_MAX_THR scale throttle near the surface so a breach doesn't whip the operator — set the
-              former to a realistic pressure reading at the surface for the depth sensor you have.
+              Speed and acceleration caps on pilot input. SURFACE_DEPTH + SURFACE_MAX_THR limit thrust near the surface.
             </p>
             <div className="tuning-control-grid tuning-control-grid--compact">
               {pilotParameters.map(renderField)}
@@ -196,11 +169,7 @@ export function TuningSubSection(props: TuningSubSectionProps): ReactElement {
               <span>{joystickParameters.length} controls</span>
             </div>
             <p className="bf-note">
-              Surface-side gain steps the pilot ramps through with the gain-up / gain-down buttons. JS_GAIN_MIN /
-              MAX bound the ladder; JS_GAIN_STEPS sets how many positions sit between them (1 = always
-              JS_GAIN_DEFAULT). JS_THR_GAIN is an extra scalar on the throttle channel; JS_LIGHTS_STEPS sets the
-              light-brightness rungs. Button bindings (BTNn_FUNCTION) live in the Receiver / Joystick view —
-              this card is just the gain numbers.
+              Gain steps the pilot ramps with gain-up/down buttons. JS_GAIN_STEPS = 1 locks to JS_GAIN_DEFAULT.
             </p>
             <div className="tuning-control-grid tuning-control-grid--compact">
               {joystickParameters.map(renderField)}
@@ -212,7 +181,6 @@ export function TuningSubSection(props: TuningSubSectionProps): ReactElement {
           <div className="switch-exercise-card__header">
             <div>
               <strong>Tuning changes in review</strong>
-              <p>Staged underwater-vehicle tuning changes are collected here before they are written to the controller.</p>
             </div>
             {reviewBadge}
           </div>
