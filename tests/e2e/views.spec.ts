@@ -5555,6 +5555,29 @@ test.describe('ArduPlane demo', () => {
     await expect(page.getByTestId('failsafe-row-BATT_FS_CRT_ACT')).toHaveCount(0)
   })
 
+  test('Plane Failsafe view shows the Short/Long failsafe tabs, not the Copter rows', async ({ page }) => {
+    await page.goto('/')
+    await page.getByTestId('transport-mode-select').selectOption('demo-plane')
+    await page.getByTestId('connect-button').click()
+    await expect(page.getByTestId('session-vehicle-name')).toHaveText('ArduPlane', { timeout: VEHICLE_CONNECT_TIMEOUT })
+
+    await openView(page, 'failsafe')
+    // Short failsafe is a Plane-specific failsafe group: click it and verify
+    // FS_SHORT_ACTN is present (seeded = 1 in the demo).
+    await page.getByTestId('failsafe-category-short-failsafe').click()
+    await expect(page.getByTestId('failsafe-row-FS_SHORT_ACTN')).toBeVisible()
+    await expect(page.getByTestId('failsafe-row-FS_SHORT_TIMEOUT')).toBeVisible()
+
+    // Long failsafe group.
+    await page.getByTestId('failsafe-category-long-failsafe').click()
+    await expect(page.getByTestId('failsafe-row-FS_LONG_ACTN')).toBeVisible()
+    await expect(page.getByTestId('failsafe-row-FS_LONG_TIMEOUT')).toBeVisible()
+
+    // Copter-only failsafe rows are absent from a Plane.
+    await expect(page.getByTestId('failsafe-row-FS_EKF_ACTION')).toHaveCount(0)
+    await expect(page.getByTestId('failsafe-row-FS_OPTIONS')).toHaveCount(0)
+  })
+
   test('Plane Presets tab shows the starter-config frame presets (no library-restricted banner)', async ({ page }) => {
     await page.goto('/')
     await page.getByTestId('transport-mode-select').selectOption('demo-plane')

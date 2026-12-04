@@ -4374,6 +4374,12 @@ export const arduplaneMetadata: FirmwareMetadataBundle = {
       actions: ['request-parameters']
     },
     {
+      id: 'ports',
+      title: 'Ports',
+      description: 'Check the serial port protocols match the connected peripherals.',
+      requiredParameters: ['SERIAL1_PROTOCOL', 'SERIAL2_PROTOCOL'],
+    },
+    {
       id: 'airframe',
       title: 'Airframe',
       description: 'Set Q_ENABLE = 1 for a QuadPlane. A fixed wing leaves it at 0.',
