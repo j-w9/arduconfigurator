@@ -1,8 +1,5 @@
-import type { ReactElement } from 'react'
+import { useState, type ReactElement } from 'react'
 import type { ConfiguratorSnapshot, ParameterDraftEntry, ParameterState } from '@arduconfig/ardupilot-core'
-import { StatusBadge, buttonStyle } from '@arduconfig/ui-kit'
-
-import { formatParameterValue } from '../parameter-format'
 import {
   TUNING_SUB_ACRO_PARAM_IDS,
   TUNING_SUB_ANGLE_PARAM_IDS,
@@ -12,47 +9,37 @@ import {
   TUNING_SUB_PILOT_PARAM_IDS,
   TUNING_SUB_RATE_GROUPS
 } from '../tuning-params'
-import { selectParameterById } from '../selectors/parameter-read'
-import { toneForParameterDraftStatus } from '../tone-helpers'
+import { readParameterValue, selectParameterById } from '../selectors/parameter-read'
 import { ScopedField } from '../views/ScopedField'
-import { DraftReviewBadge } from '../views/DraftReviewBadge'
+import { TuningView, type TuningTaskCard, type TuningTaskId } from '../views/Tuning'
+import { PidResponseCurve } from '../views/PidResponseCurve'
 
 export interface TuningSubSectionProps {
   snapshot: ConfiguratorSnapshot
-  canApplyDraftParameters: boolean
-  busyAction: string | undefined
   editedValues: Record<string, string>
   parameterDraftById: ReadonlyMap<string, ParameterDraftEntry>
-  subTuningDraftEntries: readonly ParameterDraftEntry[]
-  subTuningStagedDrafts: readonly ParameterDraftEntry[]
-  subTuningInvalidDrafts: readonly ParameterDraftEntry[]
   setDraft: (paramId: string, value: string) => void
-  handleApplyScopedParameterDrafts: (
-    drafts: readonly ParameterDraftEntry[],
-    busyKey: string,
-    scopeLabel: string
-  ) => void | Promise<void>
-  handleDiscardScopedParameterDrafts: (paramIds: readonly string[], scopeLabel: string) => void
+}
+
+function readDraftOrLive(editedValues: Record<string, string>, snapshot: ConfiguratorSnapshot, paramId: string): number {
+  const draft = editedValues[paramId]
+  if (draft !== undefined) {
+    const n = Number(draft)
+    if (Number.isFinite(n)) return n
+  }
+  return readParameterValue(snapshot, paramId) ?? 0
 }
 
 export function TuningSubSection(props: TuningSubSectionProps): ReactElement {
   const {
     snapshot,
-    canApplyDraftParameters,
-    busyAction,
     editedValues,
     parameterDraftById,
-    subTuningDraftEntries,
-    subTuningStagedDrafts,
-    subTuningInvalidDrafts,
-    setDraft,
-    handleApplyScopedParameterDrafts,
-    handleDiscardScopedParameterDrafts
+    setDraft
   } = props
 
-  // Resolve a paramId to the live ParameterState, dropping any the controller
-  // does not report — mirrors how the Plane / Rover / Copter tuning views
-  // silently omit params a given firmware build doesn't stream.
+  const [activeTab, setActiveTab] = useState<TuningTaskId>('sub-attitude')
+
   const resolve = (paramIds: readonly string[]): ParameterState[] =>
     paramIds
       .map((id) => selectParameterById(snapshot, id))
@@ -84,193 +71,196 @@ export function TuningSubSection(props: TuningSubSectionProps): ReactElement {
     />
   )
 
-  const reviewBadge = <DraftReviewBadge staged={subTuningStagedDrafts.length} invalid={subTuningInvalidDrafts.length} />
+  const rv = (id: string) => readDraftOrLive(editedValues, snapshot, id)
+
+  const rollP = rv('ATC_RAT_RLL_P')
+  const rollI = rv('ATC_RAT_RLL_I')
+  const rollD = rv('ATC_RAT_RLL_D')
+  const rollFF = rv('ATC_RAT_RLL_FF')
+
+  const pitchP = rv('ATC_RAT_PIT_P')
+  const pitchI = rv('ATC_RAT_PIT_I')
+  const pitchD = rv('ATC_RAT_PIT_D')
+  const pitchFF = rv('ATC_RAT_PIT_FF')
+
+  const yawP = rv('ATC_RAT_YAW_P')
+  const yawI = rv('ATC_RAT_YAW_I')
+  const yawFF = rv('ATC_RAT_YAW_FF')
+
+  const taskCards: TuningTaskCard[] = [
+    {
+      id: 'sub-attitude',
+      label: 'Attitude',
+      value: `${rateGroups.reduce((n, g) => n + g.parameters.length, 0) + angleParameters.length}`,
+      detail: 'Rate PIDs + angle P',
+      tone: 'neutral'
+    },
+    {
+      id: 'sub-depth',
+      label: 'Depth',
+      value: `${depthParameters.length}`,
+      detail: 'Vertical position cascade',
+      tone: 'neutral'
+    },
+    {
+      id: 'sub-pilot',
+      label: 'Pilot',
+      value: `${pilotParameters.length + joystickParameters.length + acroParameters.length}`,
+      detail: 'Envelope, joystick, acro',
+      tone: 'neutral'
+    },
+    {
+      id: 'sub-outputs',
+      label: 'Outputs',
+      value: `${outputsParameters.length}`,
+      detail: 'Thruster output',
+      tone: 'neutral'
+    }
+  ]
+
+  const activeTask = taskCards.find((task) => task.id === activeTab) ?? taskCards[0]
+
+  const pidCurveForGroup = (groupId: string): ReactElement | null => {
+    if (groupId === 'roll') return <PidResponseCurve p={rollP} i={rollI} d={rollD} ff={rollFF} label="Roll step response" />
+    if (groupId === 'pitch') return <PidResponseCurve p={pitchP} i={pitchI} d={pitchD} ff={pitchFF} label="Pitch step response" />
+    if (groupId === 'yaw') return <PidResponseCurve p={yawP} i={yawI} d={0} ff={yawFF} label="Yaw step response" />
+    return null
+  }
 
   return (
-    <section className="bf-gui-box" data-testid="tuning-sub-section">
-      <div className="bf-gui-box__titlebar">
-        <strong>ArduSub Tuning</strong>
-        {reviewBadge}
-      </div>
-      <div className="bf-gui-box__body">
-
-        <article className="tuning-axis-card" data-testid="tuning-sub-rate-group">
-          <div className="tuning-axis-card__header">
-            <strong>Attitude rate controllers</strong>
-            <span>{rateGroups.reduce((total, group) => total + group.parameters.length, 0)} controls</span>
-          </div>
-          <p className="bf-note">
-            Rate PIDs. FF drives output from demand; P/I/D correct error. AUTOTUNE adjusts these. Yaw has no D term.
-          </p>
-          {rateGroups.length > 0 ? (
-            <div className="tuning-axis-grid">
+    <TuningView
+      taskCards={taskCards}
+      activeTaskId={activeTab}
+      activeTask={activeTask}
+      onSelectTask={setActiveTab}
+      taskBodySlot={
+        <>
+          {activeTab === 'sub-attitude' ? (
+            <div className="tuning-task-panel tuning-task-panel--stack" data-testid="tuning-sub-attitude-panel">
               {rateGroups.map((group) => (
-                <article key={`sub-rate:${group.id}`} className="tuning-axis-card" data-testid={`tuning-sub-rate-${group.id}`}>
-                  <div className="tuning-axis-card__header">
+                <section key={`sub-rate:${group.id}`} className="bf-gui-box" data-testid={`tuning-sub-rate-${group.id}`}>
+                  <div className="bf-gui-box__titlebar">
                     <strong>{group.label}</strong>
-                    <span>{group.parameters.length} controls</span>
                   </div>
+                  <div className="bf-gui-box__body">
+                    <div className="rover-tuning-pid-layout">
+                      <div className="tuning-control-grid tuning-control-grid--compact">
+                        {group.parameters.map(renderField)}
+                      </div>
+                      {pidCurveForGroup(group.id)}
+                    </div>
+                  </div>
+                </section>
+              ))}
+
+              {angleParameters.length > 0 ? (
+                <section className="bf-gui-box" data-testid="tuning-sub-angle-group">
+                  <div className="bf-gui-box__titlebar">
+                    <strong>Attitude angle P</strong>
+                  </div>
+                  <div className="bf-gui-box__body">
+                    <p className="bf-note">
+                      Angle-to-rate P. Raise for crisper hold; lower if the sub oscillates.
+                    </p>
+                    <div className="tuning-control-grid tuning-control-grid--compact">
+                      {angleParameters.map(renderField)}
+                    </div>
+                  </div>
+                </section>
+              ) : null}
+            </div>
+          ) : null}
+
+          {activeTab === 'sub-depth' ? (
+            <div className="tuning-task-panel tuning-task-panel--stack" data-testid="tuning-sub-depth-panel">
+              <section className="bf-gui-box">
+                <div className="bf-gui-box__titlebar">
+                  <strong>Depth / vertical control</strong>
+                </div>
+                <div className="bf-gui-box__body">
+                  <p className="bf-note">
+                    Vertical position/velocity/acceleration cascade for depth-hold and auto modes.
+                  </p>
                   <div className="tuning-control-grid tuning-control-grid--compact">
-                    {group.parameters.map(renderField)}
+                    {depthParameters.map(renderField)}
                   </div>
-                </article>
-              ))}
+                </div>
+              </section>
             </div>
-          ) : (
-            <p className="bf-note">The connected controller is not reporting the rate-controller parameters.</p>
-          )}
-        </article>
+          ) : null}
 
-        {angleParameters.length > 0 ? (
-          <article className="tuning-axis-card" data-testid="tuning-sub-angle-group">
-            <div className="tuning-axis-card__header">
-              <strong>Attitude angle P</strong>
-              <span>{angleParameters.length} controls</span>
-            </div>
-            <p className="bf-note">
-              Angle-to-rate P. Raise for crisper hold; lower if the sub oscillates.
-            </p>
-            <div className="tuning-control-grid tuning-control-grid--compact">
-              {angleParameters.map(renderField)}
-            </div>
-          </article>
-        ) : null}
-
-        {depthParameters.length > 0 ? (
-          <article className="tuning-axis-card" data-testid="tuning-sub-depth-group">
-            <div className="tuning-axis-card__header">
-              <strong>Depth / vertical control</strong>
-              <span>{depthParameters.length} controls</span>
-            </div>
-            <p className="bf-note">
-              Vertical position/velocity/acceleration cascade for depth-hold and auto modes.
-            </p>
-            <div className="tuning-control-grid tuning-control-grid--compact">
-              {depthParameters.map(renderField)}
-            </div>
-          </article>
-        ) : null}
-
-        {pilotParameters.length > 0 ? (
-          <article className="tuning-axis-card" data-testid="tuning-sub-pilot-group">
-            <div className="tuning-axis-card__header">
-              <strong>Pilot envelope</strong>
-              <span>{pilotParameters.length} controls</span>
-            </div>
-            <p className="bf-note">
-              Speed and acceleration caps on pilot input. SURFACE_DEPTH + SURFACE_MAX_THR limit thrust near the surface.
-            </p>
-            <div className="tuning-control-grid tuning-control-grid--compact">
-              {pilotParameters.map(renderField)}
-            </div>
-          </article>
-        ) : null}
-
-        {joystickParameters.length > 0 ? (
-          <article className="tuning-axis-card" data-testid="tuning-sub-joystick-group">
-            <div className="tuning-axis-card__header">
-              <strong>Joystick gain ladder</strong>
-              <span>{joystickParameters.length} controls</span>
-            </div>
-            <p className="bf-note">
-              Gain steps the pilot ramps with gain-up/down buttons. JS_GAIN_STEPS = 1 locks to JS_GAIN_DEFAULT.
-            </p>
-            <div className="tuning-control-grid tuning-control-grid--compact">
-              {joystickParameters.map(renderField)}
-            </div>
-          </article>
-        ) : null}
-
-        {acroParameters.length > 0 ? (
-          <article className="tuning-axis-card" data-testid="tuning-sub-acro-group">
-            <div className="tuning-axis-card__header">
-              <strong>Acro mode</strong>
-              <span>{acroParameters.length} controls</span>
-            </div>
-            <p className="bf-note">
-              Rate-command tuning. ACRO_TRAINER auto-levels when sticks center.
-            </p>
-            <div className="tuning-control-grid tuning-control-grid--compact">
-              {acroParameters.map(renderField)}
-            </div>
-          </article>
-        ) : null}
-
-        {outputsParameters.length > 0 ? (
-          <article className="tuning-axis-card" data-testid="tuning-sub-outputs-group">
-            <div className="tuning-axis-card__header">
-              <strong>Thruster output</strong>
-              <span>{outputsParameters.length} controls</span>
-            </div>
-            <p className="bf-note">
-              ESC update rate.
-            </p>
-            <div className="tuning-control-grid tuning-control-grid--compact">
-              {outputsParameters.map(renderField)}
-            </div>
-          </article>
-        ) : null}
-
-        <div className="scoped-review-card scoped-review-card--compact" data-testid="tuning-sub-review">
-          <div className="switch-exercise-card__header">
-            <div>
-              <strong>Tuning changes in review</strong>
-            </div>
-            {reviewBadge}
-          </div>
-
-          {subTuningDraftEntries.length > 0 ? (
-            <div className="scoped-draft-list">
-              {subTuningDraftEntries.map((draft) => (
-                <article key={draft.id} className={`scoped-draft-item scoped-draft-item--${draft.status}`}>
-                  <div className="scoped-draft-item__header">
-                    <strong>{draft.id}</strong>
-                    <StatusBadge tone={toneForParameterDraftStatus(draft.status)}>{draft.status}</StatusBadge>
+          {activeTab === 'sub-pilot' ? (
+            <div className="tuning-task-panel tuning-task-panel--stack" data-testid="tuning-sub-pilot-panel">
+              {pilotParameters.length > 0 ? (
+                <section className="bf-gui-box">
+                  <div className="bf-gui-box__titlebar">
+                    <strong>Pilot envelope</strong>
                   </div>
-                  <p>{draft.label}</p>
-                  <small>
-                    {draft.status === 'staged'
-                      ? `${formatParameterValue(draft.currentValue, draft.definition?.unit)} to ${formatParameterValue(
-                          draft.nextValue,
-                          draft.definition?.unit
-                        )}`
-                      : draft.reason ?? 'Draft matches the live controller value.'}
-                  </small>
-                </article>
-              ))}
-            </div>
-          ) : (
-            <p className="success-copy">No tuning changes are staged right now.</p>
-          )}
+                  <div className="bf-gui-box__body">
+                    <p className="bf-note">
+                      Speed and acceleration caps on pilot input. SURFACE_DEPTH + SURFACE_MAX_THR limit thrust near the surface.
+                    </p>
+                    <div className="tuning-control-grid tuning-control-grid--compact">
+                      {pilotParameters.map(renderField)}
+                    </div>
+                  </div>
+                </section>
+              ) : null}
 
-          <div className="switch-exercise-controls">
-            <button
-              type="button"
-              data-testid="apply-sub-tuning-changes-button"
-              style={buttonStyle('primary')}
-              onClick={() => void handleApplyScopedParameterDrafts(subTuningDraftEntries, 'sub-tuning:apply', 'Sub tuning')}
-              disabled={
-                busyAction !== undefined ||
-                subTuningStagedDrafts.length === 0 ||
-                subTuningInvalidDrafts.length > 0 ||
-                !canApplyDraftParameters
-              }
-            >
-              {busyAction === 'sub-tuning:apply'
-                ? 'Applying…'
-                : `Apply Tuning Changes (${subTuningStagedDrafts.length})`}
-            </button>
-            <button
-              type="button"
-              style={buttonStyle()}
-              onClick={() => handleDiscardScopedParameterDrafts(subTuningDraftEntries.map((entry) => entry.id), 'sub tuning')}
-              disabled={busyAction !== undefined || subTuningDraftEntries.length === 0}
-            >
-              Discard Tuning Changes
-            </button>
-          </div>
-        </div>
-      </div>
-    </section>
+              {joystickParameters.length > 0 ? (
+                <section className="bf-gui-box">
+                  <div className="bf-gui-box__titlebar">
+                    <strong>Joystick gain ladder</strong>
+                  </div>
+                  <div className="bf-gui-box__body">
+                    <p className="bf-note">
+                      Gain steps the pilot ramps with gain-up/down buttons. JS_GAIN_STEPS = 1 locks to JS_GAIN_DEFAULT.
+                    </p>
+                    <div className="tuning-control-grid tuning-control-grid--compact">
+                      {joystickParameters.map(renderField)}
+                    </div>
+                  </div>
+                </section>
+              ) : null}
+
+              {acroParameters.length > 0 ? (
+                <section className="bf-gui-box">
+                  <div className="bf-gui-box__titlebar">
+                    <strong>Acro mode</strong>
+                  </div>
+                  <div className="bf-gui-box__body">
+                    <p className="bf-note">
+                      Rate-command tuning. ACRO_TRAINER auto-levels when sticks center.
+                    </p>
+                    <div className="tuning-control-grid tuning-control-grid--compact">
+                      {acroParameters.map(renderField)}
+                    </div>
+                  </div>
+                </section>
+              ) : null}
+            </div>
+          ) : null}
+
+          {activeTab === 'sub-outputs' ? (
+            <div className="tuning-task-panel tuning-task-panel--stack" data-testid="tuning-sub-outputs-panel">
+              <section className="bf-gui-box">
+                <div className="bf-gui-box__titlebar">
+                  <strong>Thruster output</strong>
+                </div>
+                <div className="bf-gui-box__body">
+                  <p className="bf-note">
+                    ESC update rate.
+                  </p>
+                  <div className="tuning-control-grid tuning-control-grid--compact">
+                    {outputsParameters.map(renderField)}
+                  </div>
+                </div>
+              </section>
+            </div>
+          ) : null}
+
+        </>
+      }
+    />
   )
 }

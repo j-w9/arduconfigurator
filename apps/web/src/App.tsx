@@ -357,7 +357,6 @@ import { InitialTuneView } from './views/InitialTune'
 import { FiltersFromGyro } from './views/FiltersFromGyro'
 import { buildFilterBank, buildFilterIndexOptions } from './view-models/filter-bank'
 import { AutotuneCopterSection } from './sections/AutotuneCopterSection'
-import { AutotunePlaneSection } from './sections/AutotunePlaneSection'
 import { PlaneSoaringAdsbSection } from './sections/PlaneSoaringAdsbSection'
 import { TuningPlaneSection } from './sections/TuningPlaneSection'
 import { TuningRoverSection } from './sections/TuningRoverSection'
@@ -3210,7 +3209,6 @@ export function App() {
     powerInvalidDrafts,
     tuningStagedDrafts,
     tuningInvalidDrafts,
-    planeTuningDraftEntries,
     planeTuningStagedDrafts,
     planeTuningInvalidDrafts,
     planeSoaringAdsbDraftEntries,
@@ -3218,12 +3216,8 @@ export function App() {
     planeSoaringAdsbInvalidDrafts,
     copterAutotuneStagedDrafts,
     copterAutotuneInvalidDrafts,
-    planeAutotuneDraftEntries,
-    planeAutotuneStagedDrafts,
-    planeAutotuneInvalidDrafts,
     roverTuningStagedDrafts,
     roverTuningInvalidDrafts,
-    subTuningDraftEntries,
     subTuningStagedDrafts,
     subTuningInvalidDrafts,
     tuningRateStagedDrafts,
@@ -10717,16 +10711,9 @@ export function App() {
       {activeViewId === 'tuning' && isPlaneVehicle ? (
         <TuningPlaneSection
           snapshot={snapshot}
-          canApplyDraftParameters={canApplyDraftParameters}
-          busyAction={busyAction}
           editedValues={editedValues}
           parameterDraftById={parameterDraftById}
-          planeTuningDraftEntries={planeTuningDraftEntries}
-          planeTuningStagedDrafts={planeTuningStagedDrafts}
-          planeTuningInvalidDrafts={planeTuningInvalidDrafts}
           setDraft={setDraft}
-          handleApplyScopedParameterDrafts={handleApplyScopedParameterDrafts}
-          handleDiscardScopedParameterDrafts={handleDiscardScopedParameterDrafts}
         />
       ) : null}
 
@@ -10751,27 +10738,6 @@ export function App() {
         />
       ) : null}
 
-      {/* ArduPlane AUTOTUNE curated surface (fixed-wing + QuadPlane). Placed in
-          the Tuning view after the plane tuning + soaring/ADS-B surfaces, reusing
-          the same per-vehicle Tuning slot and scoped-draft plumbing. The VTOL
-          group self-gates on Q_ENABLE, so a pure fixed-wing plane shows only the
-          fixed-wing AUTOTUNE_LEVEL / AUTOTUNE_OPTIONS controls + procedure. */}
-      {activeViewId === 'tuning' && isPlaneVehicle ? (
-        <AutotunePlaneSection
-          snapshot={snapshot}
-          canApplyDraftParameters={canApplyDraftParameters}
-          busyAction={busyAction}
-          editedValues={editedValues}
-          parameterDraftById={parameterDraftById}
-          planeAutotuneDraftEntries={planeAutotuneDraftEntries}
-          planeAutotuneStagedDrafts={planeAutotuneStagedDrafts}
-          planeAutotuneInvalidDrafts={planeAutotuneInvalidDrafts}
-          setDraft={setDraft}
-          handleApplyScopedParameterDrafts={handleApplyScopedParameterDrafts}
-          handleDiscardScopedParameterDrafts={handleDiscardScopedParameterDrafts}
-        />
-      ) : null}
-
       {activeViewId === 'tuning' && isRoverVehicle ? (
         <TuningRoverSection
           snapshot={snapshot}
@@ -10784,16 +10750,9 @@ export function App() {
       {activeViewId === 'tuning' && isSubVehicle ? (
         <TuningSubSection
           snapshot={snapshot}
-          canApplyDraftParameters={canApplyDraftParameters}
-          busyAction={busyAction}
           editedValues={editedValues}
           parameterDraftById={parameterDraftById}
-          subTuningDraftEntries={subTuningDraftEntries}
-          subTuningStagedDrafts={subTuningStagedDrafts}
-          subTuningInvalidDrafts={subTuningInvalidDrafts}
           setDraft={setDraft}
-          handleApplyScopedParameterDrafts={handleApplyScopedParameterDrafts}
-          handleDiscardScopedParameterDrafts={handleDiscardScopedParameterDrafts}
         />
       ) : null}
 
