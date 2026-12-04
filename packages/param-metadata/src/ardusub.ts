@@ -60,7 +60,10 @@ import {
   ARDUSUB_TEMP_FS_LABELS,
   ARDUSUB_TERRAIN_FS_LABELS,
   ARDUSUB_THR_FS_LABELS,
-  ARDUSUB_WP_YAW_BEHAVIOR_LABELS
+  ARDUSUB_WP_YAW_BEHAVIOR_LABELS,
+  ARDUSUB_LEAK_PIN_LABELS,
+  ARDUSUB_LEAK_LOGIC_LABELS,
+  ARDUSUB_MOTOR_DIRECTION_LABELS
 } from './ardusub-enums.js'
 
 // First cut of the ArduSub catalog. Sub is joystick-driven (no RC mode
@@ -471,6 +474,15 @@ export const ardusubMetadata: FirmwareMetadataBundle = {
     RC_SPEED: { id: 'RC_SPEED', label: 'ESC Update Rate', description: 'Update rate sent to ESCs (Hz).', category: 'outputs', unit: 'Hz', minimum: 50, maximum: 490, step: 1 },
     SURFTRAK_DEPTH: { id: 'SURFTRAK_DEPTH', label: 'Surface Track Min Depth', description: 'Minimum depth (cm) to engage surface tracking mode.', category: 'pilot', unit: 'cm', minimum: -500, maximum: 0, step: 1, notes: depthNotes },
 
+    // --- Leak detectors ---
+    // sourced from ArduPilot libraries/AP_LeakDetector/AP_LeakDetector.cpp
+    LEAK1_PIN: { id: 'LEAK1_PIN', label: 'Leak Detector 1 Pin', description: 'Pin that leak detector 1 is connected to. -1 to disable.', category: 'peripherals', minimum: -1, maximum: 127, step: 1, rebootRequired: true, options: enumOptions(ARDUSUB_LEAK_PIN_LABELS) },
+    LEAK1_LOGIC: { id: 'LEAK1_LOGIC', label: 'Leak Detector 1 Logic', description: 'Default reading of leak detector 1 when dry.', category: 'peripherals', options: enumOptions(ARDUSUB_LEAK_LOGIC_LABELS) },
+    LEAK2_PIN: { id: 'LEAK2_PIN', label: 'Leak Detector 2 Pin', description: 'Pin that leak detector 2 is connected to. -1 to disable.', category: 'peripherals', minimum: -1, maximum: 127, step: 1, rebootRequired: true, options: enumOptions(ARDUSUB_LEAK_PIN_LABELS) },
+    LEAK2_LOGIC: { id: 'LEAK2_LOGIC', label: 'Leak Detector 2 Logic', description: 'Default reading of leak detector 2 when dry.', category: 'peripherals', options: enumOptions(ARDUSUB_LEAK_LOGIC_LABELS) },
+    LEAK3_PIN: { id: 'LEAK3_PIN', label: 'Leak Detector 3 Pin', description: 'Pin that leak detector 3 is connected to. -1 to disable.', category: 'peripherals', minimum: -1, maximum: 127, step: 1, rebootRequired: true, options: enumOptions(ARDUSUB_LEAK_PIN_LABELS) },
+    LEAK3_LOGIC: { id: 'LEAK3_LOGIC', label: 'Leak Detector 3 Logic', description: 'Default reading of leak detector 3 when dry.', category: 'peripherals', options: enumOptions(ARDUSUB_LEAK_LOGIC_LABELS) },
+
     ATC_RAT_RLL_P: { id: 'ATC_RAT_RLL_P', label: 'Roll Rate P', description: 'Roll rate-controller proportional gain.', category: 'attitude', minimum: 0, maximum: 0.5, step: 0.005, notes: attitudeNotes },
     ATC_RAT_RLL_I: { id: 'ATC_RAT_RLL_I', label: 'Roll Rate I', description: 'Roll rate-controller integral gain.', category: 'attitude', minimum: 0, maximum: 0.5, step: 0.005, notes: attitudeNotes },
     ATC_RAT_RLL_D: { id: 'ATC_RAT_RLL_D', label: 'Roll Rate D', description: 'Roll rate-controller derivative gain.', category: 'attitude', minimum: 0, maximum: 0.05, step: 0.001, notes: attitudeNotes },
@@ -544,6 +556,23 @@ export const ardusubMetadata: FirmwareMetadataBundle = {
     XTRACK_ANG_LIM: { id: 'XTRACK_ANG_LIM', label: 'Crosstrack Angle Limit', description: 'Maximum angle between the current track and desired heading during waypoint navigation.', category: 'navigation', unit: 'deg', minimum: 10, maximum: 90, step: 1 },
 
     MOT_PWM_TYPE: { id: 'MOT_PWM_TYPE', label: 'ESC protocol', description: 'Output signal type for the motors.', category: 'outputs', options: enumOptions(ARDUCOPTER_MOT_PWM_TYPE_LABELS) },
+
+    // --- Per-thruster direction ---
+    // sourced from ArduPilot libraries/AP_Motors/AP_Motors6DOF.cpp
+    MOT_1_DIRECTION: { id: 'MOT_1_DIRECTION', label: 'Motor 1 Direction', description: 'Reverse motor 1 rotation without swapping wires.', category: 'motors', options: enumOptions(ARDUSUB_MOTOR_DIRECTION_LABELS) },
+    MOT_2_DIRECTION: { id: 'MOT_2_DIRECTION', label: 'Motor 2 Direction', description: 'Reverse motor 2 rotation without swapping wires.', category: 'motors', options: enumOptions(ARDUSUB_MOTOR_DIRECTION_LABELS) },
+    MOT_3_DIRECTION: { id: 'MOT_3_DIRECTION', label: 'Motor 3 Direction', description: 'Reverse motor 3 rotation without swapping wires.', category: 'motors', options: enumOptions(ARDUSUB_MOTOR_DIRECTION_LABELS) },
+    MOT_4_DIRECTION: { id: 'MOT_4_DIRECTION', label: 'Motor 4 Direction', description: 'Reverse motor 4 rotation without swapping wires.', category: 'motors', options: enumOptions(ARDUSUB_MOTOR_DIRECTION_LABELS) },
+    MOT_5_DIRECTION: { id: 'MOT_5_DIRECTION', label: 'Motor 5 Direction', description: 'Reverse motor 5 rotation without swapping wires.', category: 'motors', options: enumOptions(ARDUSUB_MOTOR_DIRECTION_LABELS) },
+    MOT_6_DIRECTION: { id: 'MOT_6_DIRECTION', label: 'Motor 6 Direction', description: 'Reverse motor 6 rotation without swapping wires.', category: 'motors', options: enumOptions(ARDUSUB_MOTOR_DIRECTION_LABELS) },
+    MOT_7_DIRECTION: { id: 'MOT_7_DIRECTION', label: 'Motor 7 Direction', description: 'Reverse motor 7 rotation without swapping wires.', category: 'motors', options: enumOptions(ARDUSUB_MOTOR_DIRECTION_LABELS) },
+    MOT_8_DIRECTION: { id: 'MOT_8_DIRECTION', label: 'Motor 8 Direction', description: 'Reverse motor 8 rotation without swapping wires.', category: 'motors', options: enumOptions(ARDUSUB_MOTOR_DIRECTION_LABELS) },
+    MOT_9_DIRECTION: { id: 'MOT_9_DIRECTION', label: 'Motor 9 Direction', description: 'Reverse motor 9 rotation without swapping wires.', category: 'motors', options: enumOptions(ARDUSUB_MOTOR_DIRECTION_LABELS) },
+    MOT_10_DIRECTION: { id: 'MOT_10_DIRECTION', label: 'Motor 10 Direction', description: 'Reverse motor 10 rotation without swapping wires.', category: 'motors', options: enumOptions(ARDUSUB_MOTOR_DIRECTION_LABELS) },
+    MOT_11_DIRECTION: { id: 'MOT_11_DIRECTION', label: 'Motor 11 Direction', description: 'Reverse motor 11 rotation without swapping wires.', category: 'motors', options: enumOptions(ARDUSUB_MOTOR_DIRECTION_LABELS) },
+    MOT_12_DIRECTION: { id: 'MOT_12_DIRECTION', label: 'Motor 12 Direction', description: 'Reverse motor 12 rotation without swapping wires.', category: 'motors', options: enumOptions(ARDUSUB_MOTOR_DIRECTION_LABELS) },
+    MOT_FV_CPLNG_K: { id: 'MOT_FV_CPLNG_K', label: 'Forward/Vertical Coupling', description: 'Forward/vertical to pitch decoupling factor. 0 to disable, 1.2 normal.', category: 'motors', minimum: 0, maximum: 1.5, step: 0.1 },
+
     SERVO_DSHOT_RATE: { id: 'SERVO_DSHOT_RATE', label: 'DShot Rate', description: 'How often DShot ESC frames are sent. 0 pins the rate to a fixed 1 kHz; the rest are multiples of the main loop rate.', category: 'outputs', minimum: 0, maximum: 4, rebootRequired: true, options: enumOptions(ARDUCOPTER_DSHOT_RATE_LABELS) },
     SERVO_DSHOT_ESC: { id: 'SERVO_DSHOT_ESC', label: 'ESC type (DShot commands)', description: 'Which DShot command set your ESC firmware understands. "None" disables ALL DShot special commands.', category: 'outputs', minimum: 0, maximum: 4, rebootRequired: true, options: enumOptions(ARDUCOPTER_DSHOT_ESC_TYPE_LABELS) },
     SERVO_BLH_AUTO: { id: 'SERVO_BLH_AUTO', label: 'BLHeli auto-enable', description: 'Auto-enable BLHeli/DShot passthrough + telemetry on all DShot outputs.', category: 'outputs', minimum: 0, maximum: 1, rebootRequired: true, options: enumOptions(ARDUCOPTER_BLH_AUTO_LABELS) },

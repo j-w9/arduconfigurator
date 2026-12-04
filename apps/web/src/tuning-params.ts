@@ -536,17 +536,17 @@ export const TUNING_SUB_RATE_GROUPS = [
   {
     id: 'roll',
     label: 'Roll Rate',
-    paramIds: ['ATC_RAT_RLL_P', 'ATC_RAT_RLL_I', 'ATC_RAT_RLL_D', 'ATC_RAT_RLL_FF', 'ATC_RAT_RLL_IMAX'] as const
+    paramIds: ['ATC_RAT_RLL_P', 'ATC_RAT_RLL_I', 'ATC_RAT_RLL_D', 'ATC_RAT_RLL_FF', 'ATC_RAT_RLL_IMAX', 'ATC_RAT_RLL_FLTT', 'ATC_RAT_RLL_FLTE', 'ATC_RAT_RLL_FLTD', 'ATC_RAT_RLL_SMAX'] as const
   },
   {
     id: 'pitch',
     label: 'Pitch Rate',
-    paramIds: ['ATC_RAT_PIT_P', 'ATC_RAT_PIT_I', 'ATC_RAT_PIT_D', 'ATC_RAT_PIT_FF', 'ATC_RAT_PIT_IMAX'] as const
+    paramIds: ['ATC_RAT_PIT_P', 'ATC_RAT_PIT_I', 'ATC_RAT_PIT_D', 'ATC_RAT_PIT_FF', 'ATC_RAT_PIT_IMAX', 'ATC_RAT_PIT_FLTT', 'ATC_RAT_PIT_FLTE', 'ATC_RAT_PIT_FLTD', 'ATC_RAT_PIT_SMAX'] as const
   },
   {
     id: 'yaw',
     label: 'Yaw Rate',
-    paramIds: ['ATC_RAT_YAW_P', 'ATC_RAT_YAW_I', 'ATC_RAT_YAW_FF', 'ATC_RAT_YAW_IMAX'] as const
+    paramIds: ['ATC_RAT_YAW_P', 'ATC_RAT_YAW_I', 'ATC_RAT_YAW_FF', 'ATC_RAT_YAW_IMAX', 'ATC_RAT_YAW_FLTT', 'ATC_RAT_YAW_FLTE', 'ATC_RAT_YAW_SMAX'] as const
   }
 ] as const
 export const TUNING_SUB_ANGLE_PARAM_IDS = ['ATC_ANG_RLL_P', 'ATC_ANG_PIT_P', 'ATC_ANG_YAW_P'] as const

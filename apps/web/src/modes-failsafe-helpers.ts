@@ -182,7 +182,9 @@ export function buildNonCopterFailsafeRows(
       genericFailsafeRow(snapshot, 'Failsafe action', 'FS_TIMEOUT'),
       genericFailsafeRow(snapshot, 'Crash check', 'FS_CRASH_CHECK'),
       ...buildSharedBatteryFailsafeRows(snapshot),
-      genericFailsafeRow(snapshot, 'GCS failsafe', 'FS_GCS_ENABLE')
+      genericFailsafeRow(snapshot, 'GCS failsafe', 'FS_GCS_ENABLE'),
+      genericFailsafeRow(snapshot, 'EKF failsafe', 'FS_EKF_ACTION'),
+      genericFailsafeRow(snapshot, 'EKF failsafe', 'FS_EKF_THRESH')
     ]
   }
   // ArduSub — the leak failsafe is the single most safety-critical Sub
