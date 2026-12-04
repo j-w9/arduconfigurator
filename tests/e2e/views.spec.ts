@@ -6000,9 +6000,9 @@ test.describe('ArduRover / ArduSub demo', () => {
     await expect(page.getByText('Sub outputs', { exact: false })).toBeVisible()
     await expect(page.getByRole('img', { name: 'Schematic motor map preview' })).toHaveCount(0)
 
-    // The ESC & Protocol section is scoped to Copter and Plane (QuadPlane);
-    // a Sub does not render it at all — no ESC card, no honest-note fallback.
-    await expect(page.getByTestId('esc-protocol-noncopter-note')).toHaveCount(0)
+    // Sub now shows the ESC & Protocol section with a note pointing to
+    // Setup ▸ ESC & DShot for DShot protocol and BLHeli settings.
+    await expect(page.getByTestId('esc-protocol-noncopter-note')).toHaveCount(1)
 
     // Safety-critical: a connected Sub now sees its leak failsafe (it was
     // previously hidden behind the hardcoded Copter failsafe rows). Mock
