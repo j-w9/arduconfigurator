@@ -1374,7 +1374,9 @@ export function buildSetupFlowSections(inputs: SetupFlowSectionsInputs): SetupFl
             })
           }
           confirmationOutcome = radioConfirmation?.outcome
-          nextStep = 'Next: set the motor spin range, props off.'
+          nextStep = isCopterVehicle
+            ? 'Next: set the motor spin range, props off.'
+            : undefined
           break
         }
         case 'failsafe': {
@@ -1552,8 +1554,11 @@ export function buildSetupFlowSections(inputs: SetupFlowSectionsInputs): SetupFl
                       throttleFailsafe,
                       formatArducopterThrottleFailsafe
                     )}, ${batterySummary}.`
-          detail =
-            snapshot.liveVerification.batteryTelemetry.verified && snapshot.liveVerification.rcInput.verified
+          detail = failsafeVehicle === 'sub'
+            ? snapshot.liveVerification.batteryTelemetry.verified
+              ? 'Battery telemetry is live. Review the failsafes.'
+              : 'Keep battery telemetry live while you review.'
+            : snapshot.liveVerification.batteryTelemetry.verified && snapshot.liveVerification.rcInput.verified
               ? 'RC and battery are live. Review the failsafes.'
               : 'Keep RC and battery live while you review.'
           evidence = [
@@ -2424,7 +2429,9 @@ export function buildSetupFlowSections(inputs: SetupFlowSectionsInputs): SetupFl
       // The end of the bench phase is a handoff, not a trophy.
       return isCopterVehicle
         ? 'Setup on the bench is done. Next: props on, pack on, a first flight in Stabilize. Then Calibration ▸ Flight for hover throttle and tuning.'
-        : 'Setup on the bench is done. Next: a first careful test under power, in a safe area.'
+        : snapshot.vehicle?.vehicle === 'ArduSub'
+          ? 'Setup is done. Next: a first careful dive in Stabilize, in controlled water.'
+          : 'Setup on the bench is done. Next: a first careful test under power, in a safe area.'
     }
 
     let currentIncompleteSectionTitle: string | undefined
