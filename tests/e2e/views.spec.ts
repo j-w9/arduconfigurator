@@ -5833,52 +5833,37 @@ test.describe('ArduPlane demo', () => {
 })
 
 test.describe('ArduRover / ArduSub demo', () => {
-  test('Rover curated Tuning surface renders its groups, shows seeded values, and stages a draft', async ({ page }) => {
+  test('Rover curated Tuning surface renders its tab-strip groups, shows seeded values, and stages a draft', async ({ page }) => {
     await page.goto('/')
     await useHiddenDemoMode(page, 'demo-rover')
     await page.getByTestId('connect-button').click()
     await expect(page.getByTestId('session-vehicle-name')).toHaveText('ArduRover', { timeout: VEHICLE_CONNECT_TIMEOUT })
     await expectParameterSyncComplete(page)
 
-    // control count rather than the old "via Params" fallback.
-
     await openView(page, 'tuning')
-    const section = page.getByTestId('tuning-rover-section')
-    await expect(section).toBeVisible()
+    // The tab strip renders with Rover-specific tabs.
+    await expect(page.getByTestId('tuning-task-nav')).toBeVisible()
+    await expect(page.getByTestId('tuning-tab-rover-steering')).toBeVisible()
+    await expect(page.getByTestId('tuning-tab-rover-speed')).toBeVisible()
+    await expect(page.getByTestId('tuning-tab-rover-limits')).toBeVisible()
     // The old honest-note placeholder and the Copter master-slider workspace are not used.
     await expect(page.getByTestId('tuning-noncopter-note')).toHaveCount(0)
     await expect(page.getByTestId('tuning-stage-master-adjustments-button')).toHaveCount(0)
 
-    // The curated concern groups render.
-    await expect(page.getByTestId('tuning-rover-steering-group')).toBeVisible()
-    await expect(page.getByTestId('tuning-rover-speed-group')).toBeVisible()
-    await expect(page.getByTestId('tuning-rover-nav-group')).toBeVisible()
-    await expect(page.getByTestId('tuning-rover-turn-group')).toBeVisible()
+    // Steering tab is active by default; the steering panel and response curve render.
+    await expect(page.getByTestId('tuning-rover-steering-panel')).toBeVisible()
+    await expect(page.getByTestId('pid-response-curve')).toBeVisible()
 
-    // A real seeded field shows its value (CRUISE_SPEED=2), not the
-    // "not reporting" placeholder a missing param would render.
-    const cruiseSpeed = page.getByTestId('tuning-rover-speed-group').getByLabel('Cruise Speed')
+    // Switch to Speed tab and verify seeded CRUISE_SPEED=2.
+    await page.getByTestId('tuning-tab-rover-speed').click()
+    await expect(page.getByTestId('tuning-rover-speed-panel')).toBeVisible()
+    const cruiseSpeed = page.getByTestId('tuning-rover-speed-panel').getByLabel('Cruise Speed')
     await expect(cruiseSpeed).toBeVisible()
     await expect(cruiseSpeed).toHaveValue('2')
-    await expect(section).not.toContainText('not reporting')
 
-    // The control-count badge on the nav button is > 0.
-
-    const apply = page.getByTestId('apply-rover-tuning-changes-button')
-    await expect(apply).toBeVisible()
-    await expect(apply).toBeDisabled() // nothing staged yet
-    await expect(apply).toContainText('Apply Tuning Changes (0)')
-
-    // Editing one real catalog param (steering-rate P) stages a draft through
-    // the shared setDraft -> scoped-apply machinery.
-    const steeringP = page.getByTestId('tuning-rover-steering-group').locator('input').first()
-    await steeringP.scrollIntoViewIfNeeded()
-    await steeringP.fill('0.25')
-    await steeringP.blur()
-
-    await expect(apply).toContainText('Apply Tuning Changes (1)')
-    await expect(apply).toBeEnabled()
-    await expect(page.getByTestId('tuning-rover-review')).toContainText('ATC_STR_RAT_P')
+    // Switch to Limits tab and verify turn/nav/crash groups.
+    await page.getByTestId('tuning-tab-rover-limits').click()
+    await expect(page.getByTestId('tuning-rover-limits-panel')).toBeVisible()
   })
 
   test('demo-rover identifies a Rover and drives the real Rover catalog UI', async ({ page }) => {

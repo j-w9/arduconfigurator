@@ -25276,6 +25276,59 @@ button.plot-side-list__name {
   letter-spacing: normal;
   font-weight: 400;
 }
+.pid-response-curve {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.pid-response-curve__label {
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.pid-response-curve__svg {
+  width: 100%;
+  height: auto;
+  max-width: 320px;
+}
+.pid-response-curve__bg {
+  fill: var(--surface-2, #1a1a2e);
+  rx: 2;
+}
+.pid-response-curve__target {
+  stroke: var(--text-muted);
+  stroke-width: 1;
+  stroke-dasharray: 4 3;
+  opacity: 0.4;
+}
+.pid-response-curve__step {
+  stroke: var(--text-muted);
+  stroke-width: 1;
+  stroke-dasharray: 2 2;
+  opacity: 0.3;
+}
+.pid-response-curve__line {
+  fill: none;
+  stroke: var(--accent, #22d3ee);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+.pid-response-curve__axis-label {
+  font-size: 9px;
+  fill: var(--text-muted);
+}
+.rover-tuning-pid-layout {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: var(--space-4);
+  align-items: start;
+}
+@media (max-width: 640px) {
+  .rover-tuning-pid-layout {
+    grid-template-columns: 1fr;
+  }
+}
 .pid-scale {
   display: flex;
   flex-wrap: wrap;
