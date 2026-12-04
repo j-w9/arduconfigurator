@@ -859,6 +859,25 @@ export function OutputsSection(props: OutputsSectionProps): ReactElement {
                   </div>
                 )
               ) : null}
+              {showTask('direction-test') && !isCopterVehicle && !isQuadPlane ? (
+                <div className="outputs-task-panel outputs-task-panel--stack" data-outputs-task="direction-test">
+                  <section className="bf-gui-box" id={OUTPUTS_BENCH_TARGET_ID}>
+                    <div className="bf-gui-box__titlebar">
+                      <strong>Bench test</strong>
+                    </div>
+                    <div className="bf-gui-box__body">
+                      <p className="bf-note">
+                        Verify each output responds correctly to transmitter input before operating.
+                        {isRoverVehicle
+                          ? ' Steering should track the stick and throttle should drive forward. Reverse any motor running the wrong way with DShot reverse below, or swap leads.'
+                          : isSubVehicle
+                            ? ' Each thruster should respond to the correct joystick axis. Reverse any thruster spinning the wrong way with the direction toggles below.'
+                            : ' Control surfaces should deflect in the correct direction. Reverse any that move backwards in the Servos tab.'}
+                      </p>
+                    </div>
+                  </section>
+                </div>
+              ) : null}
               {showTask('direction-test') && (isCopterVehicle || isQuadPlane) ? (
                 <div className="outputs-task-panel outputs-task-panel--stack" data-outputs-task="direction-test">
                   <section className="bf-gui-box" id={OUTPUTS_BENCH_TARGET_ID}>
