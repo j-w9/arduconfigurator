@@ -20,11 +20,22 @@ export type TuningTaskId =
   | 'log-tuning'
   | 'filter-review'
   | 'tuning-plan'
+  // Plane tabs
+  | 'plane-rates'
+  | 'plane-tecs'
+  | 'plane-nav'
+  | 'plane-vtol'
+  | 'plane-autotune'
   // Rover tabs
   | 'rover-steering'
   | 'rover-speed'
   | 'rover-limits'
   | 'rover-sailing'
+  // Sub tabs
+  | 'sub-attitude'
+  | 'sub-depth'
+  | 'sub-pilot'
+  | 'sub-outputs'
 
 export interface TuningTaskCard {
   id: TuningTaskId

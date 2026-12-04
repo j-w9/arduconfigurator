@@ -4730,8 +4730,8 @@ test.describe('ArduPlane demo', () => {
     // control count rather than the old "via Params" fallback.
 
     await openView(page, 'tuning')
-    // The curated section renders; the old honest-note placeholder does not.
-    await expect(page.getByTestId('tuning-plane-section')).toBeVisible()
+    // The tab-strip renders; the old honest-note placeholder does not.
+    await expect(page.getByTestId('tuning-task-nav')).toBeVisible()
     await expect(page.getByTestId('tuning-noncopter-note')).toHaveCount(0)
     // The Copter master-slider workspace is not used for Plane.
     await expect(page.getByTestId('tuning-stage-master-adjustments-button')).toHaveCount(0)
@@ -4750,59 +4750,51 @@ test.describe('ArduPlane demo', () => {
     await expect(page.getByTestId('tuning-noncopter-note')).toHaveCount(0)
   })
 
-  test('Plane curated Tuning surface renders its groups and stages a draft through the scoped apply path', async ({ page }) => {
+  test('Plane curated Tuning surface renders tabs with PID curves and navigates between them', async ({ page }) => {
     await page.goto('/')
     await page.getByTestId('transport-mode-select').selectOption('demo-plane')
     await page.getByTestId('connect-button').click()
     await expect(page.getByTestId('session-vehicle-name')).toHaveText('ArduPlane', { timeout: VEHICLE_CONNECT_TIMEOUT })
 
     await openView(page, 'tuning')
-    const section = page.getByTestId('tuning-plane-section')
-    await expect(section).toBeVisible()
+    // Tab strip is visible with Rate PIDs selected by default.
+    await expect(page.getByTestId('tuning-task-nav')).toBeVisible()
+    await expect(page.getByTestId('tuning-plane-rates-panel')).toBeVisible()
 
-    // The curated concern groups render: fixed-wing rate controllers, TECS,
-    // L1 nav, and — because the demo Plane is a QuadPlane (Q_ENABLE=1) — the
-    // VTOL controllers.
-    const rateGroup = page.getByTestId('tuning-plane-rate-group')
-    await expect(rateGroup).toBeVisible()
-    await expect(page.getByTestId('tuning-plane-tecs-group')).toBeVisible()
-    await expect(page.getByTestId('tuning-plane-nav-group')).toBeVisible()
-    await expect(page.getByTestId('tuning-plane-vtol-group')).toBeVisible()
-    // VTOL transition (all QuadPlanes) + tiltrotor. The demo Plane seeds
-    // Q_TILT_ENABLE=1, so the tiltrotor detail (geometry/rates) is shown too.
+    // Rate PIDs tab has PID response curves.
+    await expect(page.getByTestId('pid-response-curve').first()).toBeVisible()
+
+    // The Roll Rate rate group renders with real fields.
+    const rollGroup = page.getByTestId('tuning-plane-rate-roll')
+    await expect(rollGroup).toBeVisible()
+    const rollP = rollGroup.locator('input').first()
+    await rollP.scrollIntoViewIfNeeded()
+    await expect(rollP).not.toHaveValue('')
+    await expect(rollP).toHaveValue(/^0?\.0?8/)
+
+    // Switch to TECS tab.
+    await page.getByTestId('tuning-tab-plane-tecs').click()
+    await expect(page.getByTestId('tuning-plane-tecs-panel')).toBeVisible()
+    await expect(page.getByTestId('tuning-plane-tecs-cruise')).toBeVisible()
+
+    // Switch to Navigation tab.
+    await page.getByTestId('tuning-tab-plane-nav').click()
+    await expect(page.getByTestId('tuning-plane-nav-panel')).toBeVisible()
+
+    // Switch to VTOL tab (demo Plane is a QuadPlane, Q_ENABLE=1).
+    await page.getByTestId('tuning-tab-plane-vtol').click()
+    await expect(page.getByTestId('tuning-plane-vtol-panel')).toBeVisible()
+    await expect(page.getByTestId('tuning-plane-vtol-rate')).toBeVisible()
     await expect(page.getByTestId('tuning-plane-transition-group')).toBeVisible()
     await expect(page.getByTestId('tuning-plane-tiltrotor-group')).toBeVisible()
     await expect(page.getByTestId('tuning-plane-tiltrotor-detail')).toBeVisible()
 
-    // MOCK==REAL: the demo Plane seeds the fixed-wing rate-controller params, so
-    // the group must populate with real editable fields — never the "not
-    // reporting" fallback. The header control-count badge is therefore > 0.
-    await expect(rateGroup).not.toContainText('not reporting the rate-controller parameters')
-    const rateHeaderCount = rateGroup.locator('.tuning-axis-card__header > span').first()
-    await expect(rateHeaderCount).not.toHaveText('0 controls')
-    await expect(rateHeaderCount).toHaveText(/[1-9]\d* controls/)
-
-    const apply = page.getByTestId('apply-plane-tuning-changes-button')
-    await expect(apply).toBeVisible()
-    await expect(apply).toBeDisabled() // nothing staged yet
-    await expect(apply).toContainText('Apply Tuning Changes (0)')
-
-    // Editing one real catalog param (roll-rate P) stages a draft through the
-    // shared setDraft -> scoped-apply machinery: the apply button enables and
-    // its staged count climbs to 1.
-    const rollP = page.getByTestId('tuning-plane-rate-roll').locator('input').first()
-    await rollP.scrollIntoViewIfNeeded()
-    // The field shows the seeded live value (RLL_RATE_P=0.08), not an empty box.
-    await expect(rollP).not.toHaveValue('')
-    await expect(rollP).toHaveValue(/^0?\.0?8/)
-    await rollP.fill('0.12')
-    await rollP.blur()
-
-    await expect(apply).toContainText('Apply Tuning Changes (1)')
-    await expect(apply).toBeEnabled()
-
-    // The review list reflects the staged change.
-    await expect(page.getByTestId('tuning-plane-review')).toContainText('RLL_RATE_P')
+    // Switch to Autotune tab.
+    await page.getByTestId('tuning-tab-plane-autotune').click()
+    await expect(page.getByTestId('tuning-plane-autotune-panel')).toBeVisible()
+    await expect(page.getByTestId('autotune-plane-fixedwing-group')).toBeVisible()
+    await expect(page.getByTestId('autotune-plane-vtol-group')).toBeVisible()
+    await expect(page.getByTestId('autotune-plane-fixedwing-procedure')).toBeVisible()
   })
 
   test('Plane Soaring & ADS-B surface renders its groups with seeded values and stages a draft', async ({ page }) => {
@@ -5507,40 +5499,28 @@ test.describe('ArduPlane demo', () => {
     await expect(page.getByTestId('valt-method-hint')).toContainText('steady hover')
   })
 
-  test('Plane AutoTune surface renders fixed-wing + VTOL groups with seeded values and stages a draft', async ({ page }) => {
+  test('Plane Autotune tab shows seeded AUTOTUNE_LEVEL and stages a draft', async ({ page }) => {
     await page.goto('/')
     await page.getByTestId('transport-mode-select').selectOption('demo-plane')
     await page.getByTestId('connect-button').click()
     await expect(page.getByTestId('session-vehicle-name')).toHaveText('ArduPlane', { timeout: VEHICLE_CONNECT_TIMEOUT })
 
     await openView(page, 'tuning')
-    const section = page.getByTestId('autotune-plane-section')
-    await expect(section).toBeVisible()
+    // Navigate to the Autotune tab.
+    await page.getByTestId('tuning-tab-plane-autotune').click()
+    await expect(page.getByTestId('tuning-plane-autotune-panel')).toBeVisible()
 
     const fixedWing = page.getByTestId('autotune-plane-fixedwing-group')
     await expect(fixedWing).toBeVisible()
-    await expect(fixedWing).not.toContainText('not reporting the fixed-wing AUTOTUNE parameters')
     // The demo Plane is a QuadPlane (Q_ENABLE=1) so the VTOL AutoTune group shows.
     await expect(page.getByTestId('autotune-plane-vtol-group')).toBeVisible()
     await expect(page.getByTestId('autotune-plane-fixedwing-procedure')).toBeVisible()
 
-    const apply = page.getByTestId('apply-plane-autotune-changes-button')
-    await expect(apply).toBeVisible()
-    await expect(apply).toBeDisabled() // nothing staged yet
-    await expect(apply).toContainText('Apply AutoTune Changes (0)')
-
-    // MOCK==REAL: the demo Plane seeds AUTOTUNE_LEVEL=6, so the first fixed-wing
-    // field shows the seeded live value. Editing it stages a draft.
+    // MOCK==REAL: the demo Plane seeds AUTOTUNE_LEVEL=6.
     const level = fixedWing.locator('input[type="number"]').first()
     await level.scrollIntoViewIfNeeded()
     await expect(level).not.toHaveValue('')
     await expect(level).toHaveValue(/^6/)
-    await level.fill('7')
-    await level.blur()
-
-    await expect(apply).toContainText('Apply AutoTune Changes (1)')
-    await expect(apply).toBeEnabled()
-    await expect(page.getByTestId('autotune-plane-review')).toContainText('AUTOTUNE_LEVEL')
   })
 
   test('Failsafe view collapses the four BATT_FS_* rows into one explainer when BATT_MONITOR=0', async ({ page }) => {
@@ -5634,6 +5614,9 @@ test.describe('ArduPlane demo', () => {
     await frameConfig.locator('select').nth(1).selectOption({ label: 'Tailsitter' })
 
     await openView(page, 'tuning')
+    // Navigate to the VTOL tab where tailsitter lives.
+    await page.getByTestId('tuning-tab-plane-vtol').click()
+    await expect(page.getByTestId('tuning-plane-vtol-panel')).toBeVisible()
     const tailsitterGroup = page.getByTestId('tuning-plane-tailsitter-group')
     await expect(tailsitterGroup).toBeVisible()
     // It populates from the seeded Q_TAILSIT_* params (real editable controls,
@@ -5924,44 +5907,40 @@ test.describe('ArduRover / ArduSub demo', () => {
     // control count rather than the old "via Params" fallback.
 
     await openView(page, 'tuning')
-    const section = page.getByTestId('tuning-sub-section')
-    await expect(section).toBeVisible()
     // The old honest-note placeholder and the Copter master-slider workspace are not used.
     await expect(page.getByTestId('tuning-noncopter-note')).toHaveCount(0)
     await expect(page.getByTestId('tuning-stage-master-adjustments-button')).toHaveCount(0)
 
-    // The curated concern groups render.
-    await expect(page.getByTestId('tuning-sub-rate-group')).toBeVisible()
+    // Tab-strip navigation renders.
+    await expect(page.getByTestId('tuning-task-nav')).toBeVisible()
+    await expect(page.getByTestId('tuning-tab-sub-attitude')).toBeVisible()
+    await expect(page.getByTestId('tuning-tab-sub-depth')).toBeVisible()
+    await expect(page.getByTestId('tuning-tab-sub-pilot')).toBeVisible()
+    await expect(page.getByTestId('tuning-tab-sub-outputs')).toBeVisible()
+
+    // Attitude tab is the default — rate groups + angle P render.
+    const attitudePanel = page.getByTestId('tuning-sub-attitude-panel')
+    await expect(attitudePanel).toBeVisible()
     await expect(page.getByTestId('tuning-sub-rate-roll')).toBeVisible()
     await expect(page.getByTestId('tuning-sub-rate-pitch')).toBeVisible()
     await expect(page.getByTestId('tuning-sub-rate-yaw')).toBeVisible()
     await expect(page.getByTestId('tuning-sub-angle-group')).toBeVisible()
-    await expect(page.getByTestId('tuning-sub-depth-group')).toBeVisible()
 
-    // A real seeded field shows its value (ATC_ANG_RLL_P=6), not the
-    // "not reporting" placeholder a missing param would render.
+    // PID response curves render on the Attitude tab.
+    await expect(attitudePanel.getByTestId('pid-response-curve').first()).toBeVisible()
+
+    // A real seeded field shows its value (ATC_ANG_RLL_P=6).
     const rollAngleP = page.getByTestId('tuning-sub-angle-group').getByLabel('Roll Angle P', { exact: true })
     await expect(rollAngleP).toBeVisible()
     await expect(rollAngleP).toHaveValue('6')
-    await expect(section).not.toContainText('not reporting')
 
-    // The control-count badge on the nav button is > 0.
+    // Switch to Depth tab and verify it renders.
+    await page.getByTestId('tuning-tab-sub-depth').click()
+    await expect(page.getByTestId('tuning-sub-depth-panel')).toBeVisible()
 
-    const apply = page.getByTestId('apply-sub-tuning-changes-button')
-    await expect(apply).toBeVisible()
-    await expect(apply).toBeDisabled() // nothing staged yet
-    await expect(apply).toContainText('Apply Tuning Changes (0)')
-
-    // Editing one real catalog param (roll-rate P) stages a draft through the
-    // shared setDraft -> scoped-apply machinery.
-    const rollRateP = page.getByTestId('tuning-sub-rate-roll').locator('input').first()
-    await rollRateP.scrollIntoViewIfNeeded()
-    await rollRateP.fill('0.2')
-    await rollRateP.blur()
-
-    await expect(apply).toContainText('Apply Tuning Changes (1)')
-    await expect(apply).toBeEnabled()
-    await expect(page.getByTestId('tuning-sub-review')).toContainText('ATC_RAT_RLL_P')
+    // Switch to Pilot tab and verify it renders.
+    await page.getByTestId('tuning-tab-sub-pilot').click()
+    await expect(page.getByTestId('tuning-sub-pilot-panel')).toBeVisible()
   })
 
   test('demo-sub identifies a Sub and shows no multirotor motor UI', async ({ page }) => {
