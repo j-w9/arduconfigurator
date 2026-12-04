@@ -3221,7 +3221,6 @@ export function App() {
     planeAutotuneDraftEntries,
     planeAutotuneStagedDrafts,
     planeAutotuneInvalidDrafts,
-    roverTuningDraftEntries,
     roverTuningStagedDrafts,
     roverTuningInvalidDrafts,
     subTuningDraftEntries,
@@ -10776,16 +10775,9 @@ export function App() {
       {activeViewId === 'tuning' && isRoverVehicle ? (
         <TuningRoverSection
           snapshot={snapshot}
-          canApplyDraftParameters={canApplyDraftParameters}
-          busyAction={busyAction}
           editedValues={editedValues}
           parameterDraftById={parameterDraftById}
-          roverTuningDraftEntries={roverTuningDraftEntries}
-          roverTuningStagedDrafts={roverTuningStagedDrafts}
-          roverTuningInvalidDrafts={roverTuningInvalidDrafts}
           setDraft={setDraft}
-          handleApplyScopedParameterDrafts={handleApplyScopedParameterDrafts}
-          handleDiscardScopedParameterDrafts={handleDiscardScopedParameterDrafts}
         />
       ) : null}
 

@@ -20,6 +20,11 @@ export type TuningTaskId =
   | 'log-tuning'
   | 'filter-review'
   | 'tuning-plan'
+  // Rover tabs
+  | 'rover-steering'
+  | 'rover-speed'
+  | 'rover-limits'
+  | 'rover-sailing'
 
 export interface TuningTaskCard {
   id: TuningTaskId
