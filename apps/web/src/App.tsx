@@ -1298,7 +1298,7 @@ export function App() {
   const previousConnectionKindRef = useRef(snapshot.connection.kind)
   const previousGuidedSectionRef = useRef<string | undefined>(undefined)
   const boardCatalogEntry = useMemo(() => findBoardCatalogEntry(snapshot.hardware.board?.boardType), [snapshot.hardware.board?.boardType])
-  const rcChannelDisplays = buildRcChannelDisplays(snapshot)
+  const rcChannelDisplays = buildRcChannelDisplays(snapshot, 8, snapshot.vehicle?.vehicle)
   const airframe = deriveAirframe(snapshot, snapshot.vehicle?.vehicle)
   // "DroneCAN peripheral selected but CAN bus off" detector — fires on both
   // synced values AND staged drafts so the prompt appears the moment a user

@@ -2,7 +2,7 @@
 // decomposition. Pure functions that build the per-channel display rows the
 // Receiver tab renders from the live RC snapshot + RCn_* parameters.
 
-import type { ConfiguratorSnapshot } from '@arduconfig/ardupilot-core'
+import type { ConfiguratorSnapshot, VehicleIdentity } from '@arduconfig/ardupilot-core'
 
 import { readParameterValue, readRoundedParameter } from './selectors/parameter-read'
 
@@ -23,16 +23,38 @@ export function clamp01(value: number): number {
 // remap these via RCMAP_* (defaults: roll=1, pitch=2, throttle=3, yaw=4), so the
 // role labels must follow the params — not a hardcoded 1-4 — or a remapped TX
 // shows the wrong roles on every channel.
-const AXIS_RCMAP: ReadonlyArray<{ param: string; defaultChannel: number; role: string }> = [
+type VehicleClass = VehicleIdentity['vehicle']
+
+interface AxisMapping { param: string; defaultChannel: number; role: string }
+
+const DEFAULT_AXIS_RCMAP: ReadonlyArray<AxisMapping> = [
   { param: 'RCMAP_ROLL', defaultChannel: 1, role: 'Roll' },
   { param: 'RCMAP_PITCH', defaultChannel: 2, role: 'Pitch' },
   { param: 'RCMAP_THROTTLE', defaultChannel: 3, role: 'Throttle' },
   { param: 'RCMAP_YAW', defaultChannel: 4, role: 'Yaw' }
 ]
 
-export function buildRcmapRoleByChannel(snapshot: ConfiguratorSnapshot): Map<number, string> {
+const ROVER_AXIS_RCMAP: ReadonlyArray<AxisMapping> = [
+  { param: 'RCMAP_ROLL', defaultChannel: 1, role: 'Steering' },
+  { param: 'RCMAP_THROTTLE', defaultChannel: 3, role: 'Throttle' },
+]
+
+const SUB_AXIS_RCMAP: ReadonlyArray<AxisMapping> = [
+  { param: 'RCMAP_ROLL', defaultChannel: 1, role: 'Lateral' },
+  { param: 'RCMAP_PITCH', defaultChannel: 2, role: 'Forward' },
+  { param: 'RCMAP_THROTTLE', defaultChannel: 3, role: 'Throttle' },
+  { param: 'RCMAP_YAW', defaultChannel: 4, role: 'Yaw' },
+]
+
+function axisRcmapForVehicle(vehicle: VehicleClass | undefined): ReadonlyArray<AxisMapping> {
+  if (vehicle === 'ArduRover') return ROVER_AXIS_RCMAP
+  if (vehicle === 'ArduSub') return SUB_AXIS_RCMAP
+  return DEFAULT_AXIS_RCMAP
+}
+
+export function buildRcmapRoleByChannel(snapshot: ConfiguratorSnapshot, vehicle?: VehicleClass): Map<number, string> {
   const roleByChannel = new Map<number, string>()
-  for (const axis of AXIS_RCMAP) {
+  for (const axis of axisRcmapForVehicle(vehicle)) {
     const channel = readRoundedParameter(snapshot, axis.param) ?? axis.defaultChannel
     if (channel >= 1 && channel <= 16) {
       roleByChannel.set(channel, axis.role)
@@ -83,10 +105,10 @@ export function derivePrimaryStickChannels(snapshot: ConfiguratorSnapshot): Set<
   return new Set<number>(buildRcmapRoleByChannel(snapshot).keys())
 }
 
-export function buildRcChannelDisplays(snapshot: ConfiguratorSnapshot, visibleCount = 8): RcChannelDisplay[] {
+export function buildRcChannelDisplays(snapshot: ConfiguratorSnapshot, visibleCount = 8, vehicle?: VehicleClass): RcChannelDisplay[] {
   const modeChannelNumber = getModeChannelNumber(snapshot)
   const assignedRcOptionChannels = deriveAssignedRcOptionChannels(snapshot)
-  const rcmapRoleByChannel = buildRcmapRoleByChannel(snapshot)
+  const rcmapRoleByChannel = buildRcmapRoleByChannel(snapshot, vehicle)
   const highestAssignedChannel = Math.max(0, ...assignedRcOptionChannels.keys())
   const channelCount = Math.max(visibleCount, snapshot.liveVerification.rcInput.channelCount, modeChannelNumber ?? 0, highestAssignedChannel)
 
