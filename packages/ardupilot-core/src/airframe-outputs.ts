@@ -71,8 +71,14 @@ export function deriveArducopterAirframe(snapshot: ConfiguratorSnapshot): Airfra
 // arrive in later frame-awareness phases; this keeps Copter byte-identical.
 const NON_COPTER_AIRFRAME_LABEL: Partial<Record<VehicleClass, string>> = {
   ArduPlane: 'Fixed-wing / QuadPlane',
-  ArduRover: 'Rover',
   ArduSub: 'Sub',
+}
+
+const ROVER_FRAME_CLASS_LABEL: Record<number, string> = {
+  0: 'Rover',
+  1: 'Rover',
+  2: 'Boat',
+  3: 'BalanceBot',
 }
 
 function roundedParameter(snapshot: ConfiguratorSnapshot, id: string): number | undefined {
@@ -80,8 +86,11 @@ function roundedParameter(snapshot: ConfiguratorSnapshot, id: string): number | 
   return parameter ? Math.round(parameter.value) : undefined
 }
 
-// ArduPlane subtype from the live params: fixed-wing vs the three VTOL flavours.
-// Before Q_ENABLE has synced we keep the generic label rather than guess.
+function arduroverAirframeLabel(snapshot: ConfiguratorSnapshot): string {
+  const frameClass = roundedParameter(snapshot, 'FRAME_CLASS')
+  return ROVER_FRAME_CLASS_LABEL[frameClass ?? 1] ?? 'Rover'
+}
+
 function arduplaneAirframeLabel(snapshot: ConfiguratorSnapshot): string {
   const qEnable = roundedParameter(snapshot, 'Q_ENABLE')
   if (qEnable === undefined) {
@@ -104,7 +113,13 @@ export function deriveAirframe(
   vehicle: VehicleClass | undefined
 ): AirframeSummary {
   const nonCopterLabel =
-    vehicle === 'ArduPlane' ? arduplaneAirframeLabel(snapshot) : vehicle ? NON_COPTER_AIRFRAME_LABEL[vehicle] : undefined
+    vehicle === 'ArduPlane'
+      ? arduplaneAirframeLabel(snapshot)
+      : vehicle === 'ArduRover'
+        ? arduroverAirframeLabel(snapshot)
+        : vehicle
+          ? NON_COPTER_AIRFRAME_LABEL[vehicle]
+          : undefined
   if (nonCopterLabel !== undefined) {
     // QuadPlane: expose Q_FRAME_CLASS/Q_FRAME_TYPE so the motor diagram
     // can draw the VTOL motor layout from the same FRAME_MOTOR_LAYOUTS
