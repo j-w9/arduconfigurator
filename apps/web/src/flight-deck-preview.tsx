@@ -502,6 +502,74 @@ function createRoverModel(): THREE.Group {
   return group
 }
 
+function createBoatModel(): THREE.Group {
+  const group = new THREE.Group()
+
+  const hullMat = new THREE.MeshStandardMaterial({ color: 0x1f2430, metalness: 0.3, roughness: 0.6 })
+  const deckMat = new THREE.MeshStandardMaterial({ color: 0x5a5e66, metalness: 0.2, roughness: 0.5 })
+  const elecMat = new THREE.MeshStandardMaterial({ color: 0x141a24, metalness: 0.3, roughness: 0.4 })
+  const accentMat = new THREE.MeshStandardMaterial({ color: 0x61d9fb, metalness: 0.12, roughness: 0.35 })
+  const trimMat = new THREE.MeshStandardMaterial({ color: 0xd9dee6, metalness: 0.1, roughness: 0.4 })
+
+  const HULL_HL = 1.70, BEAM = 1.10, DEPTH = 0.36, DECK_Y = 0.06, FREEBOARD = 0.22
+
+  const box = (mat: THREE.Material, x: number, y: number, z: number, w: number, h: number, d: number) => {
+    const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat)
+    m.position.set(x, y, z)
+    group.add(m)
+  }
+
+  // Hull body (simplified as tapered boxes)
+  box(hullMat, 0, -DEPTH / 2, 0, BEAM * 2, DEPTH, HULL_HL * 1.4)
+  box(hullMat, 0, -DEPTH / 2, -HULL_HL * 0.75, BEAM * 1.1, DEPTH, HULL_HL * 0.5)
+  box(hullMat, 0, -DEPTH * 0.35, -HULL_HL * 0.95, BEAM * 0.36, DEPTH * 0.6, HULL_HL * 0.16)
+  box(hullMat, 0, -DEPTH * 0.25, HULL_HL, BEAM * 1.7, DEPTH * 0.76, 0.06)
+
+  // Keel
+  box(hullMat, 0, -DEPTH, 0, 0.06, 0.04, HULL_HL * 0.85)
+
+  // Deck
+  box(deckMat, 0, DECK_Y, -0.10, BEAM * 1.84, 0.06, HULL_HL * 1.44)
+  box(deckMat, 0, DECK_Y + 0.02, -HULL_HL * 0.55, BEAM * 1.1, 0.06, HULL_HL * 0.44)
+
+  // Gunwales
+  for (const xs of [-1, 1]) {
+    box(trimMat, xs * BEAM * 0.94, DECK_Y + FREEBOARD / 2, -0.10, 0.08, FREEBOARD, HULL_HL * 1.44)
+    box(accentMat, xs * BEAM * 0.98, 0.0, -0.05, 0.04, 0.06, HULL_HL * 1.3)
+  }
+  box(trimMat, 0, DECK_Y + FREEBOARD / 2, HULL_HL * 0.62, BEAM * 1.76, FREEBOARD, 0.06)
+
+  // Console / cabin
+  box(elecMat, 0, DECK_Y + 0.18, -0.30, 0.60, 0.28, 0.56)
+  box(accentMat, 0, DECK_Y + 0.34, -0.52, 0.56, 0.20, 0.04)
+  box(elecMat, 0, DECK_Y + 0.32, -0.30, 0.52, 0.04, 0.40)
+
+  // Equipment bay (aft)
+  box(elecMat, 0, DECK_Y + 0.10, 0.30, 0.68, 0.16, 0.60)
+
+  // Outboard motor
+  box(hullMat, 0, -0.10, HULL_HL + 0.08, 0.20, 0.28, 0.16)
+  const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.36, 10), hullMat)
+  shaft.position.set(0, -0.28, HULL_HL + 0.08)
+  group.add(shaft)
+  box(hullMat, 0, 0.08, HULL_HL + 0.08, 0.16, 0.12, 0.12)
+
+  // GPS mast + dome
+  const gpsMast = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.44, 8), accentMat)
+  gpsMast.position.set(0, DECK_Y + 0.36, 0.10)
+  group.add(gpsMast)
+  const gpsDome = new THREE.Mesh(new THREE.SphereGeometry(0.08, 10, 6, 0, Math.PI * 2, 0, Math.PI / 2), accentMat)
+  gpsDome.position.set(0, DECK_Y + 0.58, 0.10)
+  group.add(gpsDome)
+
+  // Radio antenna
+  const ant = new THREE.Mesh(new THREE.CylinderGeometry(0.01, 0.006, 0.56, 6), accentMat)
+  ant.position.set(0.30, DECK_Y + 0.30, 0.50)
+  group.add(ant)
+
+  return group
+}
+
 // Procedural fallback mirrors scripts/generate-sub-gltf.mjs (BlueROV2-style).
 function createSubModel(): THREE.Group {
   const sub = new THREE.Group()
@@ -638,6 +706,9 @@ function createProceduralModel(modelFile: string, liftLayout: LiftLayout = []): 
   if (modelFile === 'rover') {
     return createRoverModel()
   }
+  if (modelFile === 'boat') {
+    return createBoatModel()
+  }
   if (modelFile === 'sub') {
     return createSubModel()
   }
@@ -734,6 +805,8 @@ function modelFileForAirframe(
     return isVtol ? 'alti' : 'bixler'
   }
   if (vehicle.includes('rover') || vehicle.includes('boat')) {
+    const roverClass = frameClassLabel?.toLowerCase() ?? ''
+    if (roverClass.includes('boat')) return 'boat'
     return 'rover'
   }
   if (vehicle.includes('sub')) {
