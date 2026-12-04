@@ -335,3 +335,30 @@ export const ARDUSUB_BATTERY_FAILSAFE_ACTION_LABELS: Record<number, string> = {
   2: 'Disarm',
   3: 'Enter surface mode'
 }
+
+// sourced from ArduPilot libraries/AP_LeakDetector/AP_LeakDetector.cpp @Values
+export const ARDUSUB_LEAK_PIN_LABELS: Record<number, string> = {
+  '-1': 'Disabled',
+  13: 'Pixhawk 3.3V ADC1',
+  14: 'Pixhawk 3.3V ADC2',
+  15: 'Pixhawk 6.6V ADC',
+  27: 'Navigator Built-In',
+  50: 'AUX1',
+  51: 'AUX2',
+  52: 'AUX3',
+  53: 'AUX4',
+  54: 'AUX5',
+  55: 'AUX6'
+}
+
+// sourced from ArduPilot libraries/AP_LeakDetector/AP_LeakDetector.cpp @Values
+export const ARDUSUB_LEAK_LOGIC_LABELS: Record<number, string> = {
+  0: 'Low',
+  1: 'High'
+}
+
+// sourced from ArduPilot libraries/AP_Motors/AP_Motors6DOF.cpp @Values
+export const ARDUSUB_MOTOR_DIRECTION_LABELS: Record<number, string> = {
+  1: 'Normal',
+  '-1': 'Reverse'
+}

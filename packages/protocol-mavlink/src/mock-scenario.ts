@@ -2090,6 +2090,21 @@ export const ardusubMockParameters: ParameterState = {
   // Gripper (disabled).
   GRIP_ENABLE: 0,
   GRIP_TYPE: 0,
+  // Leak detectors (1 enabled on Navigator built-in, 2+3 disabled).
+  LEAK1_PIN: 27,
+  LEAK1_LOGIC: 0,
+  LEAK2_PIN: -1,
+  LEAK2_LOGIC: 0,
+  LEAK3_PIN: -1,
+  LEAK3_LOGIC: 0,
+  // Per-thruster direction (all normal).
+  MOT_1_DIRECTION: 1,
+  MOT_2_DIRECTION: 1,
+  MOT_3_DIRECTION: 1,
+  MOT_4_DIRECTION: 1,
+  MOT_5_DIRECTION: 1,
+  MOT_6_DIRECTION: 1,
+  MOT_FV_CPLNG_K: 1,
   SERVO1_FUNCTION: 33, // Motor 1
   SERVO1_MIN: 1100,
   SERVO1_MAX: 1900,

@@ -110,6 +110,7 @@ export function useConfigSections(snapshot: ConfiguratorSnapshot) {
   // Frame class/type — present on Copter (and Heli); Plane/Rover use different
   // frame params, so gate on FRAME_CLASS actually being in the synced tree.
   const hasFrame = configParametersById.has('FRAME_CLASS')
+  const hasSubFrame = configParametersById.has('FRAME_CONFIG')
   const hasPlaneFrame = configParametersById.has('Q_ENABLE')
   // Pre-arm checks bitmask: ArduPilot 4.7 replaced ARMING_CHECK (checks to
   // PERFORM, with an "All" bit) with ARMING_SKIPCHK (checks to SKIP, inverted,
@@ -150,6 +151,19 @@ export function useConfigSections(snapshot: ConfiguratorSnapshot) {
               { paramId: 'Q_ENABLE', label: 'VTOL enable', digits: 0 },
               { paramId: 'Q_FRAME_CLASS', label: 'Frame class', digits: 0, showWhen: (v: EffectiveValue) => v('Q_ENABLE') === 1 },
               { paramId: 'Q_FRAME_TYPE', label: 'Frame type', digits: 0, showWhen: (v: EffectiveValue) => v('Q_ENABLE') === 1 }
+            ]
+          }
+        ]
+      : []),
+    ...(hasSubFrame
+      ? [
+          {
+            id: 'frame',
+            title: 'Frame',
+            description:
+              'Thruster layout. FRAME_CONFIG selects the motor mixing geometry — BlueROV2 is the most common vectored configuration. Changing this restructures the thruster outputs — reboot and re-verify thruster mapping before diving.',
+            fields: [
+              { paramId: 'FRAME_CONFIG', label: 'Vehicle class', digits: 0 }
             ]
           }
         ]
@@ -362,6 +376,7 @@ export function useConfigSections(snapshot: ConfiguratorSnapshot) {
     hasFastRate,
     fastRateOptions,
     hasFrame,
+    hasSubFrame,
     hasPlaneFrame,
     // hasCompass and configParametersById were MISSING here, and it was a real
     // bug, not a tidy-up: the compass card is gated on hasCompass and its extra
