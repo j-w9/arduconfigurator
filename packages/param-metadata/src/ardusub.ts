@@ -696,6 +696,12 @@ export const ardusubMetadata: FirmwareMetadataBundle = {
       actions: ['request-parameters']
     },
     {
+      id: 'ports',
+      title: 'Ports',
+      description: 'Check the serial port protocols match the connected peripherals.',
+      requiredParameters: ['SERIAL1_PROTOCOL', 'SERIAL2_PROTOCOL'],
+    },
+    {
       id: 'frame',
       title: 'Frame',
       description: 'Set FRAME_CONFIG to match the thruster layout.',

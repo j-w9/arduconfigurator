@@ -881,6 +881,18 @@ export const arduroverMetadata: FirmwareMetadataBundle = {
       actions: ['request-parameters']
     },
     {
+      id: 'ports',
+      title: 'Ports',
+      description: 'Check the serial port protocols match the connected peripherals.',
+      requiredParameters: ['SERIAL1_PROTOCOL', 'SERIAL2_PROTOCOL'],
+    },
+    {
+      id: 'airframe',
+      title: 'Airframe',
+      description: 'Confirm the frame class matches the vehicle (normal, boat, balancebot).',
+      requiredParameters: ['FRAME_CLASS']
+    },
+    {
       id: 'sensors',
       title: 'Sensors',
       description: 'Check the board orientation and compass.',
@@ -892,6 +904,13 @@ export const arduroverMetadata: FirmwareMetadataBundle = {
       title: 'Radio',
       description: 'Check the sticks and the mode channel.',
       requiredParameters: ['MODE_CH'],
+      requiredLiveSignals: ['rc-input'],
+    },
+    {
+      id: 'modes',
+      title: 'Drive Modes',
+      description: 'Confirm the mode switch selects the drive modes you expect.',
+      requiredParameters: ['MODE_CH', 'MODE1', 'MODE2', 'MODE3', 'MODE4', 'MODE5', 'MODE6'],
       requiredLiveSignals: ['rc-input'],
     },
     {

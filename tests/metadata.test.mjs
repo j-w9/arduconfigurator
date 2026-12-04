@@ -578,11 +578,13 @@ test('arduroverMetadata normalizes and exposes a real Rover catalog (not a Copte
   assert.ok(metadata.parameters.FS_ACTION)
 
   // Rover setup flow (raw bundle — setupSections is not part of the
-  // normalized shape) drops the Copter airframe step and adds a drive step.
+  // normalized shape) adds its own airframe (FRAME_CLASS) and drive step.
   const sectionIds = arduroverMetadata.setupSections.map((section) => section.id)
   assert.ok(sectionIds.includes('drive'))
   assert.ok(sectionIds.includes('failsafe'))
-  assert.ok(!sectionIds.includes('airframe'))
+  assert.ok(sectionIds.includes('airframe'))
+  assert.ok(sectionIds.includes('ports'))
+  assert.ok(sectionIds.includes('modes'))
 })
 
 test('arduroverMetadata exposes the deepened steering/speed controller catalog (Phase 4 Rover slice 1)', () => {
