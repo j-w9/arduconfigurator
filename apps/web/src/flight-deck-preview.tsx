@@ -369,112 +369,135 @@ function createTiltrotorModel(liftLayout: LiftLayout): THREE.Group {
 function createRoverModel(): THREE.Group {
   const group = new THREE.Group()
 
-  const chassisMat = new THREE.MeshStandardMaterial({ color: 0x858e9e, metalness: 0.35, roughness: 0.45 })
-  const tireMat = new THREE.MeshStandardMaterial({ color: 0x1f1f21, metalness: 0.05, roughness: 0.85 })
-  const elecMat = new THREE.MeshStandardMaterial({ color: 0x1a2130, metalness: 0.3, roughness: 0.4 })
+  const chassisMat = new THREE.MeshStandardMaterial({ color: 0x383d42, metalness: 0.4, roughness: 0.5 })
+  const tireMat = new THREE.MeshStandardMaterial({ color: 0x141417, metalness: 0.02, roughness: 0.92 })
+  const elecMat = new THREE.MeshStandardMaterial({ color: 0x141a24, metalness: 0.3, roughness: 0.4 })
   const accentMat = new THREE.MeshStandardMaterial({ color: 0x61d9fb, metalness: 0.12, roughness: 0.35 })
-  const hubMat = new THREE.MeshStandardMaterial({ color: 0xb8bcc6, metalness: 0.6, roughness: 0.3 })
+  const hubMat = new THREE.MeshStandardMaterial({ color: 0x8c9199, metalness: 0.7, roughness: 0.25 })
 
-  // Chassis plate + front taper
-  const plate = new THREE.Mesh(new THREE.BoxGeometry(1.20, 0.32, 3.40), chassisMat)
-  plate.position.set(0, 0.06, 0.1)
-  group.add(plate)
-  const nose = new THREE.Mesh(new THREE.BoxGeometry(1.0, 0.24, 0.60), chassisMat)
-  nose.position.set(0, 0.06, -1.50)
-  group.add(nose)
+  const TRACK = 1.70, WHEELBASE = 2.40, WHEEL_R = 0.42, WHEEL_HW = 0.16
+  const FRONT_Z = -WHEELBASE / 2, REAR_Z = WHEELBASE / 2
+  const BODY_Y = 0.18, BODY_TOP = 0.52, AXLE_Y = -0.02
 
-  // Belly skid
-  const skid = new THREE.Mesh(new THREE.BoxGeometry(1.04, 0.08, 3.20), chassisMat)
-  skid.position.set(0, -0.14, 0)
-  group.add(skid)
-
-  // Front bumper (accent)
-  const bumper = new THREE.Mesh(new THREE.BoxGeometry(0.92, 0.20, 0.12), accentMat)
-  bumper.position.set(0, 0.0, -1.78)
-  group.add(bumper)
-
-  // Rear diff housing
-  const diff = new THREE.Mesh(new THREE.BoxGeometry(0.60, 0.20, 0.40), chassisMat)
-  diff.position.set(0, -0.06, 1.45)
-  group.add(diff)
-
-  // Electronics deck with tray walls
-  const deck = new THREE.Mesh(new THREE.BoxGeometry(0.88, 0.12, 1.50), elecMat)
-  deck.position.set(0, 0.28, -0.15)
-  group.add(deck)
-  for (const xSign of [-1, 1]) {
-    const wall = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.08, 1.50), elecMat)
-    wall.position.set(xSign * 0.44, 0.36, -0.15)
-    group.add(wall)
-  }
-
-  // Autopilot box
-  const fc = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.08, 0.44), elecMat)
-  fc.position.set(0, 0.38, -0.10)
-  group.add(fc)
-
-  // Battery compartment
-  const batt = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.20, 0.80), elecMat)
-  batt.position.set(0, 0.28, 0.80)
-  group.add(batt)
-
-  // Rollbar cage
-  const bar = (x: number, y: number, z: number, w: number, h: number, d: number) => {
-    const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), chassisMat)
+  const box = (mat: THREE.Material, x: number, y: number, z: number, w: number, h: number, d: number) => {
+    const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat)
     m.position.set(x, y, z)
     group.add(m)
   }
-  bar(-0.50, 0.30, 0.65, 0.06, 0.44, 0.06)
-  bar(0.50, 0.30, 0.65, 0.06, 0.44, 0.06)
-  bar(0, 0.50, 0.65, 1.00, 0.06, 0.06)
-  bar(-0.50, 0.30, -0.70, 0.06, 0.44, 0.06)
-  bar(0.50, 0.30, -0.70, 0.06, 0.44, 0.06)
-  bar(0, 0.50, -0.70, 1.00, 0.06, 0.06)
-  bar(-0.50, 0.50, -0.025, 0.06, 0.06, 1.40)
-  bar(0.50, 0.50, -0.025, 0.06, 0.06, 1.40)
 
-  // GPS mast + dome
-  const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.44, 10), accentMat)
-  mast.position.set(0, 0.72, 0.05)
-  group.add(mast)
-  const dome = new THREE.Mesh(new THREE.SphereGeometry(0.10, 10, 6, 0, Math.PI * 2, 0, Math.PI / 2), accentMat)
-  dome.position.set(0, 0.94, 0.05)
-  group.add(dome)
+  // Twin chassis rails
+  for (const xs of [-1, 1]) {
+    box(chassisMat, xs * 0.32, 0.02, 0, 0.12, 0.24, 2.80)
+    box(chassisMat, xs * 0.32, 0.15, 0, 0.16, 0.04, 2.80)
+  }
+  box(chassisMat, 0, 0.02, FRONT_Z + 0.15, 0.64, 0.12, 0.12)
+  box(chassisMat, 0, 0.02, REAR_Z - 0.15, 0.64, 0.12, 0.12)
+  box(chassisMat, 0, 0.02, 0, 0.64, 0.12, 0.12)
+  box(chassisMat, 0, -0.12, 0, 0.72, 0.04, 2.60)
 
-  // Headlights
-  for (const xSign of [-1, 1]) {
-    const hl = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.03, 8), accentMat)
-    hl.position.set(xSign * 0.28, 0.08, -1.80)
-    group.add(hl)
+  // Body tub
+  box(chassisMat, 0, BODY_Y + 0.08, 0, 1.24, 0.28, 2.20)
+  box(chassisMat, 0, BODY_Y + 0.04, FRONT_Z + 0.20, 1.12, 0.20, 0.56)
+  box(chassisMat, 0, BODY_Y + 0.12, REAR_Z - 0.25, 1.16, 0.32, 0.60)
+
+  // Fender panels over each wheel
+  const wheelPositions: [number, number, number][] = [
+    [-TRACK / 2, AXLE_Y, FRONT_Z], [TRACK / 2, AXLE_Y, FRONT_Z],
+    [-TRACK / 2, AXLE_Y, REAR_Z], [TRACK / 2, AXLE_Y, REAR_Z]
+  ]
+  for (const [wx, , wz] of wheelPositions) {
+    const px = wx > 0 ? wx - WHEEL_HW - 0.04 : wx + WHEEL_HW + 0.04
+    box(chassisMat, px, BODY_Y + 0.02, wz, 0.04, 0.36, 0.60)
   }
 
-  // Suspension arms
-  for (const xSign of [-1, 1]) {
-    for (const zPos of [-1.40, 1.40]) {
-      const arm = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.06, 0.16), chassisMat)
-      arm.position.set(xSign * 0.68, -0.04, zPos)
-      group.add(arm)
+  // Equipment bay
+  box(elecMat, 0, BODY_TOP - 0.06, -0.10, 0.76, 0.20, 1.30)
+  box(elecMat, 0, BODY_TOP + 0.04, -0.10, 0.68, 0.04, 1.20)
+  box(elecMat, 0, BODY_TOP + 0.10, -0.15, 0.28, 0.06, 0.36)
+  box(elecMat, 0, BODY_Y + 0.20, REAR_Z - 0.30, 0.56, 0.12, 0.52)
+
+  // Front bull bar
+  box(accentMat, 0, 0.06, FRONT_Z - 0.22, 1.12, 0.16, 0.08)
+  for (const xs of [-1, 1]) box(accentMat, xs * 0.50, 0.14, FRONT_Z - 0.18, 0.08, 0.24, 0.08)
+  box(accentMat, 0, 0.24, FRONT_Z - 0.20, 1.00, 0.06, 0.06)
+  box(accentMat, 0, 0.06, REAR_Z + 0.18, 1.04, 0.12, 0.06)
+
+  // Roll cage
+  const CAGE_HW = 0.42, CAGE_FZ = -0.60, CAGE_RZ = 0.55, CAGE_TOP = BODY_TOP + 0.20
+  for (const xs of [-1, 1]) {
+    for (const zp of [CAGE_FZ, CAGE_RZ]) {
+      const upright = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.40, 8), chassisMat)
+      upright.position.set(xs * CAGE_HW, BODY_TOP, zp)
+      group.add(upright)
     }
   }
+  for (const zp of [CAGE_FZ, CAGE_RZ]) box(chassisMat, 0, CAGE_TOP, zp, CAGE_HW, 0.025, 0.025)
+  for (const xs of [-1, 1]) {
+    box(chassisMat, xs * CAGE_HW, CAGE_TOP, (CAGE_FZ + CAGE_RZ) / 2, 0.025, 0.025, (CAGE_RZ - CAGE_FZ) / 2)
+  }
 
-  // Wheels — cylindrical tires + hub discs
-  const wheelPositions: [number, number, number][] = [
-    [-0.86, -0.02, -1.40], [0.86, -0.02, -1.40],
-    [-0.86, -0.02, 1.40], [0.86, -0.02, 1.40]
-  ]
+  // GPS mast + dome
+  const gpsMast = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.40, 10), accentMat)
+  gpsMast.position.set(0, BODY_TOP + 0.26, 0.10)
+  group.add(gpsMast)
+  const gpsDome = new THREE.Mesh(new THREE.SphereGeometry(0.09, 10, 6, 0, Math.PI * 2, 0, Math.PI / 2), accentMat)
+  gpsDome.position.set(0, BODY_TOP + 0.46, 0.10)
+  group.add(gpsDome)
+
+  // Headlights / taillights
+  for (const xs of [-1, 1]) {
+    const hl = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.04, 8), accentMat)
+    hl.rotation.x = Math.PI / 2
+    hl.position.set(xs * 0.34, 0.20, FRONT_Z - 0.14)
+    group.add(hl)
+    const tl = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.04, 8), accentMat)
+    tl.rotation.x = Math.PI / 2
+    tl.position.set(xs * 0.38, 0.16, REAR_Z + 0.14)
+    group.add(tl)
+  }
+
+  // Suspension A-arms + shocks
   for (const [wx, wy, wz] of wheelPositions) {
-    const tireGeo = new THREE.CylinderGeometry(0.38, 0.38, 0.28, 20)
+    const cx = wx > 0 ? 0.30 : -0.30
+    for (const zo of [-0.12, 0.12]) {
+      box(chassisMat, (wx + cx) / 2, wy + 0.22, wz + zo / 2, Math.abs(wx - cx), 0.04, 0.05)
+    }
+    for (const zo of [-0.14, 0.14]) {
+      box(chassisMat, (wx + cx) / 2, wy - 0.08, wz + zo / 2, Math.abs(wx - cx), 0.05, 0.04)
+    }
+    const shock = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.025, 0.28, 8), chassisMat)
+    shock.position.set((wx + cx * 0.6) / 1.6 + cx * 0.1, wy + 0.10, wz)
+    group.add(shock)
+  }
+
+  // Wheels
+  for (const [wx, wy, wz] of wheelPositions) {
+    const tireGeo = new THREE.CylinderGeometry(WHEEL_R, WHEEL_R, WHEEL_HW * 2, 24)
     tireGeo.rotateZ(Math.PI / 2)
     const tireMesh = new THREE.Mesh(tireGeo, tireMat)
     tireMesh.position.set(wx, wy, wz)
     group.add(tireMesh)
 
-    const hubGeo = new THREE.CylinderGeometry(0.22, 0.22, 0.30, 20)
+    const hubGeo = new THREE.CylinderGeometry(0.26, 0.26, WHEEL_HW * 2 + 0.02, 24)
     hubGeo.rotateZ(Math.PI / 2)
     const hubMesh = new THREE.Mesh(hubGeo, hubMat)
     hubMesh.position.set(wx, wy, wz)
     group.add(hubMesh)
+
+    const capGeo = new THREE.CylinderGeometry(0.08, 0.08, WHEEL_HW * 2 + 0.06, 12)
+    capGeo.rotateZ(Math.PI / 2)
+    const capMesh = new THREE.Mesh(capGeo, hubMat)
+    capMesh.position.set(wx, wy, wz)
+    group.add(capMesh)
   }
+
+  // Side steps
+  for (const xs of [-1, 1]) box(chassisMat, xs * 0.58, -0.04, 0, 0.08, 0.04, 1.20)
+
+  // Radio antenna
+  const ant = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.008, 0.56, 6), accentMat)
+  ant.position.set(0.32, BODY_TOP + 0.20, REAR_Z - 0.10)
+  group.add(ant)
 
   return group
 }
@@ -483,99 +506,119 @@ function createRoverModel(): THREE.Group {
 function createSubModel(): THREE.Group {
   const sub = new THREE.Group()
 
-  const hull = new THREE.MeshStandardMaterial({ color: 0x8594ae, metalness: 0.45, roughness: 0.38 })
-  const foam = new THREE.MeshStandardMaterial({ color: 0x4d99d9, metalness: 0.0, roughness: 0.85 })
-  const frame = new THREE.MeshStandardMaterial({ color: 0x262b38, metalness: 0.5, roughness: 0.35 })
-  const thruster = new THREE.MeshStandardMaterial({ color: 0xd97326, metalness: 0.3, roughness: 0.42 })
-  const viewport = new THREE.MeshStandardMaterial({ color: 0x141a24, metalness: 0.6, roughness: 0.12 })
-  const led = new THREE.MeshStandardMaterial({ color: 0xfff2b3, metalness: 0.0, roughness: 0.1, emissive: new THREE.Color(0xccbf80) })
+  const hullMat = new THREE.MeshStandardMaterial({ color: 0x8c99b3, metalness: 0.50, roughness: 0.32 })
+  const foamMat = new THREE.MeshStandardMaterial({ color: 0x408cd1, metalness: 0.0, roughness: 0.90 })
+  const frameMat = new THREE.MeshStandardMaterial({ color: 0x1f242e, metalness: 0.40, roughness: 0.40 })
+  const thrusterMat = new THREE.MeshStandardMaterial({ color: 0x33a6bf, metalness: 0.25, roughness: 0.45 })
+  const viewportMat = new THREE.MeshStandardMaterial({ color: 0x0f141e, metalness: 0.65, roughness: 0.10 })
+  const ledMat = new THREE.MeshStandardMaterial({ color: 0xfff2b3, metalness: 0.0, roughness: 0.1, emissive: new THREE.Color(0xe6d98c) })
 
-  // Pressure hull — cylinder along Z
-  const hullBody = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.4, 2.8, 20), hull)
+  // Pressure hull — cylinder along Z with hemispherical end caps
+  const hullBody = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.36, 2.4, 20), hullMat)
   hullBody.rotation.x = Math.PI / 2
   sub.add(hullBody)
-  // End caps
-  const frontCap = new THREE.Mesh(new THREE.SphereGeometry(0.4, 20, 10, 0, Math.PI * 2, 0, Math.PI / 2), hull)
+  const frontCap = new THREE.Mesh(new THREE.SphereGeometry(0.36, 20, 10, 0, Math.PI * 2, 0, Math.PI / 2), hullMat)
   frontCap.rotation.x = Math.PI / 2
-  frontCap.position.z = -1.4
+  frontCap.position.z = -1.2
   sub.add(frontCap)
-  const rearCap = new THREE.Mesh(new THREE.SphereGeometry(0.4, 20, 10, 0, Math.PI * 2, 0, Math.PI / 2), hull)
+  const rearCap = new THREE.Mesh(new THREE.SphereGeometry(0.36, 20, 10, 0, Math.PI * 2, 0, Math.PI / 2), hullMat)
   rearCap.rotation.x = -Math.PI / 2
-  rearCap.position.z = 1.4
+  rearCap.position.z = 1.2
   sub.add(rearCap)
 
-  // Buoyancy foam — flat discs on top
-  const foamMain = new THREE.Mesh(new THREE.CylinderGeometry(0.72, 0.72, 0.28, 20), foam)
-  foamMain.position.set(0, 0.58, -0.05)
+  // Buoyancy foam — rectangular slabs on top (not round discs)
+  const foamMain = new THREE.Mesh(new THREE.BoxGeometry(1.44, 0.24, 2.20), foamMat)
+  foamMain.position.set(0, 0.56, -0.05)
   sub.add(foamMain)
-  const foamFront = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.55, 0.24, 20), foam)
-  foamFront.position.set(0, 0.56, -0.9)
+  const foamFront = new THREE.Mesh(new THREE.BoxGeometry(1.04, 0.20, 0.70), foamMat)
+  foamFront.position.set(0, 0.54, -1.0)
   sub.add(foamFront)
-  const foamRear = new THREE.Mesh(new THREE.CylinderGeometry(0.6, 0.6, 0.24, 20), foam)
-  foamRear.position.set(0, 0.56, 0.75)
+  const foamRear = new THREE.Mesh(new THREE.BoxGeometry(1.16, 0.20, 0.60), foamMat)
+  foamRear.position.set(0, 0.54, 0.80)
   sub.add(foamRear)
 
-  // Frame rails (longitudinal tubes)
+  // Frame — open HDPE structure
+  // Side rails (upper + lower, longitudinal)
   for (const sx of [-1, 1]) {
-    const rail = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 2.9, 10), frame)
-    rail.rotation.x = Math.PI / 2
-    rail.position.set(sx * 0.72, -0.08, 0)
-    sub.add(rail)
+    const upper = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.07, 3.10), frameMat)
+    upper.position.set(sx * 0.78, 0.10, 0)
+    sub.add(upper)
+    const lower = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.07, 3.10), frameMat)
+    lower.position.set(sx * 0.78, -0.28, 0)
+    sub.add(lower)
   }
-  // Vertical struts
+  // Vertical struts at corners
   for (const sx of [-1, 1]) {
-    for (const sz of [-1, 1]) {
-      const strut = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.52, 8), frame)
-      strut.position.set(sx * 0.72, -0.08, sz * 1.0)
+    for (const sz of [-1.1, -0.4, 0.4, 1.1]) {
+      const strut = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.32, 0.06), frameMat)
+      strut.position.set(sx * 0.78, -0.09, sz)
       sub.add(strut)
     }
   }
-  // Cross-members + bottom plate
-  for (const z of [-1.2, 0, 1.2]) {
-    const cross = new THREE.Mesh(new THREE.BoxGeometry(1.44, 0.07, 0.07), frame)
-    cross.position.set(0, -0.33, z)
-    sub.add(cross)
+  // Cross-members (top + bottom)
+  for (const z of [-1.3, -0.5, 0.5, 1.3]) {
+    const crossTop = new THREE.Mesh(new THREE.BoxGeometry(1.56, 0.05, 0.05), frameMat)
+    crossTop.position.set(0, 0.10, z)
+    sub.add(crossTop)
+    const crossBot = new THREE.Mesh(new THREE.BoxGeometry(1.56, 0.05, 0.05), frameMat)
+    crossBot.position.set(0, -0.28, z)
+    sub.add(crossBot)
   }
-  const plate = new THREE.Mesh(new THREE.BoxGeometry(1.36, 0.04, 2.7), frame)
-  plate.position.set(0, -0.35, 0)
+  // Bottom plate
+  const plate = new THREE.Mesh(new THREE.BoxGeometry(1.44, 0.032, 2.60), frameMat)
+  plate.position.set(0, -0.32, 0)
   sub.add(plate)
+  // Front face plate (camera mount)
+  const facePlate = new THREE.Mesh(new THREE.BoxGeometry(0.84, 0.44, 0.04), frameMat)
+  facePlate.position.set(0, -0.06, -1.56)
+  sub.add(facePlate)
+  // Rear plate
+  const rearPlate = new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.36, 0.04), frameMat)
+  rearPlate.position.set(0, -0.06, 1.56)
+  sub.add(rearPlate)
 
   // Rear horizontal thrusters
   for (const sx of [-1, 1]) {
-    const t = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.55, 12), thruster)
+    const t = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 0.50, 12), thrusterMat)
     t.rotation.x = Math.PI / 2
-    t.rotation.y = sx * 0.25
-    t.position.set(sx * 0.66, -0.08, 1.4)
+    t.rotation.y = sx * 0.22
+    t.position.set(sx * 0.70, -0.10, 1.35)
     sub.add(t)
   }
   // Forward vectored thrusters
   for (const sx of [-1, 1]) {
-    const t = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.55, 12), thruster)
+    const t = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 0.50, 12), thrusterMat)
     t.rotation.x = Math.PI / 2
-    t.rotation.y = sx * -0.6
-    t.position.set(sx * 0.85, -0.04, -0.7)
+    t.rotation.y = sx * -0.52
+    t.position.set(sx * 0.82, -0.06, -0.65)
     sub.add(t)
   }
   // Vertical thrusters
   for (const sx of [-1, 1]) {
-    const t = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.13, 0.4, 12), thruster)
-    t.position.set(sx * 0.38, 0.4, 0.15)
+    const t = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.38, 12), thrusterMat)
+    t.position.set(sx * 0.40, 0.38, 0.10)
     sub.add(t)
   }
 
   // Front viewport dome
-  const dome = new THREE.Mesh(new THREE.SphereGeometry(0.32, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2.5), viewport)
+  const dome = new THREE.Mesh(new THREE.SphereGeometry(0.28, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2.2), viewportMat)
   dome.rotation.x = Math.PI / 2
-  dome.position.set(0, 0.05, -1.65)
+  dome.position.set(0, 0.0, -1.60)
   sub.add(dome)
 
   // LED lights
   for (const sx of [-1, 1]) {
-    const light = new THREE.Mesh(new THREE.SphereGeometry(0.06, 8, 4, 0, Math.PI * 2, 0, Math.PI / 2), led)
+    const light = new THREE.Mesh(new THREE.SphereGeometry(0.055, 10, 5, 0, Math.PI * 2, 0, Math.PI / 2), ledMat)
     light.rotation.x = Math.PI / 2
-    light.position.set(sx * 0.28, 0.12, -1.6)
+    light.position.set(sx * 0.30, 0.08, -1.58)
     sub.add(light)
   }
+
+  // Tether connector
+  const tether = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.16, 10), frameMat)
+  tether.rotation.x = Math.PI / 2
+  tether.position.set(0, 0.05, 1.60)
+  sub.add(tether)
 
   return sub
 }
