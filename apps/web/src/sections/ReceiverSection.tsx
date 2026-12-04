@@ -43,7 +43,7 @@ import type { useSetupExercises } from '../hooks/use-setup-exercises'
 import { formatParameterValue } from '../parameter-format'
 import { RcChannelBarStyles, RcChannelTrack } from '../rc-channel-bars'
 import { selectParameterById } from '../selectors/parameter-read'
-import { RC_DIRECTION_PROMPTS, type RcDirectionResult } from '../view-models/receiver-direction-check'
+import { rcDirectionPrompts, type RcDirectionResult } from '../view-models/receiver-direction-check'
 import {
   CRSF_RC_CENTER_US,
   CRSF_RC_MAX_US,
@@ -221,6 +221,8 @@ export function ReceiverSection(props: ReceiverSectionProps): ReactElement {
     derived,
     handlers
   } = props
+
+  const directionPrompts = rcDirectionPrompts(snapshot.vehicle?.vehicle)
 
   // Bind button hidden for now (the runtime capability + onBindReceiver wiring
   // stay intact, so flip this to re-surface it). See the receiver-bind-action
@@ -803,7 +805,7 @@ export function ReceiverSection(props: ReceiverSectionProps): ReactElement {
       <div className="receiver-map__footer">
         {rcMappingSession.status === 'ready' ? (
           <p className="receiver-map__result" data-testid="receiver-mapping-focus">
-            <strong>Roll, pitch, throttle and yaw identified.</strong>{' '}
+            <strong>{snapshot.vehicle?.vehicle === 'ArduRover' ? 'Steering and throttle identified.' : 'Roll, pitch, throttle and yaw identified.'}</strong>{' '}
             {rcMappingStagedChangeCount > 0
               ? `${rcMappingStagedChangeCount} RCMAP change${rcMappingStagedChangeCount === 1 ? '' : 's'} staged. Apply below, then reboot.`
               : 'The current map already matches the sticks.'}
@@ -936,7 +938,7 @@ export function ReceiverSection(props: ReceiverSectionProps): ReactElement {
       <span
         className={`receiver-channel-row__direction rc-direction-row--${result}${active ? ' rc-direction-row--active' : ''}`}
         data-testid={`receiver-direction-${observation.axisId}`}
-        title={RC_DIRECTION_PROMPTS[observation.axisId].movement}
+        title={directionPrompts[observation.axisId].movement}
       >
         <span className="rc-direction-row__verdict" data-testid={`receiver-direction-result-${observation.axisId}`}>
           {result === 'correct' ? '✓ correct' : result === 'reversed' ? '⚠ backwards, tick Reverse' : '— move to test'}

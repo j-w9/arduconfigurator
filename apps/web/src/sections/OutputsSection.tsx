@@ -495,11 +495,18 @@ export function OutputsSection(props: OutputsSectionProps): ReactElement {
         (channelNumber) => readRoundedParameter(snapshot, `SERVO${channelNumber}_REVERSED`) === 1
       )
 
-  // Non-QuadPlane Plane: throttle outputs for the BDShot reverse direction card.
+  // Non-QuadPlane Plane and Rover: throttle outputs for the DShot reverse card.
   // Function 70 = Throttle, 73 = Throttle Left, 74 = Throttle Right.
-  const planeThrottleOutputs = isPlaneVehicle && !isQuadPlane
+  const propulsionReverseOutputs = (isPlaneVehicle && !isQuadPlane) || isRoverVehicle
     ? outputMapping.outputs.filter(
         (output) => output.functionValue === 70 || output.functionValue === 73 || output.functionValue === 74
+      )
+    : []
+
+  // Sub: MOT_*_DIRECTION params that exist in the synced parameter tree.
+  const subThrusterDirectionParams = isSubVehicle
+    ? Array.from({ length: 12 }, (_, i) => selectParameterById(snapshot, `MOT_${i + 1}_DIRECTION`)).filter(
+        (param): param is ParameterState => param !== undefined
       )
     : []
 
@@ -1022,7 +1029,7 @@ export function OutputsSection(props: OutputsSectionProps): ReactElement {
                   </section>
                 </div>
               ) : null}
-              {showTask('direction-test') && isPlaneVehicle && !isQuadPlane && planeThrottleOutputs.length > 0 ? (
+              {showTask('direction-test') && ((isPlaneVehicle && !isQuadPlane) || isRoverVehicle) && propulsionReverseOutputs.length > 0 ? (
                 <div className="outputs-task-panel outputs-task-panel--stack" data-outputs-task="plane-direction">
                   <section className="bf-gui-box">
                     <div className="bf-gui-box__titlebar">
@@ -1082,7 +1089,7 @@ export function OutputsSection(props: OutputsSectionProps): ReactElement {
                               </label>
                             ) : null}
                             <div className="motor-reverse-grid">
-                              {planeThrottleOutputs.map((output) => {
+                              {propulsionReverseOutputs.map((output) => {
                                 const bit = output.channelNumber - 1
                                 const reversed = hasBitmaskFlag(currentMask, bit)
                                 return (
@@ -1110,6 +1117,37 @@ export function OutputsSection(props: OutputsSectionProps): ReactElement {
                           </div>
                         )
                       })()}
+                    </div>
+                  </section>
+                </div>
+              ) : null}
+              {showTask('direction-test') && isSubVehicle && subThrusterDirectionParams.length > 0 ? (
+                <div className="outputs-task-panel outputs-task-panel--stack" data-outputs-task="sub-thruster-direction">
+                  <section className="bf-gui-box">
+                    <div className="bf-gui-box__titlebar">
+                      <strong>Thruster direction</strong>
+                    </div>
+                    <div className="bf-gui-box__body">
+                      <div className="scoped-review-card scoped-review-card--compact">
+                        <div className="switch-exercise-card__header">
+                          <div>
+                            <strong>Per-thruster direction</strong>
+                            <p>Reverse individual thruster rotation without swapping wires.</p>
+                          </div>
+                        </div>
+                        <div className="scoped-editor-grid">
+                          {subThrusterDirectionParams.map((parameter) => (
+                            <ScopedSelectField
+                              key={parameter.id}
+                              parameter={parameter}
+                              liveValue={parameter.value}
+                              editedValues={editedValues}
+                              onChange={(paramId, value) => setDraft(paramId, value)}
+                              draftStatusById={parameterDraftById}
+                            />
+                          ))}
+                        </div>
+                      </div>
                     </div>
                   </section>
                 </div>

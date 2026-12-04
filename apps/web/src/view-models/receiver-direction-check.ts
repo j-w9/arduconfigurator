@@ -51,12 +51,29 @@ export interface RcDirectionAxisInput {
 }
 
 /** Operator-facing prompt copy per axis (the named positive direction). */
-export const RC_DIRECTION_PROMPTS: Record<RcAxisId, { prompt: string; movement: string }> = {
+const DEFAULT_DIRECTION_PROMPTS: Record<RcAxisId, { prompt: string; movement: string }> = {
   roll: { prompt: 'Roll right', movement: 'Move the roll stick to the right' },
   pitch: { prompt: 'Pitch up', movement: 'Pull the pitch stick back (pitch up)' },
   throttle: { prompt: 'Throttle up', movement: 'Push the throttle stick up' },
   yaw: { prompt: 'Yaw right', movement: 'Move the yaw stick to the right' }
 }
+
+const ROVER_DIRECTION_PROMPTS: Record<RcAxisId, { prompt: string; movement: string }> = {
+  roll: { prompt: 'Steer right', movement: 'Move the steering stick to the right' },
+  pitch: { prompt: 'Pitch', movement: 'Move the pitch stick (if equipped)' },
+  throttle: { prompt: 'Throttle forward', movement: 'Push the throttle stick forward' },
+  yaw: { prompt: 'Yaw', movement: 'Move the yaw stick (if equipped)' }
+}
+
+export function rcDirectionPrompts(
+  vehicle: string | undefined
+): Record<RcAxisId, { prompt: string; movement: string }> {
+  if (vehicle === 'ArduRover') return ROVER_DIRECTION_PROMPTS
+  return DEFAULT_DIRECTION_PROMPTS
+}
+
+/** @deprecated Use rcDirectionPrompts(vehicle) for vehicle-aware labels. */
+export const RC_DIRECTION_PROMPTS = DEFAULT_DIRECTION_PROMPTS
 
 /**
  * Decide, from a single live sample, whether the named-direction movement reads

@@ -156,22 +156,30 @@ export function StickCraftPreview({
     return reversed ? 1 - level : level
   })()
 
-  // Behave like an angle-mode multirotor: roll/pitch sticks command a
-  // proportional LEAN ANGLE (centre = level), while the yaw stick is a RATE —
-  // holding it spins the craft continuously and centring it holds heading.
+  // Rover/Boat: steering stick (roll axis) turns the vehicle, not tilts it.
+  // Pitch does nothing, throttle doesn't lift. Sub/Plane/Copter: angle-mode —
+  // roll/pitch lean, yaw is a heading rate, throttle lifts.
+  const isGroundVehicle = (vehicleType ?? '').toLowerCase().includes('rover')
+
+  // Yaw is a heading rate for all vehicles. For ground vehicles the roll
+  // (steering) stick also drives heading instead of a body-axis lean.
   const yawNormRef = useRef(yawNorm)
   yawNormRef.current = yawNorm
+  const steerNormRef = useRef(rollNorm)
+  steerNormRef.current = rollNorm
   const [yawHeading, setYawHeading] = useState(0)
   useEffect(() => {
     const TICK_MS = 50
     const DEG_PER_SEC = 120
     const id = setInterval(() => {
-      const n = yawNormRef.current
-      if (Math.abs(n) <= 0.04) return // deadband: centred stick holds heading
-      setYawHeading((heading) => (heading + n * DEG_PER_SEC * (TICK_MS / 1000) + 360) % 360)
+      const yaw = yawNormRef.current
+      const steer = isGroundVehicle ? steerNormRef.current : 0
+      const combined = Math.abs(yaw) > Math.abs(steer) ? yaw : steer
+      if (Math.abs(combined) <= 0.04) return // deadband: centred stick holds heading
+      setYawHeading((heading) => (heading + combined * DEG_PER_SEC * (TICK_MS / 1000) + 360) % 360)
     }, TICK_MS)
     return () => clearInterval(id)
-  }, [])
+  }, [isGroundVehicle])
 
   return (
     // display:contents wrapper exposes the live attitude for tests without
@@ -187,12 +195,12 @@ export function StickCraftPreview({
       style={{ display: 'contents' }}
       data-testid="receiver-stick-attitude"
       data-yaw-heading={Math.round(yawHeading)}
-      data-roll-deg={Math.round(rollNorm * 35)}
-      data-pitch-deg={Math.round(pitchNorm * 35)}
+      data-roll-deg={Math.round(isGroundVehicle ? 0 : rollNorm * 35)}
+      data-pitch-deg={Math.round(isGroundVehicle ? 0 : pitchNorm * 35)}
     >
       <FlightDeckPreview
-        rollDeg={rollNorm * 35}
-        pitchDeg={pitchNorm * 35}
+        rollDeg={isGroundVehicle ? 0 : rollNorm * 35}
+        pitchDeg={isGroundVehicle ? 0 : pitchNorm * 35}
         yawDeg={yawHeading}
         captionLabel={verified ? '' : 'Waiting on live RC input'}
         flightMode="Stick preview"
@@ -205,7 +213,7 @@ export function StickCraftPreview({
         compact
         showReadouts={false}
         mini={mini}
-        liftNorm={throttleLift}
+        liftNorm={isGroundVehicle ? 0.5 : throttleLift}
         testId="receiver-stick-craft"
       />
     </div>
