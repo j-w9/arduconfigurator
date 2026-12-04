@@ -86,6 +86,10 @@ export const SFD_VALT_FLIGHT_MODE_VALUE = 29
 /** Label shown for mode 29. Mirrors the fork's full mode name ("VALT Hold"). */
 export const SFD_VALT_FLIGHT_MODE_LABEL = 'VALT Hold'
 
+/** ARMING_SKIPCHK bit 9 = "Level Check" (sfd-rc-work, Copter 4.7.2+). */
+export const SFD_ARMING_SKIPCHK_LEVEL_CHECK_BIT = 9
+export const SFD_ARMING_SKIPCHK_LEVEL_CHECK_LABEL = 'Level check'
+
 /** FS_EKF_ACTION value for VALT failsafe (sfd-rc-work, Copter 4.7.2+). */
 export const SFD_FS_EKF_VALT_VALUE = 4
 
@@ -168,6 +172,15 @@ export function applySfdValtCatalogOverrides<
       ...fsEkf,
       maximum: SFD_FS_EKF_VALT_VALUE,
       options: [...fsEkf.options, { value: SFD_FS_EKF_VALT_VALUE, label: SFD_FS_EKF_VALT_LABEL }]
+    }
+  }
+  // ARMING_SKIPCHK gains bit 9 ("Level check") — skip the level/horizon
+  // calibration pre-arm check, used for turtle mode etc.
+  const armingSkip = parameters.ARMING_SKIPCHK
+  if (armingSkip?.options && !armingSkip.options.some((option) => option.value === SFD_ARMING_SKIPCHK_LEVEL_CHECK_BIT)) {
+    parameters.ARMING_SKIPCHK = {
+      ...armingSkip,
+      options: [...armingSkip.options, { value: SFD_ARMING_SKIPCHK_LEVEL_CHECK_BIT, label: SFD_ARMING_SKIPCHK_LEVEL_CHECK_LABEL }]
     }
   }
   return { ...catalog, parameters }
