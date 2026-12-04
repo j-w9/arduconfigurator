@@ -257,8 +257,12 @@ test.describe('Guided setup flow', () => {
     })
     await page.getByTestId('view-button-guided-setup').click()
     await expect(page.getByTestId('setup-wizard')).toBeVisible({ timeout: 20_000 })
-    // Rover: the wizard opens on Sensors, the step to do (link is complete on
-    // connect). Sign the generic step off.
+    // Rover: link and ports auto-complete on connect (demo has no port
+    // mismatches). The wizard opens on Airframe. Walk through airframe →
+    // sensors so we have a generic sign-off that could leak to Plane.
+    await expect(page.getByTestId('setup-step-airframe')).toHaveAttribute('data-step-state', 'current')
+    await page.getByRole('button', { name: /Orientation Verified Elsewhere/i }).click()
+    await page.getByRole('button', { name: /Continue to Sensors/i }).click()
     await expect(page.getByTestId('setup-step-sensors')).toHaveAttribute('data-step-state', 'current')
     await page.getByRole('button', { name: /Confirm Sensors Review/i }).click()
     await expect(page.getByTestId('setup-step-sensors')).toHaveAttribute('data-step-state', 'complete')
@@ -273,7 +277,7 @@ test.describe('Guided setup flow', () => {
     await page.getByTestId('view-button-guided-setup').click()
     await expect(page.getByTestId('setup-wizard')).toBeVisible({ timeout: 20_000 })
     // Plane also has a 'sensors' step. It must NOT inherit the Rover's sign-off
-    // -- nor may anything but the link step be complete on a fresh Plane.
+    // -- nor may anything but link and ports (auto-complete) be done on a fresh Plane.
     await expect(page.getByTestId('setup-step-sensors')).not.toHaveAttribute('data-step-state', 'complete')
     const states = await page
       .locator('.setup-wizard-step')
@@ -282,7 +286,7 @@ test.describe('Guided setup flow', () => {
           .filter((el) => el.getAttribute('data-step-state') === 'complete')
           .map((el) => (el.getAttribute('data-testid') ?? '').replace('setup-step-', ''))
       )
-    expect(states).toEqual(['link'])
+    expect(states).toEqual(['link', 'ports'])
   })
 
   test('a non-Copter vehicle can actually sign off its generic steps', async ({ page }) => {
@@ -303,7 +307,7 @@ test.describe('Guided setup flow', () => {
     await expect(page.getByTestId('setup-wizard')).toBeVisible({ timeout: 20_000 })
 
     // Reach the first generic step the way the flow does. The wizard opens on
-    // the step to do -- Airframe, since Vehicle Link completes on connect.
+    // the step to do -- Airframe, since Link and Ports auto-complete on connect.
     await expect(page.getByTestId('setup-step-airframe')).toHaveAttribute('data-step-state', 'current')
     await page.getByRole('button', { name: /Orientation Verified Elsewhere/i }).click()
     await page.getByRole('button', { name: /Continue to Sensors/i }).click()
