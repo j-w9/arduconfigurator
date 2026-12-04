@@ -18,7 +18,28 @@ import {
   ARDUCOPTER_SERIAL_RTSCTS_LABELS,
   ARDUCOPTER_VTX_ENABLE_LABELS,
   ARDUCOPTER_SERVO_FUNCTION_LABELS,
-  ARDUCOPTER_ARMING_SKIPCHK_BIT_LABELS
+  ARDUCOPTER_ARMING_SKIPCHK_BIT_LABELS,
+  ARDUCOPTER_BLH_AUTO_LABELS,
+  ARDUCOPTER_DSHOT_ESC_TYPE_LABELS,
+  ARDUCOPTER_DSHOT_RATE_LABELS,
+  ARDUCOPTER_MOT_PWM_TYPE_LABELS,
+  ARDUCOPTER_OUTPUT_CHANNEL_BIT_LABELS,
+  ARDUCOPTER_ARMING_REQUIRE_LABELS,
+  ARDUCOPTER_ARMING_RUDDER_LABELS,
+  ARDUCOPTER_SCHED_LOOP_RATE_LABELS,
+  ARDUCOPTER_INS_GYRO_RATE_LABELS,
+  ARDUCOPTER_RC_OPTIONS_BIT_LABELS,
+  ARDUCOPTER_COMPASS_EXTERNAL_LABELS,
+  ARDUCOPTER_COMPASS_AUTO_ROT_LABELS,
+  ARDUCOPTER_COMPASS_DISBLMSK_BIT_LABELS,
+  ARDUCOPTER_CAM_TRIGG_TYPE_LABELS,
+  ARDUCOPTER_CAM_AUTO_ONLY_LABELS,
+  ARDUCOPTER_GPS_TYPE_LABELS,
+  ARDUCOPTER_GPS_AUTO_CONFIG_LABELS,
+  ARDUCOPTER_GPS_AUTO_SWITCH_LABELS,
+  ARDUCOPTER_GPS_GNSS_MODE_BIT_LABELS,
+  ARDUCOPTER_GPS_PRIMARY_LABELS,
+  ARDUCOPTER_GPS_RATE_MS_LABELS
 } from './arducopter-enums.js'
 import {
   ARDUSUB_ACRO_EXPO_LABELS,
@@ -521,6 +542,75 @@ export const ardusubMetadata: FirmwareMetadataBundle = {
     WP_RADIUS_M: { id: 'WP_RADIUS_M', label: 'Waypoint Radius', description: 'Acceptance radius for completing a waypoint.', category: 'navigation', unit: 'm', minimum: 0.05, maximum: 10, step: 0.05 },
     WP_YAW_BEHAVIOR: { id: 'WP_YAW_BEHAVIOR', label: 'Mission Yaw Behavior', description: 'How the autopilot controls yaw during missions and RTL.', category: 'navigation', options: enumOptions(ARDUSUB_WP_YAW_BEHAVIOR_LABELS) },
     XTRACK_ANG_LIM: { id: 'XTRACK_ANG_LIM', label: 'Crosstrack Angle Limit', description: 'Maximum angle between the current track and desired heading during waypoint navigation.', category: 'navigation', unit: 'deg', minimum: 10, maximum: 90, step: 1 },
+
+    MOT_PWM_TYPE: { id: 'MOT_PWM_TYPE', label: 'ESC protocol', description: 'Output signal type for the motors.', category: 'outputs', options: enumOptions(ARDUCOPTER_MOT_PWM_TYPE_LABELS) },
+    SERVO_DSHOT_RATE: { id: 'SERVO_DSHOT_RATE', label: 'DShot Rate', description: 'How often DShot ESC frames are sent. 0 pins the rate to a fixed 1 kHz; the rest are multiples of the main loop rate.', category: 'outputs', minimum: 0, maximum: 4, rebootRequired: true, options: enumOptions(ARDUCOPTER_DSHOT_RATE_LABELS) },
+    SERVO_DSHOT_ESC: { id: 'SERVO_DSHOT_ESC', label: 'ESC type (DShot commands)', description: 'Which DShot command set your ESC firmware understands. "None" disables ALL DShot special commands.', category: 'outputs', minimum: 0, maximum: 4, rebootRequired: true, options: enumOptions(ARDUCOPTER_DSHOT_ESC_TYPE_LABELS) },
+    SERVO_BLH_AUTO: { id: 'SERVO_BLH_AUTO', label: 'BLHeli auto-enable', description: 'Auto-enable BLHeli/DShot passthrough + telemetry on all DShot outputs.', category: 'outputs', minimum: 0, maximum: 1, rebootRequired: true, options: enumOptions(ARDUCOPTER_BLH_AUTO_LABELS) },
+    SERVO_BLH_BDMASK: { id: 'SERVO_BLH_BDMASK', label: 'Bidirectional DShot outputs', description: 'Per-output bitmask of channels running bidirectional DShot (RPM telemetry).', category: 'outputs', minimum: 0, maximum: 4294967295, rebootRequired: true, bitmask: true, options: enumOptions(ARDUCOPTER_OUTPUT_CHANNEL_BIT_LABELS) },
+    SERVO_BLH_RVMASK: { id: 'SERVO_BLH_RVMASK', label: 'Reverse motor direction', description: 'Per-output bitmask: check an output to reverse that motor via DShot without swapping wires.', category: 'outputs', minimum: 0, maximum: 4294967295, rebootRequired: true, bitmask: true, options: enumOptions(ARDUCOPTER_OUTPUT_CHANNEL_BIT_LABELS) },
+    SERVO_BLH_POLES: { id: 'SERVO_BLH_POLES', label: 'Motor magnet poles', description: 'Number of motor magnet poles, used to convert ESC eRPM telemetry to real RPM.', category: 'outputs', minimum: 1, maximum: 127, step: 1, rebootRequired: true },
+
+    SCHED_LOOP_RATE: { id: 'SCHED_LOOP_RATE', label: 'Main loop rate', description: 'Scheduler / PID main loop frequency. Reboot required.', category: 'tuning', minimum: 50, maximum: 400, rebootRequired: true, options: enumOptions(ARDUCOPTER_SCHED_LOOP_RATE_LABELS) },
+    INS_GYRO_RATE: { id: 'INS_GYRO_RATE', label: 'Gyro update rate', description: 'IMU gyro sample rate. Higher rates cost CPU and need capable hardware. Reboot required.', category: 'tuning', minimum: 0, maximum: 3, rebootRequired: true, options: enumOptions(ARDUCOPTER_INS_GYRO_RATE_LABELS) },
+    INS_FAST_SAMPLE: { id: 'INS_FAST_SAMPLE', label: 'Fast sampling (IMU mask)', description: 'Bitmask of which IMUs run fast gyro sampling. Bit 0 = first IMU.', category: 'tuning', minimum: 0, maximum: 7, step: 1 },
+
+    EK3_IMU_MASK: {
+      id: 'EK3_IMU_MASK', label: 'EKF IMUs',
+      description: 'Which IMUs the EKF uses: one EKF3 core per ticked IMU.',
+      category: 'sensors',
+      options: [
+        { value: 0, label: 'First IMU' }, { value: 1, label: 'Second IMU' },
+        { value: 2, label: 'Third IMU' }, { value: 3, label: 'Fourth IMU' },
+        { value: 4, label: 'Fifth IMU' }, { value: 5, label: 'Sixth IMU' }
+      ],
+      bitmask: true, rebootRequired: true
+    },
+
+    COMPASS_AUTODEC: { id: 'COMPASS_AUTODEC', label: 'Auto declination', description: 'Automatically calculate the magnetic declination from the GPS position.', category: 'sensors', minimum: 0, maximum: 1, options: enabledDisabledOptions },
+    COMPASS_EXTERNAL: { id: 'COMPASS_EXTERNAL', label: 'Compass 1 mounting', description: 'Whether the first compass is connected externally.', category: 'sensors', minimum: 0, maximum: 2, options: enumOptions(ARDUCOPTER_COMPASS_EXTERNAL_LABELS) },
+    COMPASS_ORIENT: { id: 'COMPASS_ORIENT', label: 'Compass 1 orientation', description: 'Orientation of the first EXTERNAL compass relative to the vehicle.', category: 'sensors', minimum: 0, maximum: 102, options: AHRS_ORIENTATION_OPTIONS },
+    COMPASS_AUTO_ROT: { id: 'COMPASS_AUTO_ROT', label: 'Auto-check orientation', description: 'During compass calibration, check (and optionally fix) the external compass orientation automatically.', category: 'sensors', minimum: 0, maximum: 3, options: enumOptions(ARDUCOPTER_COMPASS_AUTO_ROT_LABELS) },
+    COMPASS_DISBLMSK: { id: 'COMPASS_DISBLMSK', label: 'Disabled compass drivers', description: 'Bitmask of compass driver types to block from being used.', category: 'sensors', bitmask: true, options: enumOptions(ARDUCOPTER_COMPASS_DISBLMSK_BIT_LABELS) },
+
+    SYSID_THISMAV: { id: 'SYSID_THISMAV', label: 'MAVLink System ID', description: 'Unique MAVLink system identifier for this autopilot.', category: 'sensors', minimum: 1, maximum: 255, step: 1 },
+    SYSID_MYGCS: { id: 'SYSID_MYGCS', label: 'Ground Station System ID', description: 'System ID of the ground station this autopilot accepts commands from.', category: 'sensors', minimum: 1, maximum: 255, step: 1 },
+    BRD_BOOT_DELAY: { id: 'BRD_BOOT_DELAY', label: 'Boot delay', description: 'Milliseconds to wait at boot before starting the scheduler.', category: 'sensors', minimum: 0, maximum: 10000, step: 100, rebootRequired: true },
+
+    ARMING_REQUIRE: { id: 'ARMING_REQUIRE', label: 'Arming required', description: 'Whether motors require arming before they will spin.', category: 'failsafe', minimum: 0, maximum: 2, options: enumOptions(ARDUCOPTER_ARMING_REQUIRE_LABELS) },
+    ARMING_RUDDER: { id: 'ARMING_RUDDER', label: 'Rudder arm/disarm', description: 'Whether the rudder stick can arm and/or disarm the vehicle.', category: 'failsafe', minimum: 0, maximum: 2, options: enumOptions(ARDUCOPTER_ARMING_RUDDER_LABELS) },
+
+    RC_OPTIONS: { id: 'RC_OPTIONS', label: 'Receiver Options', description: 'Advanced RC input and receiver-behavior bitmask.', category: 'radio', minimum: 0, maximum: 65535, step: 1, bitmask: true, options: enumOptions(ARDUCOPTER_RC_OPTIONS_BIT_LABELS) },
+    RC_PROTOCOLS: {
+      id: 'RC_PROTOCOLS', label: 'RC protocols',
+      description: 'Which RC receiver protocols the autopilot will accept.',
+      category: 'radio', rebootRequired: true, bitmask: true,
+      options: [
+        { value: 0, label: 'All (auto-detect)' }, { value: 1, label: 'PPM' },
+        { value: 2, label: 'IBUS' }, { value: 3, label: 'SBUS' },
+        { value: 4, label: 'SBUS (non-inverted)' }, { value: 5, label: 'DSM' },
+        { value: 6, label: 'SUMD' }, { value: 7, label: 'SRXL' },
+        { value: 8, label: 'SRXL2' }, { value: 9, label: 'CRSF' },
+        { value: 10, label: 'ST24' }, { value: 11, label: 'FPort' },
+        { value: 12, label: 'FPort2' }, { value: 13, label: 'FastSBUS' },
+        { value: 14, label: 'DroneCAN' }, { value: 15, label: 'Ghost' },
+        { value: 16, label: 'MAVLink Radio' }, { value: 18, label: 'SITL UDP' }
+      ]
+    },
+
+    GPS_TYPE: { id: 'GPS_TYPE', label: 'GPS Type', description: 'GPS module type/driver.', category: 'gps', rebootRequired: true, options: enumOptions(ARDUCOPTER_GPS_TYPE_LABELS) },
+    GPS_TYPE2: { id: 'GPS_TYPE2', label: 'GPS 2 Type', description: 'Second GPS module type/driver.', category: 'gps', rebootRequired: true, options: enumOptions(ARDUCOPTER_GPS_TYPE_LABELS) },
+    GPS_AUTO_CONFIG: { id: 'GPS_AUTO_CONFIG', label: 'GPS Auto Config', description: 'Whether to auto-configure the GPS module on startup.', category: 'gps', options: enumOptions(ARDUCOPTER_GPS_AUTO_CONFIG_LABELS) },
+    GPS_AUTO_SWITCH: { id: 'GPS_AUTO_SWITCH', label: 'GPS Auto Switch', description: 'How the autopilot switches between primary and secondary GPS.', category: 'gps', options: enumOptions(ARDUCOPTER_GPS_AUTO_SWITCH_LABELS) },
+    GPS_PRIMARY: { id: 'GPS_PRIMARY', label: 'Primary GPS', description: 'Which GPS is the primary position source.', category: 'gps', options: enumOptions(ARDUCOPTER_GPS_PRIMARY_LABELS) },
+    GPS_RATE_MS: { id: 'GPS_RATE_MS', label: 'GPS Update Rate', description: 'Requested GPS update period.', category: 'gps', options: enumOptions(ARDUCOPTER_GPS_RATE_MS_LABELS) },
+    GPS_GNSS_MODE: { id: 'GPS_GNSS_MODE', label: 'GNSS Systems', description: 'Which satellite systems the GPS module uses.', category: 'gps', bitmask: true, options: enumOptions(ARDUCOPTER_GPS_GNSS_MODE_BIT_LABELS) },
+
+    CAM_TRIGG_TYPE: { id: 'CAM_TRIGG_TYPE', label: 'Camera Trigger Type', description: 'How the camera shutter is triggered.', category: 'peripherals', minimum: 0, maximum: 3, rebootRequired: true, options: enumOptions(ARDUCOPTER_CAM_TRIGG_TYPE_LABELS) },
+    CAM_DURATION: { id: 'CAM_DURATION', label: 'Camera Shutter Duration', description: 'How long the camera shutter is held open, in deci-seconds.', category: 'peripherals', unit: 'ds', minimum: 0, maximum: 50, step: 1 },
+    CAM_AUTO_ONLY: { id: 'CAM_AUTO_ONLY', label: 'Distance Trigger in AUTO Only', description: 'When enabled, distance-based camera triggering only runs in AUTO mode.', category: 'peripherals', minimum: 0, maximum: 1, options: enumOptions(ARDUCOPTER_CAM_AUTO_ONLY_LABELS) },
+    CAM_SERVO_ON: { id: 'CAM_SERVO_ON', label: 'Servo On PWM', description: 'PWM value to send when triggering the camera servo.', category: 'peripherals', unit: 'µs', minimum: 1000, maximum: 2000, step: 1 },
+    CAM_SERVO_OFF: { id: 'CAM_SERVO_OFF', label: 'Servo Off PWM', description: 'PWM value to send when releasing the camera servo.', category: 'peripherals', unit: 'µs', minimum: 1000, maximum: 2000, step: 1 },
 
     BATT_MONITOR: { id: 'BATT_MONITOR', label: 'Battery Monitor', description: 'Battery monitoring backend.', category: 'power', rebootRequired: true, options: enumOptions(ARDUCOPTER_BATTERY_MONITOR_LABELS) },
     BATT_CAPACITY: { id: 'BATT_CAPACITY', label: 'Battery Capacity', description: 'Pack capacity in mAh.', category: 'power', minimum: 0, maximum: 100000, step: 50 },

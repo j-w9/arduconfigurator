@@ -56,6 +56,7 @@ const MODEL_URLS = [
   '/models/fallback.gltf',
   '/models/alti.gltf',
   '/models/bixler.gltf',
+  '/models/boat.gltf',
   '/models/hex_plus.gltf',
   '/models/hex_x.gltf',
   '/models/plane.gltf',
