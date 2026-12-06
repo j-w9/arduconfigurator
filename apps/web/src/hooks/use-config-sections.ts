@@ -12,6 +12,10 @@ import { firmwareVersionAtLeast, type ConfiguratorSnapshot } from '@arduconfig/a
 import type { ConfigCategoryId, ConfigSection, ConfigSectionField } from '../views/Config'
 import { fastRatePidOptions } from '../view-models/fast-rate-pid-options'
 
+// COMPASS_ENABLE showWhen gate — module-level so the reference is stable across
+// renders and doesn't defeat useMemo.
+const compassEnabledGate = (v: (id: string) => number | undefined) => (v('COMPASS_ENABLE') ?? 1) !== 0
+
 // Categories that render on the PERIPHERALS tab instead of Config. Both tabs
 // are ConfigView instances over this one section list; membership here is what
 // decides which half a section lands in, so a section moves between tabs by
@@ -107,9 +111,9 @@ export function useConfigSections(snapshot: ConfiguratorSnapshot) {
   // is compiled in). Extra compasses / the disable mask only render when the FC
   // actually reports them, so a single-compass board stays uncluttered.
   // COMPASS_ENABLE is the master switch: 0 disables the entire compass
-  // subsystem, so only show the enable toggle and hide the rest.
+  // subsystem, so only the enable toggle renders and the rest is hidden via
+  // showWhen (which reads drafts, so the fields react immediately).
   const hasCompass = configParametersById.has('COMPASS_USE')
-  const compassEnabled = (configParametersById.get('COMPASS_ENABLE')?.value ?? 1) !== 0
   // Frame class/type — present on Copter (and Heli); Plane/Rover use different
   // frame params, so gate on FRAME_CLASS actually being in the synced tree.
   const hasFrame = configParametersById.has('FRAME_CLASS')
@@ -194,31 +198,26 @@ export function useConfigSections(snapshot: ConfiguratorSnapshot) {
           {
             id: 'compass',
             title: 'Compass',
-            description: compassEnabled
-              ? 'Which compasses to use for yaw, how the primary external compass is mounted, and which driver types to block. ArduPilot auto-detects compasses — internal ones follow the board orientation; an external one uses its own orientation below.'
-              : 'The compass subsystem is disabled. Set Compass enable to 1 to configure compass settings.',
+            description:
+              'Which compasses to use for yaw, how the primary external compass is mounted, and which driver types to block. ArduPilot auto-detects compasses — internal ones follow the board orientation; an external one uses its own orientation below.',
             fields: [
               ...(configParametersById.has('COMPASS_ENABLE')
                 ? [{ paramId: 'COMPASS_ENABLE', label: 'Compass enable', digits: 0 }]
                 : []),
-              ...(compassEnabled
-                ? [
-                    { paramId: 'COMPASS_USE', label: 'Use compass 1', digits: 0 },
-                    ...(configParametersById.has('COMPASS_USE2')
-                      ? [{ paramId: 'COMPASS_USE2', label: 'Use compass 2', digits: 0 }]
-                      : []),
-                    ...(configParametersById.has('COMPASS_USE3')
-                      ? [{ paramId: 'COMPASS_USE3', label: 'Use compass 3', digits: 0 }]
-                      : []),
-                    { paramId: 'COMPASS_AUTODEC', label: 'Auto declination', digits: 0 },
-                    { paramId: 'COMPASS_EXTERNAL', label: 'Compass 1 mounting', digits: 0 },
-                    { paramId: 'COMPASS_ORIENT', label: 'Compass 1 orientation', digits: 0 },
-                    ...customRotationFields('COMPASS_ORIENT'),
-                    { paramId: 'COMPASS_AUTO_ROT', label: 'Auto-check orientation', digits: 0 },
-                    ...(configParametersById.has('COMPASS_DISBLMSK')
-                      ? [{ paramId: 'COMPASS_DISBLMSK', label: 'Disabled compass drivers', digits: 0 }]
-                      : [])
-                  ]
+              { paramId: 'COMPASS_USE', label: 'Use compass 1', digits: 0, showWhen: compassEnabledGate },
+              ...(configParametersById.has('COMPASS_USE2')
+                ? [{ paramId: 'COMPASS_USE2', label: 'Use compass 2', digits: 0, showWhen: compassEnabledGate }]
+                : []),
+              ...(configParametersById.has('COMPASS_USE3')
+                ? [{ paramId: 'COMPASS_USE3', label: 'Use compass 3', digits: 0, showWhen: compassEnabledGate }]
+                : []),
+              { paramId: 'COMPASS_AUTODEC', label: 'Auto declination', digits: 0, showWhen: compassEnabledGate },
+              { paramId: 'COMPASS_EXTERNAL', label: 'Compass 1 mounting', digits: 0, showWhen: compassEnabledGate },
+              { paramId: 'COMPASS_ORIENT', label: 'Compass 1 orientation', digits: 0, showWhen: compassEnabledGate },
+              ...customRotationFields('COMPASS_ORIENT').map((f) => ({ ...f, showWhen: compassEnabledGate })),
+              { paramId: 'COMPASS_AUTO_ROT', label: 'Auto-check orientation', digits: 0, showWhen: compassEnabledGate },
+              ...(configParametersById.has('COMPASS_DISBLMSK')
+                ? [{ paramId: 'COMPASS_DISBLMSK', label: 'Disabled compass drivers', digits: 0, showWhen: compassEnabledGate }]
                 : [])
             ]
           }
@@ -398,7 +397,6 @@ export function useConfigSections(snapshot: ConfiguratorSnapshot) {
     // Caught as an intermittently missing Compass sub-tab on Peripherals; the
     // same staleness could drop the card from Config before the move.
     hasCompass,
-    compassEnabled,
     configParametersById,
     armingChecksParamId,
     armingChecksLabel,

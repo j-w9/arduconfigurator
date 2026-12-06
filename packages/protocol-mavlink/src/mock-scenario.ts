@@ -274,6 +274,7 @@ const mockParameters: ParameterState = {
   CAM_AUTO_ONLY: 0,
   CAM_SERVO_ON: 1300,
   CAM_SERVO_OFF: 1100,
+  COMPASS_ENABLE: 1,
   COMPASS_USE: 1,
   COMPASS_USE2: 0,
   COMPASS_USE3: 0,

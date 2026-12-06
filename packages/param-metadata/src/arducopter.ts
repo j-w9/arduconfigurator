@@ -1389,6 +1389,15 @@ export const arducopterMetadata: FirmwareMetadataBundle = {
       bitmask: true,
       rebootRequired: true
     },
+    COMPASS_ENABLE: {
+      id: 'COMPASS_ENABLE',
+      label: 'Compass subsystem',
+      description: 'Master compass enable. When disabled, the entire compass subsystem is off and no compass data is used for navigation.',
+      category: 'sensors',
+      minimum: 0,
+      maximum: 1,
+      options: enabledDisabledOptions
+    },
     COMPASS_USE: {
       id: 'COMPASS_USE',
       label: 'Compass Enabled',
