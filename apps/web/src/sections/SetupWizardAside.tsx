@@ -159,9 +159,7 @@ export function SetupWizardAside({
         {setupFinished ? <strong>Setup complete</strong> : null}
         {setupFinished ? (
           <p>
-            Setup on the bench is done
-            {guidedSetupOutcomeSummary ? `: ${guidedSetupOutcomeSummary}` : ''}. Next: props on, pack on, first
-            flight.
+            Setup is done{guidedSetupOutcomeSummary ? `: ${guidedSetupOutcomeSummary}` : ''}. Save a snapshot of this setup on Snapshots.
           </p>
         ) : null}
         {showActionGuidance ? <p>No button to press here. The checks below say what this step still needs.</p> : null}

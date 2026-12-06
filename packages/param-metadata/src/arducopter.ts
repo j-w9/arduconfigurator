@@ -576,7 +576,7 @@ function buildSerialPortParameterDefinitions(maxPortNumber: number): FirmwareMet
 // alphabetically. Firmware VALUE order is an implementation detail of
 // RC_Channel.cpp and means nothing to an operator scanning for "Motor
 // Emergency Stop".
-function buildRcOptionParameterDefinitions(
+export function buildRcOptionParameterDefinitions(
   minChannelNumber: number,
   maxChannelNumber: number
 ): FirmwareMetadataBundle['parameters'] {

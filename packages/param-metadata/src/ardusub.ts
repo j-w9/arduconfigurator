@@ -1,6 +1,7 @@
 import type { FirmwareMetadataBundle, ParameterValueOption } from './types.js'
 import { AHRS_ORIENTATION_OPTIONS, LOG_DISARMED_OPTIONS } from './shared-enums.js'
 import { buildMountParameterDefinitions } from './shared-mount.js'
+import { buildRcOptionParameterDefinitions } from './arducopter.js'
 import { buildOpticalFlowParameterDefinitions } from './shared-optical-flow.js'
 import { buildRangefinderParameterDefinitions } from './shared-rangefinder.js'
 import { RELAY_INSTANCE_COUNT, buildRelayParameterDefinitions } from './shared-relay.js'
@@ -420,6 +421,7 @@ export const ardusubMetadata: FirmwareMetadataBundle = {
     ...buildServoChannelParameterDefinitions(16),
     ...buildSerialPortParameterDefinitions(8),
     ...buildJoystickButtonParameterDefinitions(),
+    ...buildRcOptionParameterDefinitions(5, 16),
     ...buildMountParameterDefinitions(1),
     ...buildMountParameterDefinitions(2),
     ...buildRangefinderParameterDefinitions(1),
