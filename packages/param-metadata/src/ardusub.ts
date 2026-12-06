@@ -751,11 +751,10 @@ export const ardusubMetadata: FirmwareMetadataBundle = {
       requiredLiveSignals: ['battery-telemetry'],
     },
     {
-      id: 'verify',
-      title: 'Verify',
-      description: 'Final check and reboot before power-on.',
-      requiredParameters: [],
-      actions: ['reboot-autopilot']
+      id: 'readiness',
+      title: 'Ready to Dive',
+      description: 'Pre-dive checks before the first deployment.',
+      requiredParameters: ['ARMING_CHECK', 'LOG_BITMASK'],
     }
   ]
 }

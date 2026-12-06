@@ -954,11 +954,10 @@ export const arduroverMetadata: FirmwareMetadataBundle = {
       requiredLiveSignals: ['rc-input', 'battery-telemetry'],
     },
     {
-      id: 'verify',
-      title: 'Verify',
-      description: 'Final check and reboot before power-on.',
-      requiredParameters: [],
-      actions: ['reboot-autopilot']
+      id: 'readiness',
+      title: 'Ready to Drive',
+      description: 'Pre-drive checks before the first outing.',
+      requiredParameters: ['ARMING_CHECK', 'LOG_BITMASK'],
     }
   ]
 }
