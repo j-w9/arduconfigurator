@@ -1130,11 +1130,9 @@ export function App() {
     usbBenchAcknowledged,
     setUsbBenchAcknowledged,
     snapshotRestoreAcknowledged,
-    setSnapshotRestoreAcknowledged,
     snapshotForceInvalid,
     setSnapshotForceInvalid,
     provisioningRestoreAcknowledged,
-    setProvisioningRestoreAcknowledged,
     presetApplyAcknowledged,
     setPresetApplyAcknowledged
   } = safetyAcks
@@ -2576,8 +2574,7 @@ export function App() {
       entries: selectedProvisioningProfileDiffEntries,
       groups: selectedProvisioningProfileDiffGroups,
       changed: selectedProvisioningProfileChangedEntries,
-      invalid: selectedProvisioningProfileInvalidEntries,
-      signature: selectedProvisioningProfileDiffSignature
+      invalid: selectedProvisioningProfileInvalidEntries
     }
   } = useSelectedProfileDiff({
     snapshotParameters: snapshot.parameters,
@@ -4772,7 +4769,6 @@ export function App() {
       'provisioning:apply',
       `Provisioning profile: ${selectedProvisioningProfile.label}`
     )
-    setProvisioningRestoreAcknowledged(false)
     trackAppEvent('Provisioning Profile Applied', {
       changedCount: selectedProvisioningProfileDiffEntries.length
     })
@@ -4870,7 +4866,6 @@ export function App() {
         return next
       })
     }
-    setSnapshotRestoreAcknowledged(false)
     setSnapshotForceInvalid(false)
     setSnapshotNotice({
       tone: 'warning',
@@ -5050,7 +5045,6 @@ export function App() {
         text: `${error instanceof Error ? error.message : `${selectedPresetsLabel} failed to apply.`} Pre-apply snapshot "${autoBackup.label}" was saved before any writes were attempted.`
       })
     } finally {
-      setPresetApplyAcknowledged(false)
       setBusyAction(undefined)
     }
   }
@@ -8678,20 +8672,17 @@ export function App() {
   }, [activeViewId, currentMotorTestSucceeded, selectedSetupSectionId, setupMode])
 
   useEffect(() => {
-    setSnapshotRestoreAcknowledged(false)
-    // Also clear the "force-write blocked values" opt-in when the selected
+    // Clear the "force-write blocked values" opt-in when the selected
     // snapshot (its diff) changes: otherwise enabling force for snapshot A then
     // selecting B would silently force-write B's out-of-range/enum values to the
     // live FC without the operator re-opting-in for that snapshot.
+    // The restore-acknowledged checkbox is NOT reset here — the operator's
+    // agreement that staged changes overwrite live values holds for the whole
+    // page session, so they don't have to re-check it on every write.
     setSnapshotForceInvalid(false)
   }, [selectedSnapshotDiffSignature])
 
   useEffect(() => {
-    setProvisioningRestoreAcknowledged(false)
-  }, [selectedProvisioningProfileDiffSignature])
-
-  useEffect(() => {
-    setPresetApplyAcknowledged(false)
     setPresetNotice(undefined)
     setDroppedPresetParamIds([])
   }, [selectedPresetDiffSignature])
