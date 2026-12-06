@@ -50,7 +50,7 @@ describe('buildSetupConfirmationSignatures', () => {
       // 'modes' was missing here, which meant getSetupConfirmationRecord always
       // found an undefined signature for the Modes step and silently discarded
       // any confirmation stored against it.
-      ['accelerometer', 'airframe', 'autotune', 'compass', 'esc-range', 'failsafe', 'filters', 'hover', 'initial-tune', 'level', 'maiden', 'modes', 'motor-range', 'outputs', 'ports', 'power', 'radio', 'readiness'].sort()
+      ['accelerometer', 'airframe', 'autotune', 'compass', 'esc-range', 'failsafe', 'filters', 'hover', 'initial-tune', 'level', 'maiden', 'modes', 'motor-range', 'outputs', 'plane-autotune', 'ports', 'power', 'radio', 'readiness'].sort()
     )
   })
 

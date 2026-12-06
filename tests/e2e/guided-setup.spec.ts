@@ -202,7 +202,8 @@ test.describe('Guided setup flow', () => {
     // button promising continuation that stranded you, with its own undo
     // greyed out. Accelerometer and compass had always collapsed to a single
     // met criterion here; level was the one that did not.
-    await openGuidedSetup(page, 'level')
+    // Zero out AHRS_TRIM so the step is not auto-complete from mock values.
+    await openGuidedSetup(page, 'level&demoParamOverrides=AHRS_TRIM_X:0,AHRS_TRIM_Y:0')
     const step = page.getByTestId('setup-step-level')
 
     await page.getByRole('button', { name: /Already Calibrated — Continue/i }).click()
@@ -223,20 +224,21 @@ test.describe('Guided setup flow', () => {
     // skipped the write when there was nothing to save -- so revoking the ONLY
     // confirmation never reached storage, and a reload brought the cleared
     // step straight back as complete.
-    await openGuidedSetup(page, 'level')
+    // Zero out AHRS_TRIM so the level step is not auto-complete from mock values.
+    await openGuidedSetup(page, 'level&demoParamOverrides=AHRS_TRIM_X:0,AHRS_TRIM_Y:0')
     const step = page.getByTestId('setup-step-level')
     await page.getByRole('button', { name: /Already Calibrated — Continue/i }).click()
     await expect(step).toHaveAttribute('data-step-state', 'complete')
     await page.getByRole('button', { name: /Clear External Level Confirmation/i }).click()
     await expect(step).not.toHaveAttribute('data-step-state', 'complete')
 
-    await openGuidedSetup(page, 'level')
+    await openGuidedSetup(page, 'level&demoParamOverrides=AHRS_TRIM_X:0,AHRS_TRIM_Y:0')
     await expect(page.getByTestId('setup-step-level')).not.toHaveAttribute('data-step-state', 'complete')
     // And the positive case still holds: a sign-off that is NOT cleared comes
     // back, so this is not passing because persistence is broken altogether.
     await page.getByRole('button', { name: /Already Calibrated — Continue/i }).click()
     await expect(page.getByTestId('setup-step-level')).toHaveAttribute('data-step-state', 'complete')
-    await openGuidedSetup(page, 'level')
+    await openGuidedSetup(page, 'level&demoParamOverrides=AHRS_TRIM_X:0,AHRS_TRIM_Y:0')
     await expect(page.getByTestId('setup-step-level')).toHaveAttribute('data-step-state', 'complete')
   })
 
@@ -403,11 +405,10 @@ test.describe('Guided setup flow', () => {
     await expect(page.getByTestId('session-parameter-summary')).toHaveText(/^(\d+ params|Params \d+)$/, {
       timeout: VEHICLE_CONNECT_TIMEOUT
     })
-    if (demo === 'demo') {
-      await page.getByTestId('view-button-snapshots').click()
-      await page.getByTestId('capture-live-snapshot-button').click()
-      await expect(page.locator('#setup-panel-snapshots')).toContainText(/Live snapshot|snapshot/i)
-    }
+    // Every vehicle's readiness step requires a saved snapshot.
+    await page.getByTestId('view-button-snapshots').click()
+    await page.getByTestId('capture-live-snapshot-button').click()
+    await expect(page.locator('#setup-panel-snapshots')).toContainText(/Live snapshot|snapshot/i)
     await page.getByTestId('view-button-guided-setup').click()
     await expect(page.getByTestId('setup-wizard')).toBeVisible({ timeout: 20_000 })
 
@@ -420,7 +421,7 @@ test.describe('Guided setup flow', () => {
     // passing" flickers with the FC's own reporting — so a single look can
     // catch a step mid-blink and call a healthy flow stuck.
     const clickForward = async (): Promise<boolean> => {
-      const patterns = [/Continue to /i, /Verified Elsewhere|Already Calibrated|Measured Elsewhere|Flown Elsewhere|Set Elsewhere|Tuned Elsewhere/i, /Acknowledge/i, /Confirm /i]
+      const patterns = [/Continue to /i, /Verified Elsewhere|Already Calibrated|Measured Elsewhere|Flown Elsewhere|Driven Elsewhere|Dived Elsewhere|Set Elsewhere|Tuned Elsewhere/i, /Acknowledge/i, /Confirm /i]
       const deadline = Date.now() + 20_000
       while (Date.now() < deadline) {
         // Support actions past the second fold behind "More…"; a waiver can
@@ -467,8 +468,8 @@ test.describe('Guided setup flow', () => {
     const finished = page.getByTestId('setup-wizard-finished')
     await expect(finished).toBeVisible()
     // ...and says what happens next, in words.
-    await expect(finished).toContainText('Setup on the bench is done')
-    await expect(finished).toContainText('first flight')
+    await expect(finished).toContainText('Setup is done')
+    await expect(finished).toContainText('Save a snapshot')
     await expect(page.getByTestId('setup-wizard-primary-action')).toHaveCount(0)
     // The undo is a pinned support action: in view, never folded.
     await expect(page.locator('.setup-wizard__action-card > .setup-wizard__support-actions button', { hasText: /^Clear / })).toBeVisible()
@@ -502,7 +503,7 @@ test.describe('Guided setup flow', () => {
     expect((await inView.count()) + (await more.locator('button').count())).toBeGreaterThan(2)
 
     // A recorded waiver's undo is pinned: it shows outside the fold.
-    await openGuidedSetup(page, 'level')
+    await openGuidedSetup(page, 'level&demoParamOverrides=AHRS_TRIM_X:0,AHRS_TRIM_Y:0')
     await page.getByRole('button', { name: /Already Calibrated — Continue/i }).click()
     await expect(page.locator('.setup-wizard__action-card > .setup-wizard__support-actions button', { hasText: /^Clear / })).toBeVisible()
   })
