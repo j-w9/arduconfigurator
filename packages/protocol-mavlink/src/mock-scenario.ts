@@ -522,7 +522,7 @@ const mockParameters: ParameterState = {
   INS_ACCSCAL_X: 1.001,
   INS_ACCSCAL_Y: 0.999,
   INS_ACCSCAL_Z: 1.002,
-  INS_ACC2_ID: 0,
+  INS_ACC2_ID: 2621962,
   INS_ACC3_ID: 0,
   EK3_IMU_MASK: 3,
   FS_GCS_ENABLE: 1,
