@@ -318,7 +318,9 @@ export class LogDownloadService {
     // last LOG_ENTRY is sent (handle_log_send_listing sets idle). Sending
     // END after a list is harmless on 4.5.x, but on 4.6.0–4.7.2 it hits
     // an unguarded path that crashes the FC when no log backend exists.
-    const logs = [...op.entries.values()].sort((left, right) => left.id - right.id)
+    const logs = [...op.entries.values()]
+      .filter((log) => log.sizeBytes > 0)
+      .sort((left, right) => left.id - right.id)
     op.resolve(logs)
   }
 
