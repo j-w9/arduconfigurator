@@ -4448,6 +4448,18 @@ export const arduplaneMetadata: FirmwareMetadataBundle = {
       title: 'Ready to Fly',
       description: 'Pre-flight checks before the first flight.',
       requiredParameters: ['ARMING_CHECK', 'LOG_BITMASK'],
+    },
+    {
+      id: 'maiden',
+      title: 'First Flight',
+      description: 'Review the first flight from its log.',
+      requiredParameters: [],
+    },
+    {
+      id: 'plane-autotune',
+      title: 'Autotune',
+      description: 'Tune roll and pitch PIDs in flight.',
+      requiredParameters: ['AUTOTUNE_LEVEL'],
     }
   ]
 }

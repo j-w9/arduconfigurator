@@ -1,11 +1,10 @@
-// The maiden hover, read from its log.
+// The maiden flight / drive / dive, read from its log.
 //
 // ArduPilot's first-flight page (initial-tuning-flight.rst) asks for a short,
-// specific flight: Stabilize; arm, disarm, arm; creep the throttle; lift a
-// hand's width and set down; then a short hover with small inputs; land on any
-// oscillation. The guided setup's Maiden Hover step reads the log of that
-// flight and answers the questions the page asks the pilot to answer by eye.
-// Nothing here writes a parameter.
+// specific outing: safe mode; arm, disarm, arm; creep the throttle; a short
+// exercise with small inputs; stop on any oscillation. The guided setup's
+// Maiden step reads the log and answers the questions the page asks the pilot
+// to answer by eye. Nothing here writes a parameter.
 
 import type { DataflashMessage, ParsedDataflashLog } from './dataflash-parser.js'
 import { parseDataflashLog } from './dataflash-parser.js'
@@ -13,8 +12,8 @@ import { airborneWindow, analyzeLogTuning, type LogTuningResult } from './notch-
 
 const EV_ARMED = 10
 const EV_DISARMED = 11
-/** ArduCopter mode numbers the first flight is judged against. */
-const MODE_NAMES: Record<number, string> = {
+/** Mode numbers → names, per vehicle. Copter is the default. */
+const COPTER_MODE_NAMES: Record<number, string> = {
   0: 'Stabilize',
   1: 'Acro',
   2: 'AltHold',
@@ -29,6 +28,55 @@ const MODE_NAMES: Record<number, string> = {
   21: 'Smart RTL',
   25: 'SystemID',
   28: 'Turtle'
+}
+const PLANE_MODE_NAMES: Record<number, string> = {
+  0: 'Manual',
+  1: 'Circle',
+  2: 'Stabilize',
+  3: 'Training',
+  4: 'Acro',
+  5: 'FBWA',
+  6: 'FBWB',
+  7: 'Cruise',
+  8: 'Autotune',
+  10: 'Auto',
+  11: 'RTL',
+  12: 'Loiter',
+  15: 'Guided',
+  17: 'QuadPlane',
+}
+const ROVER_MODE_NAMES: Record<number, string> = {
+  0: 'Manual',
+  1: 'Acro',
+  3: 'Steering',
+  4: 'Hold',
+  5: 'Loiter',
+  6: 'Follow',
+  7: 'Simple',
+  10: 'Auto',
+  11: 'RTL',
+  12: 'Smart RTL',
+  15: 'Guided',
+}
+const SUB_MODE_NAMES: Record<number, string> = {
+  0: 'Stabilize',
+  1: 'Acro',
+  2: 'AltHold',
+  3: 'Auto',
+  4: 'Guided',
+  7: 'Circle',
+  9: 'Surface',
+  16: 'PosHold',
+  19: 'Manual',
+  21: 'DepthHold',
+}
+function modeNamesForVehicle(vehicleType?: string): Record<number, string> {
+  switch (vehicleType) {
+    case 'ArduPlane': return PLANE_MODE_NAMES
+    case 'ArduRover': return ROVER_MODE_NAMES
+    case 'ArduSub': return SUB_MODE_NAMES
+    default: return COPTER_MODE_NAMES
+  }
 }
 export const STABILIZE_MODE = 0
 /** A hover worth judging; shorter airtime is a hop. */
@@ -50,6 +98,9 @@ export interface MaidenFlightResult {
   /** Airborne window (s since boot), from CTUN altitude. */
   airborne?: { startS: number; endS: number }
   airborneSeconds: number
+  /** Total time spent armed (s), across all segments. For ground vehicles
+   *  (Rover) this replaces airborneSeconds as the duration metric. */
+  totalArmedSeconds: number
   /** Rate-loop oscillation seen in the gyro spectrum (from the tuning analysis). */
   limitCycle?: LogTuningResult['limitCycle']
   /** In-air vibration and clipping (from the tuning analysis). */
@@ -71,7 +122,12 @@ function text(message: DataflashMessage, field: string): string | undefined {
   return typeof value === 'string' ? value : undefined
 }
 
-export function analyzeMaidenFlightLog(log: ParsedDataflashLog): MaidenFlightResult {
+export function analyzeMaidenFlightLog(log: ParsedDataflashLog, vehicleType?: string): MaidenFlightResult {
+  const isRover = vehicleType === 'ArduRover'
+  const modeNames = modeNamesForVehicle(vehicleType)
+  const safeModeName = vehicleType === 'ArduPlane' || vehicleType === 'ArduRover' ? 'Manual' : 'Stabilize'
+  const activityNoun = isRover ? 'drive' : vehicleType === 'ArduSub' ? 'dive' : 'flight'
+
   const modes: { t: number; mode: number }[] = []
   for (const message of log.messagesByType.get('MODE') ?? []) {
     const t = num(message, 'TimeUS')
@@ -106,12 +162,20 @@ export function analyzeMaidenFlightLog(log: ParsedDataflashLog): MaidenFlightRes
 
   const airborne = airborneWindow(log)
   const airborneSeconds = airborne ? Math.max(0, airborne.endS - airborne.startS) : 0
+  const totalArmedSeconds = segments.reduce(
+    (sum, seg) => sum + ((seg.endS ?? seg.startS) - seg.startS), 0
+  )
   const flewIn = (segment: { startS: number; endS?: number }): boolean =>
     airborne !== undefined && airborne.startS < (segment.endS ?? Number.POSITIVE_INFINITY) && airborne.endS > segment.startS
   const flyingSegment = segments.find(flewIn)
-  const rehearsedArmDisarm = segments.some(
-    (segment) => segment.endS !== undefined && !flewIn(segment) && (flyingSegment === undefined || segment.endS <= flyingSegment.startS)
-  )
+  // For ground vehicles the rehearsal check uses segment overlap with other
+  // segments (no airborne window), so any short arm-disarm before the longest
+  // segment counts.
+  const rehearsedArmDisarm = isRover
+    ? segments.filter((seg) => seg.endS !== undefined).length >= 2
+    : segments.some(
+        (segment) => segment.endS !== undefined && !flewIn(segment) && (flyingSegment === undefined || segment.endS <= flyingSegment.startS)
+      )
   const firstArmedMode = segments.length > 0 ? modeAt(segments[0].startS) : undefined
 
   let tuning: LogTuningResult | undefined
@@ -130,30 +194,34 @@ export function analyzeMaidenFlightLog(log: ParsedDataflashLog): MaidenFlightRes
   const hasFlight = segments.length > 0 || airborne !== undefined
   const findings: string[] = []
   if (!hasFlight) {
-    findings.push('Never armed: this log is not a flight.')
+    findings.push(`Never armed: this log is not a ${activityNoun}.`)
   } else {
     if (firstArmedMode !== undefined && firstArmedMode !== STABILIZE_MODE) {
-      findings.push(`First armed in ${MODE_NAMES[firstArmedMode] ?? `mode ${firstArmedMode}`}; the first flight belongs in Stabilize.`)
+      findings.push(`First armed in ${modeNames[firstArmedMode] ?? `mode ${firstArmedMode}`}; the first ${activityNoun} belongs in ${safeModeName}.`)
     }
     if (!rehearsedArmDisarm) {
-      findings.push('No arm-disarm rehearsal before the flight. Arm, disarm, arm first, so you know the disarm works.')
+      findings.push(`No arm-disarm rehearsal before the ${activityNoun}. Arm, disarm, arm first, so you know the disarm works.`)
     }
-    if (airborne === undefined) {
+    if (isRover) {
+      if (totalArmedSeconds < MAIDEN_MIN_AIRBORNE_S) {
+        findings.push(`Only ${totalArmedSeconds.toFixed(0)} s armed. The next steps need a drive of ${MAIDEN_MIN_AIRBORNE_S} s or more.`)
+      }
+    } else if (airborne === undefined) {
       findings.push('Never left the ground.')
     } else if (airborneSeconds < MAIDEN_MIN_AIRBORNE_S) {
-      findings.push(`Only ${airborneSeconds.toFixed(0)} s in the air. The next steps need a hover of ${MAIDEN_MIN_AIRBORNE_S} s or more.`)
+      findings.push(`Only ${airborneSeconds.toFixed(0)} s in the air. The next steps need a ${activityNoun} of ${MAIDEN_MIN_AIRBORNE_S} s or more.`)
     }
     if (tuning?.limitCycle) {
       findings.push(
-        `A ${tuning.limitCycle.freqHz.toFixed(0)} Hz oscillation on ${tuning.limitCycle.axis}: halve ATC_RAT_RLL/PIT P, I and D and fly again before anything else.`
+        `A ${tuning.limitCycle.freqHz.toFixed(0)} Hz oscillation on ${tuning.limitCycle.axis}: halve the rate P, I and D and try again before anything else.`
       )
     }
     if (tuning?.vibe && tuning.vibe.verdict !== 'good') {
       const peak = Math.max(...tuning.vibe.max)
       findings.push(
         tuning.vibe.clip.some((count) => count > 0)
-          ? `Accelerometer clipping in the air (${tuning.vibe.clip.join('/')} clips). Fix the mechanics first: props, motors, mounts.`
-          : `Vibration peaks at ${peak.toFixed(0)} m/s² in the air (over 30 is marginal): check props, motor bearings and the board mount.`
+          ? `Accelerometer clipping (${tuning.vibe.clip.join('/')} clips). Fix the mechanics first.`
+          : `Vibration peaks at ${peak.toFixed(0)} m/s² (over 30 is marginal): check mounts and moving parts.`
       )
     }
     for (const warning of warningTexts) findings.push(`The firmware reported "${warning}".`)
@@ -162,11 +230,12 @@ export function analyzeMaidenFlightLog(log: ParsedDataflashLog): MaidenFlightRes
   return {
     hasFlight,
     firstArmedMode,
-    firstArmedModeName: firstArmedMode === undefined ? undefined : MODE_NAMES[firstArmedMode] ?? `mode ${firstArmedMode}`,
+    firstArmedModeName: firstArmedMode === undefined ? undefined : modeNames[firstArmedMode] ?? `mode ${firstArmedMode}`,
     armCycles: segments.length,
     rehearsedArmDisarm,
     airborne,
     airborneSeconds,
+    totalArmedSeconds,
     limitCycle: tuning?.limitCycle,
     vibe: tuning?.vibe,
     warningTexts,
@@ -175,6 +244,6 @@ export function analyzeMaidenFlightLog(log: ParsedDataflashLog): MaidenFlightRes
   }
 }
 
-export function analyzeMaidenFlightBuffer(input: ArrayBuffer | Uint8Array): MaidenFlightResult {
-  return analyzeMaidenFlightLog(parseDataflashLog(input))
+export function analyzeMaidenFlightBuffer(input: ArrayBuffer | Uint8Array, vehicleType?: string): MaidenFlightResult {
+  return analyzeMaidenFlightLog(parseDataflashLog(input), vehicleType)
 }

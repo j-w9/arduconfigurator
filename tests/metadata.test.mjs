@@ -494,6 +494,8 @@ test('arduplaneMetadata normalizes without throwing and exposes the Plane catalo
   const sectionIds = arduplaneMetadata.setupSections.map((section) => section.id)
   assert.ok(sectionIds.includes('readiness'))
   assert.ok(!sectionIds.includes('verify'), 'verify replaced by readiness')
+  assert.ok(sectionIds.includes('maiden'), 'Plane has a maiden step')
+  assert.ok(sectionIds.includes('plane-autotune'), 'Plane has a plane-autotune step')
 })
 
 test('arducopter exposes the ESC & DShot params with sane bitmask/range metadata', () => {
@@ -590,6 +592,7 @@ test('arduroverMetadata normalizes and exposes a real Rover catalog (not a Copte
   assert.ok(sectionIds.includes('modes'))
   assert.ok(sectionIds.includes('readiness'))
   assert.ok(!sectionIds.includes('verify'), 'verify replaced by readiness')
+  assert.ok(sectionIds.includes('maiden'), 'Rover has a maiden step')
 })
 
 test('arduroverMetadata exposes the deepened steering/speed controller catalog (Phase 4 Rover slice 1)', () => {
@@ -853,6 +856,7 @@ test('ardusubMetadata normalizes and exposes a real Sub catalog (not a Copter cl
   assert.ok(sectionIds.includes('failsafe'))
   assert.ok(sectionIds.includes('readiness'))
   assert.ok(!sectionIds.includes('verify'), 'verify replaced by readiness')
+  assert.ok(sectionIds.includes('maiden'), 'Sub has a maiden step')
   assert.ok(!sectionIds.includes('airframe'))
 })
 
