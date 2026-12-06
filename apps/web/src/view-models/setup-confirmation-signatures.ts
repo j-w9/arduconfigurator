@@ -180,6 +180,9 @@ export function buildSetupConfirmationSignatures(inputs: SetupConfirmationSignat
           (option) => (option === 153 || option === 154 ? option : 0)
         )
       }),
+      'plane-autotune': JSON.stringify({
+        autotuneLevel: readRoundedParameter(snapshot, 'AUTOTUNE_LEVEL'),
+      }),
       'esc-range': JSON.stringify({
         calibrationPath: escSetup.calibrationPath,
         pwmTypeValue: escSetup.pwmTypeValue,

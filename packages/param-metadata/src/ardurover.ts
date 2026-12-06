@@ -958,6 +958,12 @@ export const arduroverMetadata: FirmwareMetadataBundle = {
       title: 'Ready to Drive',
       description: 'Pre-drive checks before the first outing.',
       requiredParameters: ['ARMING_CHECK', 'LOG_BITMASK'],
+    },
+    {
+      id: 'maiden',
+      title: 'First Drive',
+      description: 'Review the first drive from its log.',
+      requiredParameters: [],
     }
   ]
 }

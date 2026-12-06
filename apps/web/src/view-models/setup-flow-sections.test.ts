@@ -1070,6 +1070,7 @@ describe('phase 2 — Maiden Hover reads the first flight from its log', () => {
     rehearsedArmDisarm: true,
     airborne: { startS: 25, endS: 45 },
     airborneSeconds: 20,
+    totalArmedSeconds: 25,
     warningTexts: [],
     findings: [],
     verdict: 'clean' as const

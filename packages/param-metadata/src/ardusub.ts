@@ -755,6 +755,12 @@ export const ardusubMetadata: FirmwareMetadataBundle = {
       title: 'Ready to Dive',
       description: 'Pre-dive checks before the first deployment.',
       requiredParameters: ['ARMING_CHECK', 'LOG_BITMASK'],
+    },
+    {
+      id: 'maiden',
+      title: 'First Dive',
+      description: 'Review the first dive from its log.',
+      requiredParameters: [],
     }
   ]
 }

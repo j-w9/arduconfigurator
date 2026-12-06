@@ -1956,18 +1956,24 @@ export function buildSetupFlowSections(inputs: SetupFlowSectionsInputs): SetupFl
           const maidenWaived = maidenConfirmation?.outcome === 'already-done'
           const flight = maidenFlight
           const flew = flight?.hasFlight === true
+          const maidenVehicle = snapshot.vehicle?.vehicle
+          const maidenIsRover = maidenVehicle === 'ArduRover'
+          const maidenVerb = maidenIsRover ? 'drive' : maidenVehicle === 'ArduSub' ? 'dive' : 'flight'
+          const maidenSafeMode = maidenVehicle === 'ArduPlane' || maidenIsRover ? 'Manual' : 'Stabilize'
+          const maidenDurationLabel = maidenIsRover ? 'Drove' : maidenVehicle === 'ArduSub' ? 'Dove' : 'Hovered'
+          const maidenDurationSeconds = flew ? (maidenIsRover ? flight.totalArmedSeconds : flight.airborneSeconds) : 0
           const stabilize = flew && (flight.firstArmedMode === undefined || flight.firstArmedMode === STABILIZE_MODE)
-          const hovered = flew && flight.airborneSeconds >= MAIDEN_MIN_AIRBORNE_S
+          const durationOk = flew && maidenDurationSeconds >= MAIDEN_MIN_AIRBORNE_S
           const noOscillation = flew && flight.limitCycle === undefined
           const vibrationOk = flew && (flight.vibe === undefined || flight.vibe.verdict === 'good')
           const nothingReported = flew && flight.warningTexts.length === 0
           criteria = [
             {
-              label: maidenWaived ? 'First flight reviewed elsewhere' : 'First flight log read',
+              label: maidenWaived ? `First ${maidenVerb} reviewed elsewhere` : `First ${maidenVerb} log read`,
               met: flew || maidenWaived
             },
             {
-              label: 'Armed in Stabilize',
+              label: `Armed in ${maidenSafeMode}`,
               met: stabilize || maidenWaived
             },
             {
@@ -1975,8 +1981,8 @@ export function buildSetupFlowSections(inputs: SetupFlowSectionsInputs): SetupFl
               met: (flew && flight.rehearsedArmDisarm) || maidenWaived
             },
             {
-              label: `Hovered ${MAIDEN_MIN_AIRBORNE_S} s or more`,
-              met: hovered || maidenWaived
+              label: `${maidenDurationLabel} ${MAIDEN_MIN_AIRBORNE_S} s or more`,
+              met: durationOk || maidenWaived
             },
             {
               label: 'No oscillation in the gyro',
@@ -1991,28 +1997,37 @@ export function buildSetupFlowSections(inputs: SetupFlowSectionsInputs): SetupFl
               met: nothingReported || maidenWaived
             },
             {
-              label: 'First flight confirmed',
+              label: `First ${maidenVerb} confirmed`,
               met: maidenConfirmation !== undefined
             }
           ]
+          const maidenDurationText = maidenIsRover ? `${maidenDurationSeconds.toFixed(0)} s armed` : `${maidenDurationSeconds.toFixed(0)} s in the air`
           summary = !flew
             ? maidenWaived
-              ? 'First flight reviewed elsewhere.'
-              : 'Waiting for the first flight\u2019s log.'
+              ? `First ${maidenVerb} reviewed elsewhere.`
+              : `Waiting for the first ${maidenVerb}\u2019s log.`
             : flight.verdict === 'clean'
-              ? `A clean first flight: ${flight.airborneSeconds.toFixed(0)} s in the air in ${flight.firstArmedModeName ?? 'Stabilize'}.`
-              : `${flight.findings.length} thing${flight.findings.length === 1 ? '' : 's'} to look at from the first flight.`
+              ? `A clean first ${maidenVerb}: ${maidenDurationText} in ${flight.firstArmedModeName ?? maidenSafeMode}.`
+              : `${flight.findings.length} thing${flight.findings.length === 1 ? '' : 's'} to look at from the first ${maidenVerb}.`
+          const maidenDetailInstructions = maidenIsRover
+            ? `Clear area, ${maidenSafeMode}. Arm, disarm, arm. Drive a short straight line, then stop. Disarm and read the log below.`
+            : maidenVehicle === 'ArduSub'
+              ? `Clear area, ${maidenSafeMode}. Arm, disarm, arm. Descend a short distance, hold depth, then surface. Disarm and read the log below.`
+              : `Props on, pack on, clear area, ${maidenSafeMode}. Arm, disarm, arm. Creep the throttle; if anything shakes, land. Lift a hand\u2019s width, set down, then a short hover. Land, disarm and read the log below.`
+          const maidenDetailNext = isCopterVehicle
+            ? 'The log reads clean. Confirm, then on to the hover-throttle flight.'
+            : `The log reads clean. Confirm to finish the ${maidenVerb} review.`
           detail = !flew
             ? maidenWaived
-              ? 'Read a log in any time to check the flight here.'
-              : 'Props on, pack on, clear area, Stabilize. Arm, disarm, arm. Creep the throttle; if anything shakes, land. Lift a hand\u2019s width, set down, then a short hover. Land, disarm and read the log below.'
+              ? `Read a log any time to check the ${maidenVerb} here.`
+              : maidenDetailInstructions
             : flight.findings.length > 0
               ? flight.findings.join(' ')
-              : 'The log reads clean. Confirm, then on to the hover-throttle flight.'
+              : maidenDetailNext
           evidence = flew
             ? [
                 `Armed in ${flight.firstArmedModeName ?? 'unknown mode'}, ${flight.armCycles} arm cycle${flight.armCycles === 1 ? '' : 's'}`,
-                `Airborne ${flight.airborneSeconds.toFixed(0)} s`,
+                maidenIsRover ? `Armed ${flight.totalArmedSeconds.toFixed(0)} s` : `Airborne ${flight.airborneSeconds.toFixed(0)} s`,
                 flight.vibe ? `Vibration ${flight.vibe.verdict}, clips ${flight.vibe.clip.join('/')}` : 'Vibration: not logged',
                 `Review: ${maidenConfirmation ? `confirmed at ${formatConfirmationTime(maidenConfirmation.confirmedAtMs)}` : 'pending'}`
               ]
@@ -2021,22 +2036,24 @@ export function buildSetupFlowSections(inputs: SetupFlowSectionsInputs): SetupFl
                 `Review: ${maidenConfirmation ? `confirmed at ${formatConfirmationTime(maidenConfirmation.confirmedAtMs)}` : 'pending'}`
               ]
           actions[actions.indexOf(panelAction)] = { kind: 'scroll', label: 'Open Logs', panelId: 'setup-panel-logs' }
+          const maidenNounCap = maidenVerb.charAt(0).toUpperCase() + maidenVerb.slice(1)
+          const maidenPastElsewhere = maidenVerb === 'drive' ? 'Driven' : maidenVerb === 'dive' ? 'Dived' : 'Flown'
           actions.unshift({
             kind: maidenConfirmation ? 'clear-confirmation' : 'confirm-step',
             label: maidenConfirmation
               ? maidenWaived
-                ? 'Clear First-Flight Waiver'
-                : 'Clear First-Flight Review'
-              : 'Confirm First Flight',
+                ? `Clear First-${maidenNounCap} Waiver`
+                : `Clear First-${maidenNounCap} Review`
+              : `Confirm First ${maidenNounCap}`,
             tone: 'primary',
             sectionId: 'maiden',
             confirmationOutcome: 'complete',
-            disabled: maidenConfirmation ? false : !(flew && stabilize && hovered && noOscillation && vibrationOk && nothingReported && flight.rehearsedArmDisarm)
+            disabled: maidenConfirmation ? false : !(flew && stabilize && durationOk && noOscillation && vibrationOk && nothingReported && flight.rehearsedArmDisarm)
           })
           if (!maidenConfirmation) {
             actions.push({
               kind: 'confirm-step',
-              label: 'Flown Elsewhere — Continue',
+              label: `${maidenPastElsewhere} Elsewhere — Continue`,
               tone: 'secondary',
               sectionId: 'maiden',
               confirmationOutcome: 'already-done',
@@ -2044,7 +2061,9 @@ export function buildSetupFlowSections(inputs: SetupFlowSectionsInputs): SetupFl
             })
           }
           confirmationOutcome = maidenConfirmation?.outcome
-          nextStep = 'Next: the hover-throttle flight, a steady hover in AltHold.'
+          nextStep = isCopterVehicle
+            ? 'Next: the hover-throttle flight, a steady hover in AltHold.'
+            : `Next: save a snapshot of the configured vehicle on Snapshots.`
           break
         }
         case 'hover': {
@@ -2288,6 +2307,96 @@ export function buildSetupFlowSections(inputs: SetupFlowSectionsInputs): SetupFl
             })
           }
           confirmationOutcome = autotuneConfirmation?.outcome
+          nextStep = 'Next: fly it, then save a snapshot of the tuned aircraft on Snapshots.'
+          break
+        }
+        case 'plane-autotune': {
+          // Plane-specific autotune: simpler than Copter's per-axis flow.
+          // AUTOTUNE_LEVEL 6 is typical; mode 8 is Autotune; QuadPlane adds
+          // QAutotune (mode 22) for VTOL axes.
+          const planeAutotuneConfirmation = getSetupConfirmationRecord('plane-autotune')
+          const planeAutotuneWaived = planeAutotuneConfirmation?.outcome === 'already-done'
+          const maidenDone = getSetupConfirmationRecord('maiden') !== undefined
+          const autotuneLevel = readRoundedParameter(snapshot, 'AUTOTUNE_LEVEL')
+          const autotuneLevelSet = autotuneLevel !== undefined && autotuneLevel > 0
+          const autotuneOnSwitch = [1, 2, 3, 4, 5, 6].some(
+            (slot) => readRoundedParameter(snapshot, `FLTMODE${slot}`) === 8
+          )
+          const isQuadPlane = (readRoundedParameter(snapshot, 'Q_ENABLE') ?? 0) === 1
+          const qAutotuneOnSwitch = isQuadPlane && [1, 2, 3, 4, 5, 6].some(
+            (slot) => readRoundedParameter(snapshot, `FLTMODE${slot}`) === 22
+          )
+
+          const prerequisitesMet = (maidenDone || planeAutotuneWaived) &&
+            (autotuneLevelSet || planeAutotuneWaived) &&
+            (autotuneOnSwitch || planeAutotuneWaived)
+
+          criteria = [
+            {
+              label: 'First flight reviewed',
+              met: maidenDone || planeAutotuneWaived
+            },
+            {
+              label: planeAutotuneWaived ? 'AUTOTUNE_LEVEL set elsewhere' : 'AUTOTUNE_LEVEL set (6 typical)',
+              met: autotuneLevelSet || planeAutotuneWaived
+            },
+            {
+              label: 'Autotune mode on the switch',
+              met: autotuneOnSwitch || planeAutotuneWaived
+            },
+            ...(isQuadPlane
+              ? [{
+                  label: 'QAutotune mode on the switch (VTOL axes)',
+                  met: qAutotuneOnSwitch || planeAutotuneWaived
+                }]
+              : []),
+            {
+              label: planeAutotuneWaived ? 'Tuned elsewhere' : 'Autotune confirmed',
+              met: planeAutotuneConfirmation !== undefined
+            }
+          ]
+          summary = planeAutotuneWaived
+            ? 'Tuned elsewhere.'
+            : !prerequisitesMet
+              ? 'Not ready to autotune yet.'
+              : 'Ready to autotune.'
+          detail = planeAutotuneWaived
+            ? 'Run the autotune any time to tune here.'
+            : !maidenDone
+              ? 'Complete the first flight review first.'
+              : !autotuneLevelSet
+                ? 'Set AUTOTUNE_LEVEL in Tuning (6 typical; 0 tunes PIDs only, keeps RMAX/TCONST).'
+                : !autotuneOnSwitch
+                  ? 'Put Autotune on the mode switch in Flight Modes.'
+                  : 'Switch to Autotune in flight. The autopilot flies back and forth tuning roll and pitch. Switch back to save; land and disarm.'
+          evidence = [
+            `AUTOTUNE_LEVEL: ${autotuneLevel ?? 'not set'}`,
+            `Autotune mode: ${autotuneOnSwitch ? 'on switch' : 'not on switch'}`,
+            ...(isQuadPlane ? [`QAutotune mode: ${qAutotuneOnSwitch ? 'on switch' : 'not on switch'}`] : []),
+            `Review: ${planeAutotuneConfirmation ? `confirmed at ${formatConfirmationTime(planeAutotuneConfirmation.confirmedAtMs)}` : 'pending'}`
+          ]
+          actions[actions.indexOf(panelAction)] = { kind: 'scroll', label: 'Open Tuning', panelId: 'setup-panel-tuning' }
+          actions.unshift({
+            kind: planeAutotuneConfirmation ? 'clear-confirmation' : 'confirm-step',
+            label: planeAutotuneConfirmation
+              ? (planeAutotuneWaived ? 'Clear Autotune Waiver' : 'Clear Autotune Review')
+              : 'Confirm Autotune',
+            tone: 'primary',
+            sectionId: 'plane-autotune',
+            confirmationOutcome: 'complete',
+            disabled: planeAutotuneConfirmation ? false : !prerequisitesMet
+          })
+          if (!planeAutotuneConfirmation) {
+            actions.push({
+              kind: 'confirm-step',
+              label: 'Tuned Elsewhere — Continue',
+              tone: 'secondary',
+              sectionId: 'plane-autotune',
+              confirmationOutcome: 'already-done',
+              disabled: busyAction !== undefined
+            })
+          }
+          confirmationOutcome = planeAutotuneConfirmation?.outcome
           nextStep = 'Next: fly it, then save a snapshot of the tuned aircraft on Snapshots.'
           break
         }

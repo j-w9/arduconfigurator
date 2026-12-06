@@ -10125,6 +10125,7 @@ export function App() {
                             logName={maidenFlight.logName}
                             onResult={(result, logName) => setMaidenFlight({ result, logName })}
                             onboardLogs={onboardLogs}
+                            vehicleType={snapshot.vehicle?.vehicle}
                           />
                         }
                         hoverSlot={
