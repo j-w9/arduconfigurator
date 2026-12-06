@@ -1557,14 +1557,14 @@ test.describe('Calibration tab', () => {
     // via the COMMAND_ACK alone — real ArduPilot sends no completion
     // STATUSTEXT, so the action must not stay stuck on "running". The demo
     // mock mirrors that (ACK, no STATUSTEXT).
-    await page.goto('/')
+    await page.goto('/?demoParamOverrides=AHRS_TRIM_X:0,AHRS_TRIM_Y:0')
     await connectViaHeader(page)
     await openView(page, 'calibration')
     await openCalibrationSection(page, 'sensors')
 
     const card = page.getByTestId('calibration-card-calibrate-level')
     await expect(card).toBeVisible()
-    // The demo's AHRS_TRIM is 0/0 -- never levelled -- so the card is plain.
+    // Zero AHRS_TRIM = never levelled, so the card starts plain (not good).
     await expect(card).not.toHaveAttribute('data-good', 'true')
     await page.getByTestId('calibration-run-calibrate-level').click()
     await expect(card.getByText('succeeded', { exact: true })).toBeVisible({ timeout: COMMAND_ACK_TIMEOUT })
