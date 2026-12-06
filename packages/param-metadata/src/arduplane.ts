@@ -4444,11 +4444,10 @@ export const arduplaneMetadata: FirmwareMetadataBundle = {
       requiredLiveSignals: ['rc-input', 'battery-telemetry'],
     },
     {
-      id: 'verify',
-      title: 'Verify',
-      description: 'Final check and reboot before power-on.',
-      requiredParameters: [],
-      actions: ['reboot-autopilot']
+      id: 'readiness',
+      title: 'Ready to Fly',
+      description: 'Pre-flight checks before the first flight.',
+      requiredParameters: ['ARMING_CHECK', 'LOG_BITMASK'],
     }
   ]
 }

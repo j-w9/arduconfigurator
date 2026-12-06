@@ -1826,8 +1826,17 @@ export function buildSetupFlowSections(inputs: SetupFlowSectionsInputs): SetupFl
           break
         }
         case 'readiness': {
-          // The last look before props go on. These are the checks the wiki's
-          // first-flight pages assume and nothing in the bench steps asked for.
+          // The last look before the vehicle goes live. These are the checks
+          // the wiki's first-flight pages assume and nothing in the bench
+          // steps asked for.
+          const vehicleType = snapshot.vehicle?.vehicle
+          const readinessVerb = vehicleType === 'ArduRover' ? 'drive' : vehicleType === 'ArduSub' ? 'dive' : 'flight'
+          const readinessSafeMode = vehicleType === 'ArduPlane' ? 'Manual' : vehicleType === 'ArduRover' ? 'Manual' : 'Stabilize'
+          const readinessPrep = vehicleType === 'ArduRover'
+            ? 'Clear area. First drive in Manual: arm, disarm, arm, drive a short straight line, then stop.'
+            : vehicleType === 'ArduSub'
+              ? 'Clear area. First dive in Stabilize: arm, disarm, arm, descend a short distance, hold depth, then surface.'
+              : `Props on, pack on, clear area. First ${readinessVerb} in ${readinessSafeMode}: arm, disarm, arm, lift a hand’s width, set down, then a short hover.`
           const readinessConfirmation = getSetupConfirmationRecord('readiness')
           const preArmAcknowledged = readinessConfirmation?.outcome === 'already-done'
           const armingSkip = readRoundedParameter(snapshot, 'ARMING_SKIPCHK')
@@ -1878,25 +1887,25 @@ export function buildSetupFlowSections(inputs: SetupFlowSectionsInputs): SetupFl
               met: snapshotSaved
             },
             {
-              label: 'Ready to fly, confirmed',
+              label: `Ready to ${readinessVerb === 'drive' ? 'drive' : readinessVerb === 'dive' ? 'dive' : 'fly'}, confirmed`,
               met: readinessConfirmation !== undefined
             }
           ]
           const unmetCount = criteria.filter((criterion) => !criterion.met).length
-          summary = unmetCount === 0 ? 'Ready for the first flight.' : `${unmetCount} thing${unmetCount === 1 ? '' : 's'} to settle before props go on.`
+          summary = unmetCount === 0 ? `Ready for the first ${readinessVerb}.` : `${unmetCount} thing${unmetCount === 1 ? '' : 's'} to settle before the first ${readinessVerb}.`
           detail = !armingChecksAllOn
-            ? 'Not every arming check is on. Turn every check back on in Config ▸ Arming before the first flight.'
+            ? `Not every arming check is on. Turn every check back on in Config ▸ Arming before the first ${readinessVerb}.`
             : !loggingOn
-              ? 'Logging is off. Turn it on in Logs; every later step reads a flight log.'
+              ? 'Logging is off. Turn it on in Logs; every later step reads a log.'
               : !armMethod
                 ? 'No way to arm. Set ARMING_RUDDER, or put Arm/Disarm on a switch in Receiver.'
                 : !snapshotSaved
-                  ? 'Save a snapshot in Snapshots before flying, so this setup can be restored.'
+                  ? 'Save a snapshot in Snapshots so this setup can be restored.'
                   : !preArmPassingWithPack && !preArmAcknowledged
                     ? snapshot.liveVerification.batteryTelemetry.verified
                       ? 'Pre-arm is blocked. Read the reasons on Status & Info. If they are only GPS and position, acknowledge and check again at the field.'
                       : 'Plug a pack in to see the pre-arm result, or acknowledge and check it at the field.'
-                    : 'Props on, pack on, clear area. First flight in Stabilize: arm, disarm, arm, lift a hand\u2019s width, set down, then a short hover.'
+                    : readinessPrep
           evidence = [
             `Arming checks: ${armingChecksAllOn ? 'all on' : armingSkip !== undefined ? `ARMING_SKIPCHK ${armingSkip}` : `ARMING_CHECK ${armingCheck ?? '?'}`}`,
             `Logging: ${loggingOn ? 'on' : 'off'}`,
@@ -1910,7 +1919,9 @@ export function buildSetupFlowSections(inputs: SetupFlowSectionsInputs): SetupFl
           }
           actions.unshift({
             kind: readinessConfirmation ? 'clear-confirmation' : 'confirm-step',
-            label: readinessConfirmation ? 'Clear Ready-to-Fly Review' : 'Confirm Ready to Fly',
+            label: readinessConfirmation
+              ? `Clear Ready-to-${readinessVerb === 'drive' ? 'Drive' : readinessVerb === 'dive' ? 'Dive' : 'Fly'} Review`
+              : `Confirm Ready to ${readinessVerb === 'drive' ? 'Drive' : readinessVerb === 'dive' ? 'Dive' : 'Fly'}`,
             tone: 'primary',
             sectionId: 'readiness',
             confirmationOutcome: 'complete',
@@ -1933,7 +1944,9 @@ export function buildSetupFlowSections(inputs: SetupFlowSectionsInputs): SetupFl
             })
           }
           confirmationOutcome = readinessConfirmation?.outcome
-          nextStep = 'Next: props on, pack on, the first flight in Stabilize. Bring the log back.'
+          nextStep = isCopterVehicle
+            ? 'Next: props on, pack on, the first flight in Stabilize. Bring the log back.'
+            : `Next: the first ${readinessVerb} in ${readinessSafeMode}. Bring the log back.`
           break
         }
         case 'maiden': {
@@ -2278,8 +2291,134 @@ export function buildSetupFlowSections(inputs: SetupFlowSectionsInputs): SetupFl
           nextStep = 'Next: fly it, then save a snapshot of the tuned aircraft on Snapshots.'
           break
         }
+        case 'sensors': {
+          // Non-Copter combined sensor step. Copter splits this into separate
+          // accelerometer / level / compass steps with deep criteria; non-Copter
+          // vehicles declare a single 'sensors' step. Read the firmware's own
+          // calibration verdicts so the operator sees what's done vs what isn't,
+          // rather than a blind "confirm" button.
+          const sensorsConfirmation = getSetupConfirmationRecord('sensors')
+          const sensorsWaived = sensorsConfirmation?.outcome === 'already-done'
+
+          // Accel: nonzero INS_ACC*OFFS on any bound instance = calibrated.
+          const accelVerdict = accelerometerCalibrationVerdict(snapshot)
+          const accelCalibrated = accelVerdict === 'calibrated'
+
+          // Level: AHRS_TRIM_X/Y both exactly zero = never leveled.
+          const trimX = readParameterValue(snapshot, 'AHRS_TRIM_X')
+          const trimY = readParameterValue(snapshot, 'AHRS_TRIM_Y')
+          const levelCalibrated = trimX !== undefined && trimY !== undefined && (trimX !== 0 || trimY !== 0)
+
+          // Compass: skip the check when no compass is enabled.
+          const compassEnabled = compassSetupAvailability.enabledCompassCount > 0
+          const compassOfsX = readParameterValue(snapshot, 'COMPASS_OFS_X')
+          const compassOfsY = readParameterValue(snapshot, 'COMPASS_OFS_Y')
+          const compassOfsZ = readParameterValue(snapshot, 'COMPASS_OFS_Z')
+          const compassCalibrated = !compassEnabled || (
+            compassOfsX !== undefined && compassOfsY !== undefined && compassOfsZ !== undefined &&
+            (compassOfsX !== 0 || compassOfsY !== 0 || compassOfsZ !== 0)
+          )
+
+          const calsDone = [accelCalibrated, levelCalibrated, compassCalibrated].filter(Boolean).length
+          const calsTotal = compassEnabled ? 3 : 2
+
+          criteria = [
+            {
+              label: 'Parameters synced',
+              met: snapshot.parameterStats.status === 'complete'
+            },
+            {
+              label: 'Accelerometer calibrated',
+              met: accelCalibrated || sensorsWaived
+            },
+            {
+              label: 'Board leveled',
+              met: levelCalibrated || sensorsWaived
+            },
+            ...(compassEnabled
+              ? [{
+                  label: 'Compass calibrated',
+                  met: compassCalibrated || sensorsWaived
+                }]
+              : []),
+            {
+              label: sensorsWaived ? 'Sensors verified elsewhere' : 'Sensors review confirmed',
+              met: sensorsConfirmation !== undefined
+            }
+          ]
+
+          const calSummaryParts: string[] = []
+          if (!accelCalibrated && !sensorsWaived) calSummaryParts.push('accelerometer')
+          if (!levelCalibrated && !sensorsWaived) calSummaryParts.push('level')
+          if (compassEnabled && !compassCalibrated && !sensorsWaived) calSummaryParts.push('compass')
+
+          summary = sensorsWaived
+            ? 'Sensors verified elsewhere.'
+            : calsDone === calsTotal
+              ? 'All sensor calibrations stored on the vehicle.'
+              : `${calSummaryParts.join(', ')} calibration needed.`
+          detail = sensorsWaived
+            ? 'Verified elsewhere. Run calibrations here any time.'
+            : calsDone === calsTotal
+              ? 'Calibrations look good. Confirm to continue.'
+              : 'Run each calibration, then confirm the review.'
+          evidence = [
+            `Accel: ${accelCalibrated ? 'calibrated' : accelVerdict === 'unknown' ? 'unknown' : 'not calibrated'}`,
+            `Level: ${levelCalibrated ? 'calibrated' : trimX === undefined ? 'unknown' : 'not calibrated'}`,
+            compassEnabled
+              ? `Compass: ${compassCalibrated ? 'calibrated' : compassOfsX === undefined ? 'unknown' : 'not calibrated'}`
+              : 'Compass: not enabled (skipped)',
+            sensorsConfirmation
+              ? `Review: confirmed at ${formatConfirmationTime(sensorsConfirmation.confirmedAtMs)}`
+              : 'Review: pending'
+          ]
+
+          // Calibration action buttons from the section definition.
+          const sensorActions = section.actions ?? []
+          for (const actionId of sensorActions) {
+            actions.push({
+              kind: 'guided',
+              label: guidedActionButtonLabel(actionId, snapshot, busyAction),
+              tone: 'secondary',
+              actionId,
+              disabled: busyAction !== undefined || !canRunGuidedAction(snapshot, actionId)
+            })
+          }
+          // Confirm / clear review.
+          if (sensorsConfirmation) {
+            actions.unshift({
+              kind: 'clear-confirmation',
+              label: 'Clear Sensors Review',
+              tone: 'primary',
+              sectionId: 'sensors'
+            })
+          } else {
+            actions.unshift({
+              kind: 'confirm-step',
+              label: 'Confirm Sensors Review',
+              tone: 'primary',
+              sectionId: 'sensors'
+            })
+            // Waiver for sensors calibrated elsewhere (e.g. Mission Planner).
+            actions.push({
+              kind: 'confirm-step',
+              label: 'Sensors Verified Elsewhere — Continue',
+              tone: 'secondary',
+              sectionId: 'sensors',
+              confirmationOutcome: 'already-done',
+              disabled: busyAction !== undefined
+            })
+          }
+
+          // Jump to calibration panel.
+          actions[actions.indexOf(panelAction)] = { kind: 'scroll', label: 'Open Calibration', panelId: 'setup-panel-calibration' }
+
+          confirmationOutcome = sensorsConfirmation?.outcome
+          nextStep = 'Next: bind the receiver and check the sticks.'
+          break
+        }
         default: {
-          // Every section id the switch does not name -- 'sensors', 'verify',
+          // Every section id the switch does not name -- 'verify',
           // 'drive', 'frame', 'controls' -- used to fall through with criteria = [],
           // and deriveSetupStatusFromCriteria([]) returns 'attention'. The step
           // could therefore never be complete, the sequential lock pass froze
