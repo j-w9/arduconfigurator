@@ -7683,6 +7683,12 @@ export function App() {
       }),
     [allAppViews, configSections, peripheralSections, metadataCatalog, reportedParameterIdsKey]
   )
+  // COMPASS_ENABLE is the master switch — when 0 the firmware ignores all
+  // compass data, so the order card and calibration card are irrelevant.
+  // Read draft first so the UI reacts before the value is written.
+  const compassSubsystemEnabled =
+    (Number(editedValues['COMPASS_ENABLE'] ?? readRoundedParameter(snapshot, 'COMPASS_ENABLE') ?? 1)) !== 0
+
   // Peripherals ▸ Compass order (view-models/compass-order.ts). Its PRIO
   // drafts apply from the card, not from the tab's Apply: they are not
   // section fields, and they end in a reboot follow-up of their own.
@@ -11769,7 +11775,7 @@ export function App() {
             // with the GPS peripheral, next to the driver and rate settings
             // that determine whether there is a fix at all.
             ...peripheralSections.map((section) =>
-              section.id === 'compass'
+              section.id === 'compass' && compassSubsystemEnabled
                 ? {
                     ...section,
                     footer: (

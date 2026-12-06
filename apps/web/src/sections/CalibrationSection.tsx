@@ -486,7 +486,9 @@ export function CalibrationSection(props: CalibrationSectionProps): ReactElement
               {(calibrationTab === 'sensors' ? [
                 { actionId: 'calibrate-accelerometer' as const, title: 'Accelerometer', copy: 'Keep it flat, then step through the six pose prompts until calibration completes.' },
                 { actionId: 'calibrate-level' as const, title: 'Level', copy: 'Set it level on the bench and run a quick level trim (AHRS_TRIM).' },
-                { actionId: 'calibrate-compass' as const, title: 'Compass', copy: 'Run onboard compass calibration; rotate through all axes when prompted.' }
+                ...((Number(editedValues['COMPASS_ENABLE'] ?? readRoundedParameter(snapshot, 'COMPASS_ENABLE') ?? 1)) !== 0
+                  ? [{ actionId: 'calibrate-compass' as const, title: 'Compass', copy: 'Run onboard compass calibration; rotate through all axes when prompted.' }]
+                  : [])
               ] : []).map((action) => {
                 const actionState = snapshot.guidedActions[action.actionId]
                 const blockingReason = guidedActionBlockingReason(snapshot, action.actionId)
