@@ -1431,7 +1431,7 @@ export function OutputsSection(props: OutputsSectionProps): ReactElement {
             <div className="board-media-lightbox__header">
               <div>
                 <strong>Spin thresholds</strong>
-                <InfoDot label="How spin thresholds are measured" testId="outputs-info-spin-wizard" wide><span className="info-dot-line">Every motor spins at a rising output until you say they are all turning.</span><span className="info-dot-line"><code>MOT_SPIN_ARM</code> lands one margin above that and <code>MOT_SPIN_MIN</code> one above ARM — the order the firmware requires. Nothing is written until you stage the values.</span></InfoDot>
+                <InfoDot label="How spin thresholds are measured" testId="outputs-info-spin-wizard" wide><span className="info-dot-line">Every motor spins at a rising output until you say they are all turning.</span><span className="info-dot-line"><code>MOT_SPIN_ARM</code> lands one margin above that and <code>MOT_SPIN_MIN</code> one above ARM — the order the firmware requires. Nothing is written until you apply.</span></InfoDot>
               </div>
               <StatusBadge tone={spinWizard.status === 'ready' ? 'success' : spinWizard.status === 'failed' ? 'danger' : 'neutral'}>
                 {spinWizard.status === 'idle'
@@ -1547,8 +1547,12 @@ export function OutputsSection(props: OutputsSectionProps): ReactElement {
                                     void handleStopMotorTest()
                                     if (next.observedValue !== undefined) {
                                       const derived = deriveSpinThresholds(next.observedValue)
-                                      setSpinArmDraft(formatSpinValue(derived.spinArm))
-                                      setSpinMinDraft(formatSpinValue(derived.spinMin))
+                                      const armStr = formatSpinValue(derived.spinArm)
+                                      const minStr = formatSpinValue(derived.spinMin)
+                                      setSpinArmDraft(armStr)
+                                      setSpinMinDraft(minStr)
+                                      setDraft('MOT_SPIN_ARM', armStr)
+                                      setDraft('MOT_SPIN_MIN', minStr)
                                     }
                                   }}
                                 >
@@ -1580,7 +1584,10 @@ export function OutputsSection(props: OutputsSectionProps): ReactElement {
                                 max="0.2"
                                 value={spinArmDraft}
                                 data-testid="spin-wizard-arm"
-                                onChange={(event) => setSpinArmDraft(event.target.value)}
+                                onChange={(event) => {
+                                  setSpinArmDraft(event.target.value)
+                                  setDraft('MOT_SPIN_ARM', event.target.value)
+                                }}
                               />
                             </label>
                             <label className="scoped-editor-field">
@@ -1592,12 +1599,15 @@ export function OutputsSection(props: OutputsSectionProps): ReactElement {
                                 max="0.25"
                                 value={spinMinDraft}
                                 data-testid="spin-wizard-min"
-                                onChange={(event) => setSpinMinDraft(event.target.value)}
+                                onChange={(event) => {
+                                  setSpinMinDraft(event.target.value)
+                                  setDraft('MOT_SPIN_MIN', event.target.value)
+                                }}
                               />
                             </label>
                             <p className="bf-note">
                               Motors first turned at {formatSpinValue(spinWizard.observedValue ?? 0)}. Adjust either
-                              value before staging if you want more margin.
+                              value if you want more margin.
                             </p>
                             {spinThresholdProblem ? (
                               <p className="switch-exercise-warning" data-testid="spin-wizard-problem">{spinThresholdProblem}</p>
@@ -1608,12 +1618,11 @@ export function OutputsSection(props: OutputsSectionProps): ReactElement {
                                 data-testid="spin-wizard-stage"
                                 disabled={spinThresholdProblem !== undefined}
                                 onClick={() => {
-                                  setDraft('MOT_SPIN_ARM', spinArmDraft)
-                                  setDraft('MOT_SPIN_MIN', spinMinDraft)
                                   setSpinWizard(createIdleSpinWizardState())
+                                  setSpinWizardOpen(false)
                                 }}
                               >
-                                Stage Both Values
+                                Done
                               </button>
                               <button
                                 style={buttonStyle()}
