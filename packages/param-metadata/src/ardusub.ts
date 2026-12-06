@@ -675,6 +675,7 @@ export const ardusubMetadata: FirmwareMetadataBundle = {
     RCMAP_YAW: { id: 'RCMAP_YAW', label: 'Yaw Channel', description: 'RC/joystick channel mapped to yaw.', category: 'radio', minimum: 1, maximum: 16, step: 1 },
 
     AHRS_ORIENTATION: { id: 'AHRS_ORIENTATION', label: 'Board Orientation', description: 'Mounting orientation of the autopilot relative to the sub.', category: 'sensors', minimum: 0, maximum: 102, options: AHRS_ORIENTATION_OPTIONS },
+    COMPASS_ENABLE: { id: 'COMPASS_ENABLE', label: 'Compass subsystem', description: 'Master compass enable. When disabled, the entire compass subsystem is off.', category: 'sensors', minimum: 0, maximum: 1, options: enabledDisabledOptions },
     COMPASS_USE: { id: 'COMPASS_USE', label: 'Use Compass 1', description: 'Use the first compass for yaw.', category: 'sensors', options: enabledDisabledOptions },
     COMPASS_USE2: { id: 'COMPASS_USE2', label: 'Use Compass 2', description: 'Use the second compass for yaw.', category: 'sensors', options: enabledDisabledOptions },
     COMPASS_USE3: { id: 'COMPASS_USE3', label: 'Use Compass 3', description: 'Use the third compass for yaw.', category: 'sensors', options: enabledDisabledOptions },
