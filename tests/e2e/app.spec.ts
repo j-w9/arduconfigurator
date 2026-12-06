@@ -1028,28 +1028,28 @@ test.describe('browser configurator regression flows', () => {
     await expect(applyButton).toHaveText(before)
   })
 
-  test('destructive acknowledgments reset when preset and snapshot diffs change', async ({ page }) => {
+  test('destructive acknowledgments persist for the page session', async ({ page }) => {
     await connectToVehicle(page, 'demo')
 
     await openView(page, 'snapshots')
-    await page.getByTestId('snapshot-label-input').fill('Ack reset baseline')
+    await page.getByTestId('snapshot-label-input').fill('Ack persist baseline')
     await page.getByTestId('capture-live-snapshot-button').click()
-    await expect(page.getByText(/Saved snapshot "Ack reset baseline" with \d+ parameters\./)).toBeVisible()
+    await expect(page.getByText(/Saved snapshot "Ack persist baseline" with \d+ parameters\./)).toBeVisible()
 
+    // Preset ack starts unchecked, check it.
     await openView(page, 'presets')
     await page.getByTestId('preset-card-flight-feel-soft').click()
     await expect(page.getByTestId('preset-apply-ack')).not.toBeChecked()
     await page.getByTestId('preset-apply-ack').check()
     await expect(page.getByTestId('preset-apply-ack')).toBeChecked()
 
+    // A parameter change no longer resets the ack — it holds for the session.
     await applySingleTuningChange(page, '0.2')
 
     await openView(page, 'presets')
-    // applySingleTuningChange now auto-refreshes the snapshot — the
-    // refresh's parameter mutation also resets the preset/snapshot acks,
-    // so the manual pullParameters that used to sit here is folded in.
-    await expect(page.getByTestId('preset-apply-ack')).not.toBeChecked()
+    await expect(page.getByTestId('preset-apply-ack')).toBeChecked()
 
+    // Snapshot ack likewise persists.
     await openView(page, 'snapshots')
     await expect(page.getByTestId('snapshot-restore-ack')).not.toBeChecked()
     await page.getByTestId('snapshot-restore-ack').check()
@@ -1058,7 +1058,7 @@ test.describe('browser configurator regression flows', () => {
     await applySingleTuningChange(page, '0.24')
 
     await openView(page, 'snapshots')
-    await expect(page.getByTestId('snapshot-restore-ack')).not.toBeChecked()
+    await expect(page.getByTestId('snapshot-restore-ack')).toBeChecked()
   })
 
   test('protected snapshots must be unprotected before deletion', async ({ page }) => {
