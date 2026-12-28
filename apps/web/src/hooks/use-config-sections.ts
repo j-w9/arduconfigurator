@@ -371,19 +371,20 @@ export function useConfigSections(snapshot: ConfiguratorSnapshot) {
           {
             id: 'external-vision',
             title: 'Visual odometry',
+            wide: true,
             description:
               'External visual odometry camera (T265, VOXL, MAVLink). Set the type, mounting position and orientation, then point the EKF source sets below at ExternalNav for position/velocity/yaw.',
             fields: [
               { paramId: 'VISO_TYPE', label: 'Type', digits: 0 },
               { paramId: 'VISO_ORIENT', label: 'Orientation', digits: 0 },
-              { paramId: 'VISO_POS_X', label: 'X offset', unit: 'm' },
-              { paramId: 'VISO_POS_Y', label: 'Y offset', unit: 'm' },
-              { paramId: 'VISO_POS_Z', label: 'Z offset', unit: 'm' },
+              { paramId: 'VISO_POS_X', label: 'X offset', unit: 'm', group: 'viso-pos' },
+              { paramId: 'VISO_POS_Y', label: 'Y offset', unit: 'm', group: 'viso-pos' },
+              { paramId: 'VISO_POS_Z', label: 'Z offset', unit: 'm', group: 'viso-pos' },
               { paramId: 'VISO_SCALE', label: 'Scale' },
               { paramId: 'VISO_DELAY_MS', label: 'Delay', unit: 'ms', digits: 0 },
-              { paramId: 'VISO_VEL_M_NSE', label: 'Velocity noise', unit: 'm/s' },
-              { paramId: 'VISO_POS_M_NSE', label: 'Position noise', unit: 'm' },
-              { paramId: 'VISO_YAW_M_NSE', label: 'Yaw noise', unit: 'rad' },
+              { paramId: 'VISO_VEL_M_NSE', label: 'Velocity noise', unit: 'm/s', group: 'viso-noise' },
+              { paramId: 'VISO_POS_M_NSE', label: 'Position noise', unit: 'm', group: 'viso-noise' },
+              { paramId: 'VISO_YAW_M_NSE', label: 'Yaw noise', unit: 'rad', group: 'viso-noise' },
               { paramId: 'VISO_QUAL_MIN', label: 'Min quality', unit: '%', digits: 0 }
             ]
           }
