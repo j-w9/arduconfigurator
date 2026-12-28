@@ -88,6 +88,7 @@ export type ConfigCategoryId =
   | 'flight-modes'
   | 'arming'
   | 'power'
+  | 'ekf'
   | 'system'
 
 export interface ConfigCategory {
@@ -131,7 +132,7 @@ export const CONFIG_CATEGORIES: readonly ConfigCategory[] = [
   // Arming checks and arm/disarm behaviour sit with RC: the arm switch is an
   // RC function. Flight modes live on the Receiver tab only.
   { id: 'rc', label: 'RC & Arming' },
-  // The battery panel is a card under System: on its own it was a thin tab.
+  { id: 'ekf', label: 'EKF' },
   { id: 'system', label: 'System' }
 ]
 

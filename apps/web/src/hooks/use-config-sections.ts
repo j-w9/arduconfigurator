@@ -51,7 +51,7 @@ const CATEGORY_BY_SECTION: Record<string, ConfigCategoryId> = {
   // these under System, and the Sensors tab is becoming Peripherals (attached
   // hardware: GPS, compass, flow, lidar, gimbal), where an onboard IMU and a
   // scheduler rate plainly do not belong.
-  'active-imu': 'system',
+  'active-imu': 'ekf',
   'system-rates': 'system',
   'fast-loop-rate': 'system',
   gps: 'gps',
@@ -63,7 +63,7 @@ const CATEGORY_BY_SECTION: Record<string, ConfigCategoryId> = {
   // carries it: Peripherals ▸ Camera & Gimbal.
   'camera-trigger': 'gimbal',
   'external-vision': 'external-vision',
-  'ek3-source-sets': 'external-vision'
+  'ek3-source-sets': 'ekf'
 }
 
 // Tag a built section with its category. Every field renders in the card's
