@@ -51,7 +51,7 @@ const CATEGORY_BY_SECTION: Record<string, ConfigCategoryId> = {
   // these under System, and the Sensors tab is becoming Peripherals (attached
   // hardware: GPS, compass, flow, lidar, gimbal), where an onboard IMU and a
   // scheduler rate plainly do not belong.
-  'active-imu': 'ekf',
+  'active-imu': 'system',
   'system-rates': 'system',
   'fast-loop-rate': 'system',
   gps: 'gps',

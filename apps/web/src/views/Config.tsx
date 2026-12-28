@@ -132,8 +132,8 @@ export const CONFIG_CATEGORIES: readonly ConfigCategory[] = [
   // Arming checks and arm/disarm behaviour sit with RC: the arm switch is an
   // RC function. Flight modes live on the Receiver tab only.
   { id: 'rc', label: 'RC & Arming' },
-  { id: 'ekf', label: 'EKF' },
-  { id: 'system', label: 'System' }
+  { id: 'system', label: 'System' },
+  { id: 'ekf', label: 'Advanced EKF' }
 ]
 
 /**
