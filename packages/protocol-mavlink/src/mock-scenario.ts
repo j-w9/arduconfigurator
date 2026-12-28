@@ -230,6 +230,37 @@ const mockParameters: ParameterState = {
   FLOW_POS_Y: 0,
   FLOW_POS_Z: 0,
   FLOW_ADDR: 0,
+  // External vision (VISO_*) — seeded so the demo surfaces the External Vision
+  // tab on Peripherals. Type = MAVLink (1), camera forward, at the origin.
+  VISO_TYPE: 1,
+  VISO_POS_X: 0,
+  VISO_POS_Y: 0,
+  VISO_POS_Z: 0,
+  VISO_ORIENT: 0,
+  VISO_SCALE: 1,
+  VISO_DELAY_MS: 10,
+  VISO_VEL_M_NSE: 0.1,
+  VISO_POS_M_NSE: 0.2,
+  VISO_YAW_M_NSE: 0.2,
+  VISO_QUAL_MIN: 0,
+  // EKF3 source sets — primary uses GPS, secondary uses ExternalNav, tertiary
+  // defaults off. Seeded so the EKF3 Source Sets card renders in the demo.
+  EK3_SRC1_POSXY: 3,
+  EK3_SRC1_VELXY: 3,
+  EK3_SRC1_POSZ: 1,
+  EK3_SRC1_VELZ: 3,
+  EK3_SRC1_YAW: 1,
+  EK3_SRC2_POSXY: 6,
+  EK3_SRC2_VELXY: 6,
+  EK3_SRC2_POSZ: 6,
+  EK3_SRC2_VELZ: 6,
+  EK3_SRC2_YAW: 6,
+  EK3_SRC3_POSXY: 0,
+  EK3_SRC3_VELXY: 0,
+  EK3_SRC3_POSZ: 1,
+  EK3_SRC3_VELZ: 0,
+  EK3_SRC3_YAW: 0,
+  EK3_SRC_OPTIONS: 0,
   // Relays (RELAY1/RELAY2) — seeded so the demo surfaces the Relays tab
   // populated: relay 1 is a plain operator relay on an AUX pin (default off),
   // relay 2 is mapped to the camera shutter. Metadata ships RELAY1..RELAY6.
