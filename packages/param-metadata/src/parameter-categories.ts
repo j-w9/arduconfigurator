@@ -66,7 +66,7 @@ const RULES: readonly CategoryRule[] = [
   // --- sensors. ACC_ is the fork's Z-bias learning (ACC_ZBIAS_LEARN), which
   // is not in ArduPilot's pdef and so cannot be caught by the coverage test
   // against it — it was found sitting in "Uncategorized" in the app.
-  { test: /^(INS|IMU|COMPASS_|BARO|AHRS_|EK_|EK_SRC|GPS|ARSPD|TEMP|RPM_|CUST_ROT|EAHRS|VISO|BCN|IM_|ACC_|SYSID_)/, category: 'sensors' },
+  { test: /^(INS|IMU|COMPASS_|BARO|AHRS_|EK_|GPS|ARSPD|TEMP|RPM_|CUST_ROT|EAHRS|BCN|IM_|ACC_|SYSID_)/, category: 'sensors' },
 
   // --- radio / RC input. PILOT_* is stick feel, which is tuning, so it must
   // not be swept up by a broad RC rule.
@@ -89,7 +89,7 @@ const RULES: readonly CategoryRule[] = [
 
   // --- peripherals hanging off the board
   { test: /^RNGFND/, category: 'rangefinder' },
-  { test: /^(CAN_|CC|EFI|GRIP_|WINCH|PRX|FLOW|ADSB_|AIS_|DID_|NMEA_|FRSKY_|MSP|KDE)/, category: 'peripherals' },
+  { test: /^(CAN_|CC|EFI|GRIP_|WINCH|PRX|FLOW|ADSB_|AIS_|DID_|NMEA_|FRSKY_|MSP|KDE|VISO|EK_SRC)/, category: 'peripherals' },
   { test: /^(CAM|MNT)/, category: 'gimbal' },
   { test: /^NTF_/, category: 'relays' },
 

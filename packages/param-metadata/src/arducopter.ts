@@ -4,6 +4,7 @@ import { AHRS_ORIENTATION_OPTIONS, LOG_DISARMED_OPTIONS } from './shared-enums.j
 import { buildMountParameterDefinitions } from './shared-mount.js'
 import { buildNetworkParameterDefinitions } from './shared-network.js'
 import { buildRcLogicParameterDefinitions } from './shared-rc-logic.js'
+import { buildExternalVisionParameterDefinitions } from './shared-external-vision.js'
 import { buildOpticalFlowParameterDefinitions } from './shared-optical-flow.js'
 import { buildRangefinderParameterDefinitions } from './shared-rangefinder.js'
 import { RELAY_INSTANCE_COUNT, buildRelayParameterDefinitions } from './shared-relay.js'
@@ -1282,6 +1283,7 @@ export const arducopterMetadata: FirmwareMetadataBundle = {
     ...buildMountParameterDefinitions(2),
     ...buildRangefinderParameterDefinitions(1),
     ...buildOpticalFlowParameterDefinitions(),
+    ...buildExternalVisionParameterDefinitions(),
     ...Array.from({ length: RELAY_INSTANCE_COUNT }, (_, index) =>
       buildRelayParameterDefinitions(index + 1)
     ).reduce((merged, family) => ({ ...merged, ...family }), {}),

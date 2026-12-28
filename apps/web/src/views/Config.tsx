@@ -83,6 +83,7 @@ export type ConfigCategoryId =
   | 'flow-lidar'
   | 'alerts'
   | 'relays'
+  | 'external-vision'
   | 'rc'
   | 'flight-modes'
   | 'arming'
@@ -126,6 +127,7 @@ export const CONFIG_CATEGORIES: readonly ConfigCategory[] = [
   // strip and a relay are things wired to the board, not servo setup.
   { id: 'alerts', label: 'LEDs & Buzzer' },
   { id: 'relays', label: 'Relays' },
+  { id: 'external-vision', label: 'External Vision' },
   // Arming checks and arm/disarm behaviour sit with RC: the arm switch is an
   // RC function. Flight modes live on the Receiver tab only.
   { id: 'rc', label: 'RC & Arming' },

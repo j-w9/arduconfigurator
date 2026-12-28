@@ -26,7 +26,8 @@ export const PERIPHERAL_CATEGORY_IDS: readonly ConfigCategoryId[] = [
   'gimbal',
   'flow-lidar',
   'alerts',
-  'relays'
+  'relays',
+  'external-vision'
 ]
 
 function isPeripheralCategory(category: ConfigCategoryId | undefined): boolean {
@@ -60,7 +61,9 @@ const CATEGORY_BY_SECTION: Record<string, ConfigCategoryId> = {
   logging: 'system',
   // A triggered camera is attached hardware, and it sits beside the mount that
   // carries it: Peripherals ▸ Camera & Gimbal.
-  'camera-trigger': 'gimbal'
+  'camera-trigger': 'gimbal',
+  'external-vision': 'external-vision',
+  'ek3-source-sets': 'external-vision'
 }
 
 // Tag a built section with its category. Every field renders in the card's
@@ -116,6 +119,8 @@ export function useConfigSections(snapshot: ConfiguratorSnapshot) {
   const hasCompass = configParametersById.has('COMPASS_USE')
   // Frame class/type — present on Copter (and Heli); Plane/Rover use different
   // frame params, so gate on FRAME_CLASS actually being in the synced tree.
+  const hasExternalVision = configParametersById.has('VISO_TYPE')
+  const hasEk3Sources = configParametersById.has('EK3_SRC1_POSXY')
   const hasFrame = configParametersById.has('FRAME_CLASS')
   const hasSubFrame = configParametersById.has('FRAME_CONFIG')
   const hasPlaneFrame = configParametersById.has('Q_ENABLE')
@@ -361,6 +366,68 @@ export function useConfigSections(snapshot: ConfiguratorSnapshot) {
         { paramId: 'BRD_BOOT_DELAY', label: 'Boot delay', unit: 'ms', digits: 0 }
       ]
     },
+    ...(hasExternalVision
+      ? [
+          {
+            id: 'external-vision',
+            title: 'Visual odometry',
+            description:
+              'External visual odometry camera (T265, VOXL, MAVLink). Set the type, mounting position and orientation, then point the EKF source sets below at ExternalNav for position/velocity/yaw.',
+            fields: [
+              { paramId: 'VISO_TYPE', label: 'Type', digits: 0 },
+              { paramId: 'VISO_ORIENT', label: 'Orientation', digits: 0 },
+              { paramId: 'VISO_POS_X', label: 'X offset', unit: 'm' },
+              { paramId: 'VISO_POS_Y', label: 'Y offset', unit: 'm' },
+              { paramId: 'VISO_POS_Z', label: 'Z offset', unit: 'm' },
+              { paramId: 'VISO_SCALE', label: 'Scale' },
+              { paramId: 'VISO_DELAY_MS', label: 'Delay', unit: 'ms', digits: 0 },
+              { paramId: 'VISO_VEL_M_NSE', label: 'Velocity noise', unit: 'm/s' },
+              { paramId: 'VISO_POS_M_NSE', label: 'Position noise', unit: 'm' },
+              { paramId: 'VISO_YAW_M_NSE', label: 'Yaw noise', unit: 'rad' },
+              { paramId: 'VISO_QUAL_MIN', label: 'Min quality', unit: '%', digits: 0 }
+            ]
+          }
+        ]
+      : []),
+    ...(hasEk3Sources
+      ? [
+          {
+            id: 'ek3-source-sets',
+            title: 'EKF3 source sets',
+            wide: true,
+            description:
+              'Which sensors the EKF uses for position, velocity and yaw. Source set 1 is the primary; sets 2 and 3 can be switched to in flight via RC or Lua. Set a source to ExternalNav to use visual odometry or an external navigation system.',
+            fields: [
+              { paramId: 'EK3_SRC1_POSXY', label: 'Position XY', digits: 0, group: 'src1' },
+              { paramId: 'EK3_SRC1_VELXY', label: 'Velocity XY', digits: 0, group: 'src1' },
+              { paramId: 'EK3_SRC1_POSZ', label: 'Position Z', digits: 0, group: 'src1' },
+              { paramId: 'EK3_SRC1_VELZ', label: 'Velocity Z', digits: 0, group: 'src1' },
+              { paramId: 'EK3_SRC1_YAW', label: 'Yaw', digits: 0, group: 'src1' },
+              ...(configParametersById.has('EK3_SRC2_POSXY')
+                ? [
+                    { paramId: 'EK3_SRC2_POSXY', label: 'Position XY (2)', digits: 0, group: 'src2' },
+                    { paramId: 'EK3_SRC2_VELXY', label: 'Velocity XY (2)', digits: 0, group: 'src2' },
+                    { paramId: 'EK3_SRC2_POSZ', label: 'Position Z (2)', digits: 0, group: 'src2' },
+                    { paramId: 'EK3_SRC2_VELZ', label: 'Velocity Z (2)', digits: 0, group: 'src2' },
+                    { paramId: 'EK3_SRC2_YAW', label: 'Yaw (2)', digits: 0, group: 'src2' }
+                  ]
+                : []),
+              ...(configParametersById.has('EK3_SRC3_POSXY')
+                ? [
+                    { paramId: 'EK3_SRC3_POSXY', label: 'Position XY (3)', digits: 0, group: 'src3' },
+                    { paramId: 'EK3_SRC3_VELXY', label: 'Velocity XY (3)', digits: 0, group: 'src3' },
+                    { paramId: 'EK3_SRC3_POSZ', label: 'Position Z (3)', digits: 0, group: 'src3' },
+                    { paramId: 'EK3_SRC3_VELZ', label: 'Velocity Z (3)', digits: 0, group: 'src3' },
+                    { paramId: 'EK3_SRC3_YAW', label: 'Yaw (3)', digits: 0, group: 'src3' }
+                  ]
+                : []),
+              ...(configParametersById.has('EK3_SRC_OPTIONS')
+                ? [{ paramId: 'EK3_SRC_OPTIONS', label: 'Source options', digits: 0 }]
+                : [])
+            ]
+          }
+        ]
+      : []),
     {
       id: 'camera-trigger',
       title: 'Camera trigger',
@@ -397,6 +464,8 @@ export function useConfigSections(snapshot: ConfiguratorSnapshot) {
     // Caught as an intermittently missing Compass sub-tab on Peripherals; the
     // same staleness could drop the card from Config before the move.
     hasCompass,
+    hasExternalVision,
+    hasEk3Sources,
     configParametersById,
     armingChecksParamId,
     armingChecksLabel,
