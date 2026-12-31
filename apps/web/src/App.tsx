@@ -527,7 +527,7 @@ import {
 import { useServiceWorkerUpdate } from './sw-update'
 
 const UI_PARAMETER_WRITE_OPTIONS = {
-  verifyTimeoutMs: 15000
+  verifyTimeoutMs: 3000
 } as const
 
 // Appended to a batch-write success notice when some writes were sent but could

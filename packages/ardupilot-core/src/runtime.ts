@@ -1330,7 +1330,7 @@ export class ArduPilotConfiguratorRuntime {
     const tolerance = options.tolerance ?? DEFAULT_PARAMETER_WRITE_TOLERANCE
     const readbackWaiter = this.parameterValueWaiters.add(onWireParamId, expectedValue, {
       ...options,
-      verifyTimeoutMs: 5000
+      verifyTimeoutMs: 3000
     })
     try {
       await this.session.send({
