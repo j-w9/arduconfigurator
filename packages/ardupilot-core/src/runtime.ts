@@ -116,6 +116,7 @@ import {
 } from './runtime-parameter-waiters.js'
 import {
   UARTS_FILE_PATH,
+  DEFAULT_PARAMETER_WRITE_TOLERANCE,
   approximatelyEqualParameterValue,
   canNodeHealthFromCode,
   canNodeModeFromCode,
@@ -1294,6 +1295,23 @@ export class ArduPilotConfiguratorRuntime {
         confirmedAtMs: Date.now()
       }
     } catch (error) {
+      // The passive PARAM_VALUE echo timed out. Some firmware versions
+      // (notably 4.7.x) don't reliably echo after PARAM_SET — the value
+      // is saved async via AP_Param::save_sync and the broadcast can be
+      // delayed or lost. Fall back to an explicit PARAM_REQUEST_READ to
+      // verify the write took effect.
+      const readback = await this.verifyWriteViaRead(onWireParamId, paramValue, options)
+      if (readback !== undefined) {
+        this.appendStatusEntry('info', `Verified parameter ${paramId} = ${formatParameterValueForLog(readback.value)} (via readback).`)
+        this.emit()
+        return {
+          paramId,
+          previousValue: known?.value,
+          requestedValue: paramValue,
+          confirmedValue: readback.value,
+          confirmedAtMs: Date.now()
+        }
+      }
       const message = error instanceof Error ? error.message : 'Unknown parameter verification error.'
       this.appendStatusEntry('warning', `Failed to verify parameter ${paramId}: ${message}`)
       this.emit()
@@ -1301,6 +1319,40 @@ export class ArduPilotConfiguratorRuntime {
       // owns/re-derives the value) apart from a send/link failure: the former is
       // skipped-and-continued, the latter rolls back.
       throw new ParameterVerifyTimeoutError(message, paramId, paramValue, error)
+    }
+  }
+
+  private async verifyWriteViaRead(
+    onWireParamId: string,
+    expectedValue: number,
+    options: ParameterWriteOptions
+  ): Promise<ParameterState | undefined> {
+    const tolerance = options.tolerance ?? DEFAULT_PARAMETER_WRITE_TOLERANCE
+    const readbackWaiter = this.parameterValueWaiters.add(onWireParamId, expectedValue, {
+      ...options,
+      verifyTimeoutMs: 5000
+    })
+    try {
+      await this.session.send({
+        type: 'PARAM_REQUEST_READ',
+        targetSystem: this.vehicle?.systemId ?? 1,
+        targetComponent: this.vehicle?.componentId ?? 1,
+        paramId: onWireParamId,
+        paramIndex: -1
+      })
+      const result = await readbackWaiter.promise
+      return result
+    } catch {
+      readbackWaiter.cancel(new Error('Readback verification abandoned.'))
+      void readbackWaiter.promise.catch(() => {})
+      // The read came back but the value didn't match, or the read itself
+      // timed out. Check the local parameter map — processParamValue may
+      // have updated it even if the waiter didn't match.
+      const current = this.parameters.get(onWireParamId)
+      if (current !== undefined && approximatelyEqualParameterValue(current.value, expectedValue, tolerance)) {
+        return current
+      }
+      return undefined
     }
   }
 
